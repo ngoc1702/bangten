@@ -49,9 +49,9 @@
   font-size: var(--site-body-size, 16px);
 }
 .product-search-page__pagination .page-numbers:is(.current, :hover) {
-  border-color: var(--site-primary);
+  border-color: var(--site-button);
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
 }
 @media (max-width: 767px) {
   .product-search-page__header h1 {
@@ -107,9 +107,9 @@ body.caia-news-page .content {
   white-space: nowrap;
 }
 .news-page .news-page__category:is(.is-active, :hover) {
-  border-color: var(--site-primary);
+  border-color: var(--site-button);
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
 }
 .news-page .news-page__category:focus-visible {
   outline: 2px solid var(--site-primary);
@@ -152,9 +152,9 @@ body.caia-news-page .content {
   font-size: var(--site-body-size, 16px);
 }
 .news-page__pagination .page-numbers:is(.current, :hover) {
-  border-color: var(--site-primary);
+  border-color: var(--site-button);
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
 }
 @media (max-width: 1023px) {
   .news-page__grid {
@@ -234,12 +234,13 @@ body.caia-homepage .content {
   margin: 0;
   padding: 0;
 }
-/* Full width, but height capped at what the image would be at 1520px wide:
-   on wide screens the photo is cropped top/bottom instead of growing taller. */
+/* Full width; height follows the image ratio so the whole banner shows (no cropping). */
 .home-hero .home-hero__image {
   display: block;
   width: 100%;
-  height: calc(min(100vw, 1520px) / var(--hero-ratio, 2.4));
+  height: auto;
+  aspect-ratio: var(--hero-ratio, 2.4);
+  min-height: min(36vw, 680px);
   margin: 0;
   object-fit: cover;
 }
@@ -268,7 +269,7 @@ body.caia-homepage .content {
   right: max(20px, calc((100% - var(--site-content-width, 1280px)) / 2));
 }
 .home-hero .home-hero__arrow:hover {
-  background: var(--site-primary);
+  background: var(--site-button);
 }
 .home-hero button:focus-visible {
   outline: 2px solid var(--site-primary);
@@ -310,7 +311,7 @@ body.caia-homepage .content {
   content: none;
 }
 .home-hero .slick-dots li.slick-active button {
-  background: var(--site-primary);
+  background: var(--site-button);
 }
 
 .home-categories {
@@ -379,8 +380,8 @@ body.caia-homepage .content {
   padding: 8px 18px;
   border: 1px solid var(--site-primary);
   border-radius: 0;
-  color: var(--site-primary);
-  background: #fff;
+  color: #fff;
+  background: var(--site-primary);
   font-size: var(--site-body-size, 15px);
   line-height: 1.5;
   white-space: nowrap;
@@ -388,9 +389,10 @@ body.caia-homepage .content {
     color 0.3s ease,
     background-color 0.3s ease;
 }
-.home-categories__link:hover .home-categories__more {
+.home-categories__link:is(:hover, :focus-visible, :active) .home-categories__more {
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
+  border-color: var(--site-button);
 }
 .home-categories__media {
   display: grid;
@@ -405,7 +407,6 @@ body.caia-homepage .content {
   height: 100%;
   margin: 0;
   object-fit: contain;
-  mix-blend-mode: multiply;
   transition: transform 0.4s ease;
 }
 .home-categories__link:hover .home-categories__image {
@@ -656,11 +657,6 @@ body.caia-homepage .content {
   padding: 18px 20px 20px;
 }
 .home-news .home-news__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   min-height: calc(2em * 1.45 + 10px);
   margin: 0 0 12px;
   padding-bottom: 10px;
@@ -669,7 +665,13 @@ body.caia-homepage .content {
   font-weight: 600;
   line-height: 1.45;
 }
+/* Clamp on the link, not the padded heading, so a 3rd line can't leak into the padding. */
 .home-news .home-news__title a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   color: var(--site-title);
   font-size: inherit;
   font-weight: inherit;
@@ -741,8 +743,8 @@ body.caia-homepage .content {
 }
 .home-news .slick-dots li.slick-active button,
 .home-reviews .slick-dots li.slick-active button {
-  border-color: var(--site-primary);
-  background: var(--site-primary);
+  border-color: var(--site-button);
+  background: var(--site-button);
 }
 .home-news a:focus-visible,
 .home-news button:focus-visible,
@@ -765,15 +767,15 @@ body.caia-homepage .content {
   padding: 10px 28px;
   border-radius: 0;
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
   font-size: var(--home-description-size);
   font-weight: 400;
   line-height: 1.5;
   text-decoration: none;
 }
-.home-news .home-news__button:hover,
-.home-products .home-products__button:hover {
-  background: var(--site-primary-hover);
+.home-news .home-news__button:is(:hover, :focus-visible, :active),
+.home-products .home-products__button:is(:hover, :focus-visible, :active) {
+  background: var(--site-button-hover);
 }
 .home-news__button-icon,
 .home-products__button-icon {
@@ -1289,14 +1291,14 @@ body.caia-homepage .content {
   border: 0;
   border-radius: 50%;
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
   box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
   cursor: pointer;
   transform: translateY(-50%);
   transition: opacity 160ms ease, background 160ms ease;
 }
-.home-products .home-products__arrow:hover:not(:disabled) {
-  background: var(--site-primary-hover);
+.home-products .home-products__arrow:is(:hover, :focus-visible, :active):not(:disabled) {
+  background: var(--site-button-hover);
 }
 .home-products .home-products__arrow:disabled {
   opacity: 0;
@@ -1326,4 +1328,191 @@ body.caia-homepage .content {
   .home-products .home-products__arrow {
     display: none;
   }
+}
+
+/* Certificates: blue band, white title left, slide arrows right, 6 images per slide. */
+.home-certs {
+  padding: 72px 0;
+  background: var(--site-primary);
+}
+.home-certs > .wrap {
+  width: calc(100% - 40px);
+  max-width: var(--site-content-width, 1280px);
+  margin: 0 auto;
+}
+.home-certs .home-certs__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.home-certs .home-certs__heading {
+  margin: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.home-certs .home-certs__arrows {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.home-certs .home-certs__arrows:empty {
+  display: none;
+}
+.home-certs .home-certs__arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--site-button);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--site-button);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.home-certs .home-certs__arrow:is(:hover, :focus-visible, :active) {
+  border-color: #fff;
+  color: #fff;
+  background: var(--site-button-hover);
+}
+.home-certs .home-certs__page {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+.home-certs .home-certs__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+}
+.home-certs .home-certs__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: contain;
+}
+.home-certs .slick-dots {
+  position: static;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.home-certs .slick-dots li {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  padding: 0;
+}
+.home-certs .slick-dots li button {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+.home-certs .slick-dots li button::before {
+  content: none;
+}
+.home-certs .slick-dots li.slick-active button {
+  border-color: #fff;
+  background: var(--site-button);
+}
+@media (max-width: 1023px) {
+  .home-certs .home-certs__page {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-certs .home-certs__item {
+    aspect-ratio: 1 / 1;
+  }
+}
+@media (max-width: 767px) {
+  .home-certs {
+    padding: 48px 0;
+  }
+  .home-certs > .wrap {
+    width: calc(100% - 32px);
+  }
+  .home-certs .home-certs__heading {
+    font-size: 22px;
+  }
+  .home-certs .home-certs__page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+.home-certs .home-certs__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+.home-lightbox-open {
+  overflow: hidden;
+}
+.home-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: rgb(0 0 0 / 85%);
+  cursor: zoom-out;
+}
+.home-lightbox .home-lightbox__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  object-fit: contain;
+  background: #fff;
+  cursor: default;
+}
+.home-lightbox .home-lightbox__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--site-button);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--site-button);
+  font-size: 16px;
+  cursor: pointer;
+}
+.home-lightbox .home-lightbox__close:is(:hover, :focus-visible, :active) {
+  border-color: #fff;
+  background: var(--site-button-hover);
 }

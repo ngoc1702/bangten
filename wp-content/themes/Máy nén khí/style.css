@@ -101,6 +101,8 @@ body {
   --site-border: #d9e2f0;
   --site-surface: #f2f5fa;
   --site-accent: #8810c9;
+  --site-button: #8810c9;
+  --site-button-hover: rgb(19 63 143);
   /* --site-accent: #ed6536; */
 }
 
@@ -2372,7 +2374,7 @@ input#submit {
 .slick-dots li button:hover,
 .slick-dots li button:focus,
 .slick-dots li.slick-active button {
-  background: #000;
+  background: var(--site-button);
 }
 
 .section {
@@ -2572,8 +2574,11 @@ input#submit {
 .nhantuvan button[type="submit"]:hover,
 .nhantuvan button[type="submit"]:focus,
 .nhantuvan .ff-btn-submit:hover,
-.nhantuvan .ff-btn-submit:focus {
-  background: var(--site-primary-hover) !important;
+.nhantuvan .ff-btn-submit:focus,
+.nhantuvan input[type="submit"]:active,
+.nhantuvan button[type="submit"]:active,
+.nhantuvan .ff-btn-submit:active {
+  background: var(--site-button) !important;
 }
 
 .nhantuvan .ff-btn-submit:focus-visible {
@@ -2700,7 +2705,7 @@ input#submit {
 .contact-page__info-item p,
 .contact-page__info-item a {
   margin: 0;
-  color: var(--site-primary);
+  color: #000;
   font-size: var(--site-body-size);
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -2712,7 +2717,7 @@ input#submit {
 
 .contact-page__info-item a:hover,
 .contact-page__info-item a:focus {
-  color: var(--site-primary);
+  color: #000;
   text-decoration: underline;
 }
 
@@ -2849,6 +2854,18 @@ body.caia-faq-page .content {
   padding: 80px 20px;
   background: var(--site-primary);
   text-align: center;
+}
+/* Dark overlay shared by every inner-page banner so the title stands out. */
+.page-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 50%);
+}
+.page-banner h1,
+.page-banner__breadcrumb {
+  text-shadow: 0 2px 8px rgb(0 0 0 / 45%);
 }
 .page-banner__image {
   position: absolute;
@@ -3413,8 +3430,8 @@ body.caia-faq-page .content {
 }
 
 .about-clients .slick-dots li.slick-active button {
-  border-color: var(--site-primary);
-  background: var(--site-primary);
+  border-color: var(--site-button);
+  background: var(--site-button);
 }
 
 @media (max-width: 1023px) {

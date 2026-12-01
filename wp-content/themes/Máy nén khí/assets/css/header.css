@@ -744,7 +744,7 @@ body.caia-header-layout .mobile-header-call {
 @media (min-width: 768px) {
   body.caia-header-layout #click-menu {
     display: none;
-  }
+  } 
   body.caia-header-layout #responsive-menu,
   body.caia-header-layout #mobile-menu-overlay {
     display: none !important;

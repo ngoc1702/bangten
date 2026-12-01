@@ -306,7 +306,7 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
   padding: 10px 22px;
   border-radius: 0;
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
   font-size: var(--site-body-size, 16px);
   font-weight: 400;
   line-height: 1.5;
@@ -315,14 +315,14 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
 .single-product .product-contact__button--zalo {
   background: var(--site-primary);
 }
-.single-product .product-contact__button--zalo:hover {
-  background: var(--site-primary-hover);
+.single-product .product-contact__button--zalo:is(:hover, :focus-visible, :active) {
+  background: var(--site-button);
 }
 .single-product .product-contact__button--phone {
-  background: var(--site-accent);
+  background: var(--site-button);
 }
-.single-product .product-contact__button--phone:hover {
-  background: #d9552a;
+.single-product .product-contact__button--phone:is(:hover, :focus-visible, :active) {
+  background: var(--site-primary);
 }
 .single-product .product-contact__button:focus-visible {
   outline: 2px solid var(--site-primary);

@@ -636,7 +636,7 @@ function myplugin_comment_columns( $columns ){
 	) );
 }
 
-add_filter( 'manage_comments_custom_column', 'myplugin_comment_column', 10, 2 );
+add_filter( 'manage_comments_custom_column', 'myplugin_comment_column', 10, 2 ); 
 function myplugin_comment_column( $column, $comment_ID ){
 	switch ( $column ) {
 		case 'phone':

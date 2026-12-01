@@ -25,6 +25,7 @@ function caia_render_home_page() {
 		caia_render_home_stats( get_the_ID() );
 		caia_render_home_commitment( get_the_ID() );
 		caia_render_home_featured_news( get_the_ID() );
+		caia_render_home_certificates( get_the_ID() );
 		caia_render_home_reviews( get_the_ID() );
 		echo '</div>';
 	}

@@ -231,6 +231,57 @@ jQuery(function ($) {
     });
   });
 
+  $('.home-certs__slider').not('.slick-initialized').each(function () {
+    var pages = $(this).children('.home-certs__page').length;
+    var $arrows = $(this).closest('.home-certs').find('.home-certs__arrows');
+    $(this).slick({
+      slidesToShow: 1,
+      slidesToScroll: 1,
+      arrows: pages > 1 && $arrows.length > 0,
+      appendArrows: $arrows,
+      dots: pages > 1,
+      prevArrow: '<button type="button" class="home-certs__arrow" aria-label="Slide trước"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>',
+      nextArrow: '<button type="button" class="home-certs__arrow" aria-label="Slide sau"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>',
+      infinite: pages > 1,
+      autoplay: pages > 1,
+      autoplaySpeed: 5000,
+      speed: 500,
+      pauseOnHover: true,
+      pauseOnFocus: true
+    });
+  });
+
+  // Certificate lightbox: click an image to view it full size (contain, never cropped or stretched).
+  (function () {
+    var $box = null;
+    function close() {
+      if (!$box) return;
+      $box.remove();
+      $box = null;
+      $('body').removeClass('home-lightbox-open');
+      $(document).off('keydown.homeLightbox');
+    }
+    $(document).on('click', '.home-certs__link', function (e) {
+      e.preventDefault();
+      close();
+      var src = this.getAttribute('href');
+      var alt = $(this).find('img').attr('alt') || '';
+      $box = $('<div class="home-lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh chứng nhận">' +
+        '<button type="button" class="home-lightbox__close" aria-label="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
+        '<img class="home-lightbox__image" alt="">' +
+        '</div>');
+      $box.find('img').attr({ src: src, alt: alt });
+      $('body').addClass('home-lightbox-open').append($box);
+      $box.find('.home-lightbox__close').trigger('focus');
+      $box.on('click', function (ev) {
+        if (!$(ev.target).is('.home-lightbox__image')) close();
+      });
+      $(document).on('keydown.homeLightbox', function (ev) {
+        if (ev.key === 'Escape') close();
+      });
+    });
+  })();
+
   $('.about-clients__slider').not('.slick-initialized').each(function () {
     var pages = $(this).children('.about-clients__page').length;
     var $arrows = $(this).closest('.about-clients').find('.about-clients__arrows');

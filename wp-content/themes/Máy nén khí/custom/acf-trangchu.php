@@ -164,7 +164,24 @@ function caia_register_home_page_fields() {
 					'instructions'  => 'Chọn đường dẫn và nhập chữ trên nút. Để trống để dùng trang Blog với nhãn “Xem tất cả bài viết”.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_reviews', 'label' => '7. Đánh giá khách hàng', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_certs', 'label' => '7. Chứng nhận', 'type' => 'tab', 'placement' => 'top',
+				),
+				array(
+					'key' => 'field_caia_home_certs_enabled', 'name' => 'home_certs_enabled',
+					'label' => 'Hiển thị section chứng nhận', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
+				),
+				array(
+					'key' => 'field_caia_home_certs_title', 'name' => 'home_certs_title',
+					'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Chứng nhận & giấy phép',
+				),
+				array(
+					'key' => 'field_caia_home_certs_images', 'name' => 'home_certs_images',
+					'label' => 'Thư viện ảnh chứng nhận', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium',
+					'mime_types' => 'jpg,jpeg,png,webp',
+					'instructions' => 'Tải nhiều ảnh cùng lúc và kéo thả để sắp xếp thứ tự. Mỗi slide hiển thị 6 ảnh; nhiều hơn 6 ảnh sẽ có nút chuyển slide ở góc phải tiêu đề.',
+				),
+				array(
+					'key' => 'field_caia_home_tab_reviews', 'label' => '8. Đánh giá khách hàng', 'type' => 'tab', 'placement' => 'top',
 				),
 				...caia_home_review_fields(),
 			),
@@ -343,7 +360,7 @@ function caia_render_home_categories( $page_id ) {
 							</span>
 							<span class="home-categories__media">
 								<?php if ( $image_id && wp_attachment_is_image( $image_id ) ) : ?>
-									<?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array( 'class' => 'home-categories__image', 'alt' => '', 'loading' => 'lazy', 'sizes' => '(max-width: 599px) 50vw, 240px' ) ); ?>
+										<?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array( 'class' => 'home-categories__image', 'alt' => '', 'loading' => 'lazy', 'sizes' => '(max-width: 599px) 50vw, 240px' ) ); ?>
 								<?php else : ?>
 									<i class="fa-solid fa-box-open" aria-hidden="true"></i>
 								<?php endif; ?>
@@ -666,5 +683,42 @@ function caia_render_news_card( $news_post, $heading_tag = 'h3' ) {
 			<p class="home-news__excerpt"><?php echo esc_html( $excerpt ); ?></p>
 		</div>
 	</article>
+	<?php
+}
+
+/** Certificates gallery: blue section, white title on the left, slide arrows on the right, 6 images per slide. */
+function caia_render_home_certificates( $page_id ) {
+	if ( ! function_exists( 'get_field' ) || get_field( 'field_caia_home_certs_enabled', $page_id ) === false ) {
+		return;
+	}
+	$items = array_values( array_unique( array_filter( array_map( 'absint', (array) get_field( 'field_caia_home_certs_images', $page_id ) ), 'wp_attachment_is_image' ) ) );
+	if ( ! $items ) {
+		return;
+	}
+	$title = get_field( 'field_caia_home_certs_title', $page_id );
+	$title = trim( (string) ( $title ?? 'Chứng nhận & giấy phép' ) );
+	$pages = array_chunk( $items, 6 );
+	?>
+	<section class="home-certs" aria-label="<?php echo esc_attr( $title ?: 'Chứng nhận' ); ?>">
+		<div class="wrap">
+			<header class="home-certs__header">
+				<h2 class="home-certs__heading"><?php echo esc_html( $title ); ?></h2>
+				<div class="home-certs__arrows" aria-label="Chuyển slide chứng nhận"></div>
+			</header>
+			<div class="home-certs__slider" data-pages="<?php echo count( $pages ); ?>">
+				<?php foreach ( $pages as $page_items ) : ?>
+					<div class="home-certs__page">
+						<?php foreach ( $page_items as $image_id ) : ?>
+							<figure class="home-certs__item">
+								<a class="home-certs__link" href="<?php echo esc_url( wp_get_attachment_image_url( $image_id, "full" ) ); ?>" aria-label="Xem ảnh phóng to">
+									<?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array( 'alt' => trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ), 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</a>
+							</figure>
+						<?php endforeach; ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
+	</section>
 	<?php
 }

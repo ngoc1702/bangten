@@ -212,15 +212,15 @@ body.caia-product-catalog .content {
   border: 0;
   border-radius: 0;
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
-.catalog-filter-actions button:hover {
-  background: var(--site-primary-hover);
+.catalog-filter-actions button:is(:hover, :focus-visible, :active) {
+  background: var(--site-button-hover);
 }
 .catalog-filter-actions a {
   color: var(--site-primary);
@@ -325,7 +325,7 @@ body.caia-product-catalog .content {
 }
 .catalog-pagination .page-numbers:is(.current, :hover) {
   color: #fff;
-  background: var(--site-primary);
+  background: var(--site-button);
   border-color: var(--site-primary);
 }
 .catalog-empty {
