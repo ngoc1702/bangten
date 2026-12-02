@@ -79,7 +79,7 @@ function caia_render_about_clients() {
 		return;
 	}
 	$title = trim( (string) caia_about_field( 'about_clients_title' ) );
-	$pages = array_chunk( $items, 10 ); // 5 columns x 2 rows per slide
+	$pages = array_chunk( $items, 12 ); // 6 columns x 2 rows per slide
 	?>
 	<section class="about-clients" aria-label="<?php echo esc_attr( $title ?: 'Khách hàng' ); ?>">
 		<div class="wrap">

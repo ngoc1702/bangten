@@ -378,6 +378,14 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
 .single-product .product-accordion__content p {
   margin-bottom: 10px;
 }
+/* Justify description text; !important beats alignment pasted into the editor. */
+.single-product .product-accordion__content :is(p, li) {
+  text-align: justify !important;
+  overflow-wrap: break-word;
+}
+.single-product .product-accordion__content :is(h2, h3, h4, h5, h6, table) :is(p, li) {
+  text-align: inherit !important;
+}
 .single-product .product-accordion__content :is(ul, ol) {
   margin: 0 0 18px;
   padding-left: 24px;
@@ -520,7 +528,7 @@ body.single-product .site-container {
 }
 .product-commitments__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .product-commitments__grid .widget {
@@ -536,12 +544,13 @@ body.single-product .site-container {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 18px;
   height: 100%;
 }
 .product-commitments__grid .widget-title {
   order: 2;
-  margin: auto 0 0;
+  margin: 0;
   color: var(--site-body);
   font-size: 16px;
   font-weight: 600;

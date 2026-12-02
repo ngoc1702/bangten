@@ -37,7 +37,6 @@ function caia_register_product_specification_fields() {
 							'label'    => 'Giá trị',
 							'name'     => 'value',
 							'type'     => 'text',
-							'required' => 1,
 							'wrapper'  => array( 'width' => '55' ),
 						),
 					),
@@ -57,6 +56,45 @@ function caia_register_product_specification_fields() {
 			'active'   => true,
 		)
 	);
+}
+
+/** Default specification names pre-filled for products that have no saved table yet. */
+function caia_default_product_specification_names() {
+	return array(
+		'Model',
+		'Lưu lượng khí',
+		'Áp suất làm việc',
+		'Công suất',
+		'Công suất riêng',
+		'Cấp hiệu suất năng lượng',
+		'Đường kính cửa khí ra',
+		'Điện áp',
+		'Kích thước',
+		'Trọng lượng',
+		'Phương thức khởi động',
+	);
+}
+
+// New products (or ones never saved with a table) start with the standard rows; only the
+// values need typing. Rows can still be added, deleted or reordered. Once the table has
+// been saved - even emptied - the defaults are not injected again.
+add_filter( 'acf/load_value/key=field_caia_product_specifications', 'caia_prefill_product_specifications', 10, 3 );
+function caia_prefill_product_specifications( $value, $post_id, $field ) {
+	if ( ! empty( $value ) || ! is_admin() || ! is_numeric( $post_id ) || 'product' !== get_post_type( $post_id ) ) {
+		return $value;
+	}
+	if ( metadata_exists( 'post', (int) $post_id, 'product_specifications' ) ) {
+		return $value;
+	}
+
+	$rows = array();
+	foreach ( caia_default_product_specification_names() as $name ) {
+		$rows[] = array(
+			'field_caia_product_specification_name'  => $name,
+			'field_caia_product_specification_value' => '',
+		);
+	}
+	return $rows;
 }
 
 // Product details show information without quotation or purchase controls.
@@ -120,7 +158,7 @@ function caia_remove_single_product_share_buttons() {
 }
 add_action( 'wp', 'caia_remove_single_product_share_buttons' );
 
-/** Rows of the technical-specification repeater, empty rows removed. */
+/** Rows of the technical-specification repeater; rows without a value are hidden on the site. */
 function caia_get_product_specification_rows() {
 	if ( ! function_exists( 'get_field' ) ) {
 		return array();
@@ -135,7 +173,7 @@ function caia_get_product_specification_rows() {
 		array_filter(
 			$rows,
 			function( $row ) {
-				return '' !== trim( (string) ( $row['name'] ?? '' ) ) || '' !== trim( (string) ( $row['value'] ?? '' ) );
+				return '' !== trim( (string) ( $row['name'] ?? '' ) ) && '' !== trim( (string) ( $row['value'] ?? '' ) );
 			}
 		)
 	);

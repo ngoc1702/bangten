@@ -321,7 +321,16 @@ function caia_enqueue_header_assets() {
 	}
 }
 
-genesis_register_sidebar( 
+// Measure the real header height as soon as it is parsed, so the first paint does not
+// use the 172px CSS fallback (footer header.js runs too late and caused a visible gap).
+add_action( 'genesis_after_header', 'caia_inline_header_height', 99 );
+function caia_inline_header_height() {
+	?>
+	<script>(function(){var h=document.querySelector('.site-header'),t=document.querySelector('.header-menusub-widget-area');if(!h)return;var s=document.documentElement.style;s.setProperty('--caia-header-height',Math.ceil(h.getBoundingClientRect().height+(t?t.getBoundingClientRect().height:0))+'px');s.setProperty('--caia-topbar-height',(t?t.offsetHeight:0)+'px');})();</script>
+	<?php
+}
+
+genesis_register_sidebar(
 	array(
 		'id'			=> 'nhantuvan',
 		'name'			=> 'Toàn bộ - Nhận tư vấn',

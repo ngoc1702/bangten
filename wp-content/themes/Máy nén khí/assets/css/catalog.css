@@ -21,6 +21,21 @@ body.caia-product-catalog .content {
 .catalog-results {
   min-width: 0;
 }
+/* .site-container clips overflow-x (hidden !important), which breaks position: sticky. */
+body.caia-product-catalog .site-container {
+  overflow-x: clip !important;
+}
+/* Desktop: the filter stays visible below the fixed header while the product list scrolls. */
+@media (min-width: 901px) {
+  .catalog-sidebar {
+    position: sticky;
+    top: calc(var(--caia-header-height, 172px) + var(--caia-admin-height, 0px) + 16px);
+    max-height: calc(100vh - var(--caia-header-height, 172px) - var(--caia-admin-height, 0px) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
 .catalog-filters {
   padding: 22px 20px;
   border: 1px solid #eee;

@@ -16,6 +16,8 @@
       if (topbar) observer.observe(topbar);
     }
     window.addEventListener('resize', syncHeight);
+    window.addEventListener('load', syncHeight);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeight);
 
     // Keep the widget's search form, including its existing action and query name.
     header.querySelectorAll('input[type="search"]').forEach(input => {

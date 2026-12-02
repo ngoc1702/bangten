@@ -1586,6 +1586,7 @@ body.page .entry-content th {
   color: var(--site-body);
   font-size: var(--site-body-size);
   line-height: 1.75;
+  text-align: justify;
 }
 
 .single-blog-content > :first-child {
@@ -1720,6 +1721,12 @@ body.page .entry-content th {
 .single-blog-content ul,
 .single-blog-content ol {
   margin: 0 0 12px;
+}
+
+/* Justify body text; headings keep their own alignment. */
+.single-blog-content :is(p, li) {
+  text-align: justify;
+  overflow-wrap: break-word;
 }
 
 .single-blog-content :is(ul, ol) {
@@ -3339,10 +3346,10 @@ body.caia-faq-page .content {
   width: 42px;
   height: 42px;
   padding: 0;
-  border: 1px solid #bdbdbd;
+  border: 1px solid var(--site-button);
   border-radius: 50%;
-  color: var(--site-title);
-  background: #fff;
+  color: #fff;
+  background: var(--site-button);
   font-size: 13px;
   cursor: pointer;
   transition:
@@ -3360,7 +3367,7 @@ body.caia-faq-page .content {
 
 .about-clients .about-clients__page {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .about-clients__item {
@@ -3368,7 +3375,7 @@ body.caia-faq-page .content {
   align-items: center;
   justify-content: center;
   min-height: 150px;
-  padding: 24px 28px;
+  padding: 24px 20px;
   border-right: 1px solid #eee;
   border-bottom: 1px solid #eee;
 }
@@ -3417,9 +3424,9 @@ body.caia-faq-page .content {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  border: 2px solid #bdbdbd;
+  border: 2px solid var(--site-button);
   border-radius: 50%;
-  background: #fff;
+  background: transparent;
   font-size: 0;
   line-height: 0;
   cursor: pointer;
@@ -3429,6 +3436,7 @@ body.caia-faq-page .content {
   content: none;
 }
 
+/* Every dot keeps the same size and purple; only the current page is filled. */
 .about-clients .slick-dots li.slick-active button {
   border-color: var(--site-button);
   background: var(--site-button);
@@ -3462,31 +3470,39 @@ body.caia-faq-page .content {
     font-size: var(--mobile-heading-size, 22px);
   }
 
-  .about-clients .about-clients__page {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .about-clients__arrows {
+    gap: 6px;
   }
 
+  .about-clients__arrow {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+
+  /* Phones keep 3 columns like tablets. */
   .about-clients__item {
-    min-height: 110px;
-    padding: 16px;
+    min-height: 84px;
+    padding: 12px 10px;
   }
 
   .about-clients__item img {
-    max-height: 56px;
+    max-height: 44px;
   }
 }
 
-/* Logo grid: faint dividers only between cells, no outer frame (5 columns on desktop) */
-.about-clients__item:nth-child(5n) {
+/* Logo grid: faint dividers only between cells, no outer frame (6 columns on desktop) */
+.about-clients__item:nth-child(6n) {
   border-right: 0;
 }
 
-.about-clients__item:nth-last-child(-n + 5) {
+.about-clients__item:nth-last-child(-n + 6) {
   border-bottom: 0;
 }
 
+/* Tablet and phone: 3 columns */
 @media (max-width: 1023px) {
-  .about-clients__item:nth-child(5n) {
+  .about-clients__item:nth-child(6n) {
     border-right: 1px solid #eee;
   }
 
@@ -3494,29 +3510,11 @@ body.caia-faq-page .content {
     border-right: 0;
   }
 
-  .about-clients__item:nth-last-child(-n + 5) {
+  .about-clients__item:nth-last-child(-n + 6) {
     border-bottom: 1px solid #eee;
   }
 
   .about-clients__item:nth-last-child(-n + 3) {
-    border-bottom: 0;
-  }
-}
-
-@media (max-width: 767px) {
-  .about-clients__item:nth-child(3n) {
-    border-right: 1px solid #eee;
-  }
-
-  .about-clients__item:nth-child(2n) {
-    border-right: 0;
-  }
-
-  .about-clients__item:nth-last-child(-n + 3) {
-    border-bottom: 1px solid #eee;
-  }
-
-  .about-clients__item:nth-last-child(-n + 2) {
     border-bottom: 0;
   }
 }

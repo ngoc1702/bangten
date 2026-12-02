@@ -84,7 +84,7 @@ function caia_register_about_page_fields() {
 					'key' => 'field_caia_about_clients_logos', 'name' => 'about_clients_logos', 'label' => 'Logo khách hàng',
 					'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all',
 					'mime_types' => 'png,jpg,jpeg,webp,svg',
-					'instructions' => 'Tải tất cả logo lên và kéo thả để đổi thứ tự. Mỗi trang hiển thị 10 logo (5 cột × 2 hàng); nhiều hơn 10 logo sẽ có nút và chấm chuyển trang. Nên dùng logo PNG/SVG nền trong suốt, chiều ngang khoảng 300px.',
+					'instructions' => 'Tải tất cả logo lên và kéo thả để đổi thứ tự. Mỗi trang hiển thị 12 logo (6 cột × 2 hàng trên máy tính, 3 cột trên điện thoại); nhiều hơn 12 logo sẽ có nút và chấm chuyển trang. Nên dùng logo PNG/SVG nền trong suốt, chiều ngang khoảng 300px.',
 				),
 			),
 			'position' => 'normal',

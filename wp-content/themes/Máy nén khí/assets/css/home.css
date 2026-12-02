@@ -369,7 +369,7 @@ body.caia-homepage .content {
   max-width: 150px;
   color: var(--site-title);
   font-size: var(--site-body-size, 16px);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.5;
   overflow-wrap: break-word;
 }
