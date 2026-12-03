@@ -4,6 +4,7 @@
 add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption' ) );
 
 // Thêm ACF Trang chủ Configuration
+include('section-order.php');
 include('acf-trangchu.php');
 include('acf-lien-he.php');
 include('acf-hoi-dap.php');

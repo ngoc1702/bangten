@@ -19,6 +19,11 @@ function caia_register_contact_page_acf_fields() {
 			'key'   => 'group_caia_contact_page',
 			'title' => 'Nội dung trang Liên hệ',
 			'fields' => array(
+				caia_section_order_field(
+					'field_caia_contact_sections_order', 'contact_sections_order',
+					array( 'details' => 'Thông tin liên hệ', 'map' => 'Bản đồ' ),
+					array( 'field_caia_contact_intro_tab' => 'details', 'field_caia_contact_map_tab' => 'map' )
+				),
 				array(
 					'key'   => 'field_caia_contact_banner_tab',
 					'label' => 'Banner',

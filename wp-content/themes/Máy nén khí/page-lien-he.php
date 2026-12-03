@@ -71,6 +71,7 @@ function caia_render_contact_page() {
 		?>
 		<div class="contact-page">
 			<div class="wrap contact-page__layout<?php echo $map_url ? '' : ' contact-page__layout--no-map'; ?>">
+				<?php $parts = array(); ob_start(); ?>
 				<section class="contact-page__details" aria-labelledby="contact-page-title">
 					<?php if ( $title ) : ?>
 						<h2 id="contact-page-title"><?php echo esc_html( $title ); ?></h2>
@@ -108,6 +109,7 @@ function caia_render_contact_page() {
 						</div>
 					<?php endif; ?>
 				</section>
+				<?php $parts['details'] = ob_get_clean(); ob_start(); ?>
 
 				<?php if ( $map_url ) : ?>
 				<section class="contact-page__map"<?php echo $map_title ? ' aria-labelledby="contact-map-title"' : ''; ?>>
@@ -121,6 +123,14 @@ function caia_render_contact_page() {
 					<?php endif; ?>
 				</section>
 				<?php endif; ?>
+				<?php
+				$parts['map'] = ob_get_clean();
+				// Order comes from dragging the tabs in the CMS.
+				$labels = array( 'details' => 'Thông tin liên hệ', 'map' => 'Bản đồ' );
+				foreach ( caia_get_section_order( 'contact_sections_order', get_the_ID(), $labels, 'field_caia_contact_sections_order' ) as $part_key ) {
+					echo $parts[ $part_key ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				}
+				?>
 			</div>
 		</div>
 		<?php

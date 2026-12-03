@@ -7,6 +7,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Homepage sections in their default order: key => label + render callback.
+ */
+function caia_home_sections() {
+	return array(
+		'banner'     => array( 'label' => 'Banner', 'callback' => 'caia_render_home_banner' ),
+		'categories' => array( 'label' => 'Danh mục sản phẩm', 'callback' => 'caia_render_home_categories' ),
+		'products'   => array( 'label' => 'Sản phẩm theo danh mục', 'callback' => 'caia_render_home_product_sections' ),
+		'stats'      => array( 'label' => 'Con số nổi bật', 'callback' => 'caia_render_home_stats' ),
+		'commitment' => array( 'label' => 'Cam kết chất lượng', 'callback' => 'caia_render_home_commitment' ),
+		'news'       => array( 'label' => 'Tin tức nổi bật', 'callback' => 'caia_render_home_featured_news' ),
+		'certs'      => array( 'label' => 'Chứng nhận', 'callback' => 'caia_render_home_certificates' ),
+		'reviews'    => array( 'label' => 'Đánh giá khách hàng', 'callback' => 'caia_render_home_reviews' ),
+	);
+}
+
+/** Saved order of the homepage sections (see custom/section-order.php). */
+function caia_home_sections_order( $page_id ) {
+	return caia_get_section_order( 'home_sections_order', $page_id, caia_home_sections(), 'field_caia_home_sections_order' );
+}
+
 add_action( 'acf/init', 'caia_register_home_page_fields' );
 function caia_register_home_page_fields() {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
@@ -18,8 +39,22 @@ function caia_register_home_page_fields() {
 			'key'   => 'group_caia_home_page',
 			'title' => 'Nội dung trang chủ',
 			'fields' => array(
+				caia_section_order_field(
+					'field_caia_home_sections_order', 'home_sections_order',
+					wp_list_pluck( caia_home_sections(), 'label' ),
+					array(
+						'field_caia_home_tab_banner'     => 'banner',
+						'field_caia_home_tab_categories' => 'categories',
+						'field_caia_home_tab_products'   => 'products',
+						'field_caia_home_tab_stats'      => 'stats',
+						'field_caia_home_tab_commitment' => 'commitment',
+						'field_caia_home_tab_news'       => 'news',
+						'field_caia_home_tab_certs'      => 'certs',
+						'field_caia_home_tab_reviews'    => 'reviews',
+					)
+				),
 				array(
-					'key' => 'field_caia_home_tab_banner', 'label' => '1. Banner', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_banner', 'label' => 'Banner', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_banner_images', 'name' => 'home_banner_images',
@@ -29,7 +64,7 @@ function caia_register_home_page_fields() {
 					'instructions' => 'Chỉ cần tải ảnh lên và kéo thả để đổi thứ tự. Banner có nút trước/sau, chấm điều hướng và tự chuyển sau 5 giây. Nên dùng ảnh ngang cùng tỷ lệ, ví dụ 1920 × 600px. Để trống để ẩn banner.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_categories', 'label' => '2. Danh mục sản phẩm', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_categories', 'label' => 'Danh mục sản phẩm', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_categories_enabled', 'name' => 'home_categories_enabled',
@@ -47,7 +82,7 @@ function caia_register_home_page_fields() {
 					'instructions' => 'Để trống để tự hiển thị các danh mục cha, trừ Chưa phân loại. Ảnh lấy từ Sản phẩm → Danh mục → Hình thu nhỏ. Có thể chọn riêng các danh mục muốn hiển thị.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_products', 'label' => '3. Sản phẩm theo danh mục', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_products', 'label' => 'Sản phẩm theo danh mục', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_product_sections', 'name' => 'home_product_sections',
@@ -74,7 +109,7 @@ function caia_register_home_page_fields() {
 					),
 				),
 				array(
-					'key' => 'field_caia_home_tab_stats', 'label' => '4. Con số nổi bật', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_stats', 'label' => 'Con số nổi bật', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_stats_enabled', 'name' => 'home_stats_enabled',
@@ -96,7 +131,7 @@ function caia_register_home_page_fields() {
 					),
 				),
 				array(
-					'key' => 'field_caia_home_tab_commitment', 'label' => '5. Cam kết chất lượng', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_commitment', 'label' => 'Cam kết chất lượng', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_commitment_enabled', 'name' => 'home_commitment_enabled',
@@ -118,7 +153,7 @@ function caia_register_home_page_fields() {
 					'instructions' => 'Nên dùng PNG nền trong suốt, ngang khoảng 3000px trở lên, phần trên khoảng 1/4 ảnh để trống (chữ nằm ở đó). Ảnh hiển thị đủ chiều ngang, không bị cắt hay kéo giãn; chiều cao section tự tính theo tỷ lệ ảnh.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_news', 'label' => '6. Tin tức nổi bật', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_news', 'label' => 'Tin tức nổi bật', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key'           => 'field_caia_home_news_enabled',
@@ -164,7 +199,7 @@ function caia_register_home_page_fields() {
 					'instructions'  => 'Chọn đường dẫn và nhập chữ trên nút. Để trống để dùng trang Blog với nhãn “Xem tất cả bài viết”.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_certs', 'label' => '7. Chứng nhận', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_certs', 'label' => 'Chứng nhận', 'type' => 'tab', 'placement' => 'top',
 				),
 				array(
 					'key' => 'field_caia_home_certs_enabled', 'name' => 'home_certs_enabled',
@@ -181,7 +216,7 @@ function caia_register_home_page_fields() {
 					'instructions' => 'Tải nhiều ảnh cùng lúc và kéo thả để sắp xếp thứ tự. Mỗi slide hiển thị 6 ảnh; nhiều hơn 6 ảnh sẽ có nút chuyển slide ở góc phải tiêu đề.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_reviews', 'label' => '8. Đánh giá khách hàng', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_reviews', 'label' => 'Đánh giá khách hàng', 'type' => 'tab', 'placement' => 'top',
 				),
 				...caia_home_review_fields(),
 			),

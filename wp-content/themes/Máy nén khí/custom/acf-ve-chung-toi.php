@@ -20,7 +20,12 @@ function caia_register_about_page_fields() {
 			'title'    => 'Nội dung trang Về chúng tôi',
 			'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-ve-chung-toi.php' ) ) ),
 			'fields'   => array(
-				array( 'key' => 'field_caia_about_tab_banner', 'label' => '1. Banner', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_order_field(
+					'field_caia_about_sections_order', 'about_sections_order',
+					array( 'content' => 'Nội dung giới thiệu', 'values' => 'Điểm nổi bật', 'clients' => 'Khách hàng' ),
+					array( 'field_caia_about_tab_content' => 'content', 'field_caia_about_tab_values' => 'values', 'field_caia_about_tab_clients' => 'clients' )
+				),
+				array( 'key' => 'field_caia_about_tab_banner', 'label' => 'Banner', 'type' => 'tab', 'placement' => 'top' ),
 				array(
 					'key' => 'field_caia_about_banner_title', 'name' => 'about_banner_title', 'label' => 'Tiêu đề banner',
 					'type' => 'text', 'instructions' => 'Để trống để dùng tiêu đề của trang.',
@@ -30,12 +35,12 @@ function caia_register_about_page_fields() {
 					'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium',
 					'instructions' => 'Ảnh ngang khoảng 1920 × 320px. Để trống sẽ dùng nền xanh chủ đạo.',
 				),
-				array( 'key' => 'field_caia_about_tab_content', 'label' => '2. Nội dung giới thiệu', 'type' => 'tab', 'placement' => 'top' ),
+				array( 'key' => 'field_caia_about_tab_content', 'label' => 'Nội dung giới thiệu', 'type' => 'tab', 'placement' => 'top' ),
 				array(
 					'key' => 'field_caia_about_content_note', 'label' => 'Soạn nội dung', 'type' => 'message', 'new_lines' => 'wpautop', 'esc_html' => 0,
 					'message' => 'Nội dung giữa trang (chữ, ảnh, danh sách, bảng…) được soạn ngay ở khung soạn thảo <strong>Nội dung</strong> của trang, phía trên các tab này. Có thể chèn ảnh bình thường.',
 				),
-				array( 'key' => 'field_caia_about_tab_values', 'label' => '3. Điểm nổi bật', 'type' => 'tab', 'placement' => 'top' ),
+				array( 'key' => 'field_caia_about_tab_values', 'label' => 'Điểm nổi bật', 'type' => 'tab', 'placement' => 'top' ),
 				array(
 					'key' => 'field_caia_about_values_enabled', 'name' => 'about_values_enabled', 'label' => 'Hiển thị phần điểm nổi bật',
 					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
@@ -71,7 +76,7 @@ function caia_register_about_page_fields() {
 						),
 					),
 				),
-				array( 'key' => 'field_caia_about_tab_clients', 'label' => '4. Khách hàng', 'type' => 'tab', 'placement' => 'top' ),
+				array( 'key' => 'field_caia_about_tab_clients', 'label' => 'Khách hàng', 'type' => 'tab', 'placement' => 'top' ),
 				array(
 					'key' => 'field_caia_about_clients_enabled', 'name' => 'about_clients_enabled', 'label' => 'Hiển thị phần khách hàng',
 					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,

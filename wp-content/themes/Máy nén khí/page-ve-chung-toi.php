@@ -105,7 +105,7 @@ function caia_render_about_clients() {
 	<?php
 }
 
-function caia_render_about_page() {
+function caia_render_about_content() {
 	while ( have_posts() ) {
 		the_post();
 		$content = trim( (string) get_the_content() );
@@ -113,8 +113,23 @@ function caia_render_about_page() {
 			echo '<section class="about-content"><div class="about-content__inner single-blog-content">' . apply_filters( 'the_content', get_the_content() ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
-	caia_render_about_values();
-	caia_render_about_clients();
+}
+
+function caia_render_about_page() {
+	$sections = array(
+		'content' => 'Nội dung giới thiệu',
+		'values'  => 'Điểm nổi bật',
+		'clients' => 'Khách hàng',
+	);
+	$callbacks = array(
+		'content' => 'caia_render_about_content',
+		'values'  => 'caia_render_about_values',
+		'clients' => 'caia_render_about_clients',
+	);
+	// Order comes from dragging the tabs in the CMS.
+	foreach ( caia_get_section_order( 'about_sections_order', get_queried_object_id(), $sections, 'field_caia_about_sections_order' ) as $key ) {
+		call_user_func( $callbacks[ $key ] );
+	}
 }
 
 genesis();

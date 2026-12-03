@@ -16695,3 +16695,16 @@ Stack trace:
 [02-Dec-2026 08:48:28 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
 [02-Dec-2026 08:52:29 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
 [02-Dec-2026 08:58:11 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:20:03 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:20:03 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:20:23 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:20:23 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:32:07 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:32:07 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:32:45 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:32:45 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:33:53 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:33:53 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:34:14 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 02:34:14 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[03-Dec-2026 04:07:38 UTC] PHP Warning:  Undefined array key "action" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-user-roles.php on line 167
