@@ -21,7 +21,7 @@
 }
 .product-search-page .product-search-page__empty {
   padding: 32px 20px;
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--site-body);
   background: #f5f5f5;
   font-size: var(--site-body-size, 16px);
@@ -44,7 +44,7 @@
   padding: 4px 12px;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--site-body);
   font-size: var(--site-body-size, 16px);
 }
@@ -98,7 +98,7 @@ body.caia-news-page .content {
   padding: 5px 24px;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--site-title);
   background: #fff;
   font-size: var(--site-body-size, 16px);
@@ -124,7 +124,7 @@ body.caia-news-page .content {
   min-height: 180px;
   margin: 0;
   padding: 48px 16px;
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--home-muted-color);
   background: #f5f5f5;
   font-size: var(--site-body-size, 16px);
@@ -147,7 +147,7 @@ body.caia-news-page .content {
   padding: 4px 12px;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--site-body);
   font-size: var(--site-body-size, 16px);
 }
@@ -379,7 +379,7 @@ body.caia-homepage .content {
   justify-content: center;
   padding: 8px 18px;
   border: 1px solid var(--site-primary);
-  border-radius: 0;
+  border-radius: 6px;
   color: #fff;
   background: var(--site-primary);
   font-size: var(--site-body-size, 15px);
@@ -443,7 +443,7 @@ body.caia-homepage .content {
   grid-template-columns: repeat(var(--home-stats-count, 4), minmax(0, 1fr));
   margin: 0;
   padding: 28px 0;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f7f9fc;
   box-shadow: 0 18px 40px rgb(29 57 107 / 18%);
   list-style: none;
@@ -617,7 +617,7 @@ body.caia-homepage .content {
   padding: 0;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   background: #fff;
   transition: box-shadow 200ms ease;
 }
@@ -633,7 +633,7 @@ body.caia-homepage .content {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   margin: 0;
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--site-surface);
 }
 .home-news__image {
@@ -765,7 +765,7 @@ body.caia-homepage .content {
   gap: 10px;
   min-height: 42px;
   padding: 10px 28px;
-  border-radius: 0;
+  border-radius: 6px;
   color: #fff;
   background: var(--site-button);
   font-size: var(--home-description-size);
@@ -814,7 +814,7 @@ body.caia-homepage .content {
   padding: 5px 22px;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   color: var(--site-title);
   background: #fff;
   font-family: inherit;
@@ -843,7 +843,7 @@ body.caia-homepage .content {
   overflow: hidden;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   background: #fff;
 }
 .home-products .home-products__image-link {
@@ -851,7 +851,7 @@ body.caia-homepage .content {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   margin: 0;
-  border-radius: 0;
+  border-radius: 6px;
   padding: 12px 12px 0;
   background: #fff;
 }
@@ -936,14 +936,14 @@ body.caia-homepage .content {
   height: 560px;
   padding: 0;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 6px;
 }
 .home-reviews__image {
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
-  border-radius: 0;
+  border-radius: 6px;
   object-fit: cover;
   object-position: 50% 60%;
 }
@@ -993,7 +993,7 @@ body.caia-homepage .content {
 .home-reviews__bubble {
   position: relative;
   padding: 22px 24px 24px;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f5f5f5;
 }
 .home-reviews__bubble::after {
@@ -1470,49 +1470,4 @@ body.caia-homepage .content {
   width: 100%;
   height: 100%;
   cursor: zoom-in;
-}
-.home-lightbox-open {
-  overflow: hidden;
-}
-.home-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
-  background: rgb(0 0 0 / 85%);
-  cursor: zoom-out;
-}
-.home-lightbox .home-lightbox__image {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  margin: 0;
-  object-fit: contain;
-  background: #fff;
-  cursor: default;
-}
-.home-lightbox .home-lightbox__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--site-button);
-  border-radius: 50%;
-  color: #fff;
-  background: var(--site-button);
-  font-size: 16px;
-  cursor: pointer;
-}
-.home-lightbox .home-lightbox__close:is(:hover, :focus-visible, :active) {
-  border-color: #fff;
-  background: var(--site-button-hover);
 }

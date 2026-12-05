@@ -91,7 +91,7 @@ class Caia_Footer_Info_Widget extends WP_Widget {
 		}
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( $logo !== '' ) {
-			printf( '<a class="footer-brand footer-brand--text" href="%s">%s</a>', esc_url( home_url( '/' ) ), esc_html( $logo ) );
+				printf( '<div class="footer-brand footer-brand--text">%s</div>', esc_html( $logo ) );
 		}
 		if ( $rows ) {
 			echo '<ul class="footer-info">';

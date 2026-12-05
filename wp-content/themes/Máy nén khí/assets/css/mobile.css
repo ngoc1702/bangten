@@ -61,7 +61,7 @@
   }
   .home-stats .home-stats__grid {
     padding: 20px 0;
-    border-radius: 0;
+    border-radius: 6px;
     row-gap: 20px;
   }
   .home-stats .home-stats__item {
@@ -174,7 +174,7 @@
     line-height: 1.5;
   }
   .home-products__card {
-    border-radius: 0;
+    border-radius: 6px;
   }
   .home-products__body {
     gap: 8px;

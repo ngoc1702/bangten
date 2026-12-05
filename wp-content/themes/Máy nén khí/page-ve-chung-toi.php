@@ -21,6 +21,9 @@ function caia_about_field( $name ) {
 }
 
 function caia_render_about_page_banner() {
+	if ( ! caia_section_visible( 'field_caia_about_tab_banner', get_queried_object_id() ) ) {
+		return;
+	}
 	$title = trim( (string) caia_about_field( 'about_banner_title' ) );
 	caia_render_page_banner( $title ?: get_the_title( get_queried_object_id() ), absint( caia_about_field( 'about_banner_image' ) ) );
 }
@@ -105,7 +108,35 @@ function caia_render_about_clients() {
 	<?php
 }
 
+function caia_render_about_gallery() {
+	if ( caia_about_field( 'about_gallery_enabled' ) === false ) {
+		return;
+	}
+	$items = array_values( array_filter( array_map( 'absint', (array) caia_about_field( 'about_gallery_images' ) ), 'wp_attachment_is_image' ) );
+	if ( ! $items ) {
+		return;
+	}
+	?>
+	<section class="about-gallery" aria-label="Hình ảnh công ty">
+		<div class="wrap">
+			<ul class="about-gallery__grid" role="list">
+				<?php foreach ( $items as $image_id ) : ?>
+					<li class="about-gallery__item">
+						<a class="about-gallery__link" href="<?php echo esc_url( wp_get_attachment_image_url( $image_id, 'full' ) ); ?>">
+							<?php echo wp_get_attachment_image( $image_id, 'large', false, array( 'alt' => trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ), 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</section>
+	<?php
+}
+
 function caia_render_about_content() {
+	if ( ! caia_section_visible( 'field_caia_about_tab_content', get_queried_object_id() ) ) {
+		return;
+	}
 	while ( have_posts() ) {
 		the_post();
 		$content = trim( (string) get_the_content() );
@@ -118,11 +149,13 @@ function caia_render_about_content() {
 function caia_render_about_page() {
 	$sections = array(
 		'content' => 'Nội dung giới thiệu',
+		'gallery' => 'Hình ảnh công ty',
 		'values'  => 'Điểm nổi bật',
 		'clients' => 'Khách hàng',
 	);
 	$callbacks = array(
 		'content' => 'caia_render_about_content',
+		'gallery' => 'caia_render_about_gallery',
 		'values'  => 'caia_render_about_values',
 		'clients' => 'caia_render_about_clients',
 	);

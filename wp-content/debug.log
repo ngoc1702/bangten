@@ -16708,3 +16708,66 @@ Stack trace:
 [03-Dec-2026 02:34:14 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
 [03-Dec-2026 02:34:14 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
 [03-Dec-2026 04:07:38 UTC] PHP Warning:  Undefined array key "action" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-user-roles.php on line 167
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "parameter" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\code-widget.php on line 54
+[04-Dec-2026 08:51:58 UTC] PHP Deprecated:  Hàm genesis_get_additional_image_sizes hiện tại <strong>không dùng nữa</strong> từ phiên bản 2.5.0! Sử dụng wp_get_additional_image_sizes để thay thế. in C:\laragon\www\maynenkhi\wp-includes\functions.php on line 6260
+[04-Dec-2026 08:51:58 UTC] PHP Deprecated:  Hàm genesis_get_additional_image_sizes hiện tại <strong>không dùng nữa</strong> từ phiên bản 2.5.0! Sử dụng wp_get_additional_image_sizes để thay thế. in C:\laragon\www\maynenkhi\wp-includes\functions.php on line 6260
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "title" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 185
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "title_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 190
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "title_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 191
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "image_uri" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 198
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "image_uri" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 203
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "image_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 211
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "image_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 212
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "noidung" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 216
+[04-Dec-2026 08:51:58 UTC] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\maynenkhi\wp-includes\formatting.php on line 4802
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "readmore" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 220
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "text" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 224
+[04-Dec-2026 08:51:58 UTC] PHP Warning:  Undefined array key "check" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 228
+[04-Dec-2026 08:55:58 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 08:55:58 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "parameter" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\code-widget.php on line 54
+[04-Dec-2026 08:56:47 UTC] PHP Deprecated:  Hàm genesis_get_additional_image_sizes hiện tại <strong>không dùng nữa</strong> từ phiên bản 2.5.0! Sử dụng wp_get_additional_image_sizes để thay thế. in C:\laragon\www\maynenkhi\wp-includes\functions.php on line 6260
+[04-Dec-2026 08:56:47 UTC] PHP Deprecated:  Hàm genesis_get_additional_image_sizes hiện tại <strong>không dùng nữa</strong> từ phiên bản 2.5.0! Sử dụng wp_get_additional_image_sizes để thay thế. in C:\laragon\www\maynenkhi\wp-includes\functions.php on line 6260
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "title" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 185
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "title_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 190
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "title_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 191
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "image_uri" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 198
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "image_uri" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 203
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "image_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 211
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "image_alignment" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 212
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "noidung" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 216
+[04-Dec-2026 08:56:47 UTC] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\laragon\www\maynenkhi\wp-includes\formatting.php on line 4802
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "readmore" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 220
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "text" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 224
+[04-Dec-2026 08:56:47 UTC] PHP Warning:  Undefined array key "check" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\widgets\image-upload-widget.php on line 228
+[04-Dec-2026 09:17:15 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:17:15 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:20:24 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:20:24 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:20:44 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:20:44 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:33:19 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:33:19 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:48:53 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:48:53 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:51:37 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[04-Dec-2026 09:51:37 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:21:42 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:21:42 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:42:09 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:42:09 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:43:11 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:43:11 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:43:41 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:58:49 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 01:58:49 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:01:41 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:01:41 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:02:57 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:02:57 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:03:40 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:03:40 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:04:25 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:04:25 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:08:41 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137
+[05-Dec-2026 02:08:41 UTC] PHP Warning:  Undefined array key "gf_nonce" in C:\laragon\www\maynenkhi\wp-content\themes\Máy nén khí\lib\utilities\caia-featured.php on line 137

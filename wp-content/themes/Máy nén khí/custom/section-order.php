@@ -15,6 +15,29 @@ global $caia_section_order_ui;
 $caia_section_order_ui = array();
 
 /**
+ * On/off switch placed right after a tab: "Hiển thị khối này". Default on.
+ *
+ * @param string $tab_key ACF key of the tab field the switch belongs to.
+ */
+function caia_section_toggle_field( $tab_key ) {
+	return array(
+		'key' => $tab_key . '_show', 'name' => 'show_' . preg_replace( '/^field_caia_/', '', $tab_key ),
+		'label' => 'Hiển thị khối này', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
+		'ui_on_text' => 'Bật', 'ui_off_text' => 'Tắt',
+		'instructions' => 'Tắt để ẩn toàn bộ khối này trên website (nội dung vẫn được giữ lại).',
+	);
+}
+
+/** Whether the section behind a tab is switched on (default: yes). */
+function caia_section_visible( $tab_key, $page_id = 0 ) {
+	if ( ! function_exists( 'get_field' ) ) {
+		return true;
+	}
+	$value = get_field( $tab_key . '_show', $page_id ?: get_queried_object_id() );
+	return ! in_array( $value, array( false, 0, '0' ), true );
+}
+
+/**
  * Hidden repeater that stores the order. Put it BEFORE the first tab of the field group.
  *
  * @param string $field_key ACF field key for the repeater.

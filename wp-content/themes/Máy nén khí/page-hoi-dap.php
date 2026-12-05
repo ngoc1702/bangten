@@ -21,14 +21,17 @@ function caia_faq_field( $key ) {
 }
 
 function caia_render_faq_hero() {
+	if ( ! caia_section_visible( 'field_caia_faq_tab_intro', get_queried_object_id() ) ) {
+		return;
+	}
 	$title = trim( (string) caia_faq_field( 'faq_title' ) ) ?: get_the_title( get_queried_object_id() );
 	$image_id = absint( caia_faq_field( 'faq_hero_image' ) );
 	caia_render_page_banner( $title, $image_id );
 }
 
 function caia_render_faq_page() {
-	$intro = caia_faq_field( 'faq_intro' );
-	$groups = (array) caia_faq_field( 'faq_groups' );
+	$intro = caia_section_visible( 'field_caia_faq_tab_intro', get_queried_object_id() ) ? caia_faq_field( 'faq_intro' ) : '';
+	$groups = caia_section_visible( 'field_caia_faq_tab_questions', get_queried_object_id() ) ? (array) caia_faq_field( 'faq_groups' ) : array();
 	$open_first = caia_faq_field( 'faq_open_first' ) !== false;
 	$first = true;
 	?>

@@ -56,6 +56,7 @@ function caia_register_home_page_fields() {
 				array(
 					'key' => 'field_caia_home_tab_banner', 'label' => 'Banner', 'type' => 'tab', 'placement' => 'top',
 				),
+				caia_section_toggle_field( 'field_caia_home_tab_banner' ),
 				array(
 					'key' => 'field_caia_home_banner_images', 'name' => 'home_banner_images',
 					'label' => 'Ảnh banner', 'type' => 'gallery', 'return_format' => 'id',
@@ -84,6 +85,7 @@ function caia_register_home_page_fields() {
 				array(
 					'key' => 'field_caia_home_tab_products', 'label' => 'Sản phẩm theo danh mục', 'type' => 'tab', 'placement' => 'top',
 				),
+				caia_section_toggle_field( 'field_caia_home_tab_products' ),
 				array(
 					'key' => 'field_caia_home_product_sections', 'name' => 'home_product_sections',
 					'label' => 'Các danh mục hiển thị', 'type' => 'repeater', 'layout' => 'block',
@@ -325,7 +327,7 @@ function caia_validate_home_review_animation( $valid, $value ) {
 }
 
 function caia_render_home_banner( $page_id ) {
-	if ( ! function_exists( 'get_field' ) ) {
+	if ( ! function_exists( 'get_field' ) || ! caia_section_visible( 'field_caia_home_tab_banner', $page_id ) ) {
 		return;
 	}
 	$image_ids = array_values( array_unique( array_filter(
@@ -483,7 +485,7 @@ function caia_render_home_commitment( $page_id ) {
 }
 
 function caia_render_home_product_sections( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || ! function_exists( 'wc_get_products' ) ) {
+	if ( ! function_exists( 'get_field' ) || ! function_exists( 'wc_get_products' ) || ! caia_section_visible( 'field_caia_home_tab_products', $page_id ) ) {
 		return;
 	}
 	$sections = (array) get_field( 'field_caia_home_product_sections', $page_id );

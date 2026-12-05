@@ -30,6 +30,9 @@ add_action( 'genesis_loop', 'caia_render_contact_page' );
 
 function caia_render_contact_page_banner() {
 	$id = get_queried_object_id();
+	if ( ! caia_section_visible( 'field_caia_contact_banner_tab', $id ) ) {
+		return;
+	}
 	$title = function_exists( 'get_field' ) ? trim( (string) get_field( 'contact_banner_title', $id ) ) : '';
 	$image = function_exists( 'get_field' ) ? absint( get_field( 'contact_banner_image', $id ) ) : 0;
 	caia_render_page_banner( $title ?: get_the_title( $id ), $image );
@@ -128,6 +131,9 @@ function caia_render_contact_page() {
 				// Order comes from dragging the tabs in the CMS.
 				$labels = array( 'details' => 'Thông tin liên hệ', 'map' => 'Bản đồ' );
 				foreach ( caia_get_section_order( 'contact_sections_order', get_the_ID(), $labels, 'field_caia_contact_sections_order' ) as $part_key ) {
+					if ( ! caia_section_visible( 'details' === $part_key ? 'field_caia_contact_intro_tab' : 'field_caia_contact_map_tab' ) ) {
+						continue;
+					}
 					echo $parts[ $part_key ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				}
 				?>

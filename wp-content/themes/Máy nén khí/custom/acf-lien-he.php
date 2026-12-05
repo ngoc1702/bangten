@@ -29,6 +29,7 @@ function caia_register_contact_page_acf_fields() {
 					'label' => 'Banner',
 					'type'  => 'tab',
 				),
+				caia_section_toggle_field( 'field_caia_contact_banner_tab' ),
 				array(
 					'key'           => 'field_caia_contact_banner_title',
 					'label'         => 'Tiêu đề banner',
@@ -50,6 +51,7 @@ function caia_register_contact_page_acf_fields() {
 					'label' => 'Thông tin liên hệ',
 					'type'  => 'tab',
 				),
+				caia_section_toggle_field( 'field_caia_contact_intro_tab' ),
 				array(
 					'key'           => 'field_caia_contact_title',
 					'label'         => 'Tiêu đề phần thông tin',
@@ -109,6 +111,7 @@ function caia_register_contact_page_acf_fields() {
 					'label' => 'Bản đồ',
 					'type'  => 'tab',
 				),
+				caia_section_toggle_field( 'field_caia_contact_map_tab' ),
 				array(
 					'key'           => 'field_caia_contact_map_title',
 					'label'         => 'Tiêu đề bản đồ',

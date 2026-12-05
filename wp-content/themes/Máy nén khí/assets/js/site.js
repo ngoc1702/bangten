@@ -243,7 +243,7 @@ jQuery(function ($) {
       prevArrow: '<button type="button" class="home-certs__arrow" aria-label="Slide trước"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>',
       nextArrow: '<button type="button" class="home-certs__arrow" aria-label="Slide sau"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>',
       infinite: pages > 1,
-      autoplay: pages > 1,
+      autoplay: false,
       autoplaySpeed: 5000,
       speed: 500,
       pauseOnHover: true,
@@ -261,7 +261,7 @@ jQuery(function ($) {
       $('body').removeClass('home-lightbox-open');
       $(document).off('keydown.homeLightbox');
     }
-    $(document).on('click', '.home-certs__link', function (e) {
+    $(document).on('click', '.home-certs__link, .about-gallery__link', function (e) {
       e.preventDefault();
       close();
       var src = this.getAttribute('href');
@@ -294,7 +294,7 @@ jQuery(function ($) {
       prevArrow: '<button type="button" class="about-clients__arrow" aria-label="Trang trước"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>',
       nextArrow: '<button type="button" class="about-clients__arrow" aria-label="Trang sau"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>',
       infinite: pages > 1,
-      autoplay: pages > 1,
+      autoplay: false,
       autoplaySpeed: 5000,
       speed: 500,
       pauseOnHover: true,

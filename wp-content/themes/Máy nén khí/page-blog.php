@@ -12,6 +12,7 @@ add_action( 'genesis_loop', 'caia_render_news_page' );
 
 function caia_render_news_page_banner() {
 	$id = get_queried_object_id();
+	if ( ! caia_section_visible( 'field_caia_news_page_tab_banner', $id ) ) { return; }
 	$title = function_exists( 'get_field' ) ? trim( (string) get_field( 'news_page_title', $id ) ) : '';
 	$image = function_exists( 'get_field' ) ? absint( get_field( 'news_page_image', $id ) ) : 0;
 	caia_render_page_banner( $title ?: get_the_title( $id ), $image );
@@ -42,6 +43,7 @@ function caia_news_page_categories() {
 }
 
 function caia_render_news_page() {
+	if ( ! caia_section_visible( 'field_caia_news_page_tab_categories', get_queried_object_id() ) ) { return; }
 	$url = get_permalink( get_queried_object_id() );
 	$categories = caia_news_page_categories();
 	$requested = isset( $_GET['chuyen_muc'] ) && is_string( $_GET['chuyen_muc'] ) ? sanitize_title( wp_unslash( $_GET['chuyen_muc'] ) ) : '';

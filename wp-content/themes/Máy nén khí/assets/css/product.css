@@ -175,7 +175,7 @@ body.single-product .woocommerce .summary table.shop_attributes tr > :is(th, td)
 .single-product .woocommerce-product-gallery .flex-viewport {
   height: var(--product-main-height) !important;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 6px;
   background: #fff;
 }
 .single-product .woocommerce-product-gallery__wrapper {
@@ -212,7 +212,7 @@ body.single-product .woocommerce div.product div.images .woocommerce-product-gal
   padding: 0;
   object-fit: contain;
   border: 0;
-  border-radius: 0;
+  border-radius: 6px;
   background: transparent;
   image-rendering: auto;
 }
@@ -248,7 +248,7 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
   object-position: center;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
   background: #fff;
   opacity: 0.65;
 }
@@ -304,7 +304,7 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
   gap: 9px;
   min-height: 44px;
   padding: 10px 22px;
-  border-radius: 0;
+  border-radius: 6px;
   color: #fff;
   background: var(--site-button);
   font-size: var(--site-body-size, 16px);
@@ -334,7 +334,7 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
   overflow: hidden;
   border: 1px solid #eee;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
-  border-radius: 0;
+  border-radius: 6px;
 }
 .single-product .product-accordion > summary {
   position: relative;
@@ -429,7 +429,7 @@ body.single-product .woocommerce div.product div.images .flex-control-thumbs img
   max-width: 100%;
   height: auto;
   margin: 18px auto;
-  border-radius: 0;
+  border-radius: 6px;
 }
 /* Same table look for description tables and the technical-specification table. */
 .single-product .product-accordion__content table {
@@ -536,7 +536,7 @@ body.single-product .site-container {
   margin: 0;
   padding: 24px 16px;
   border: 1px solid #eee;
-  border-radius: 0;
+  border-radius: 6px;
   box-shadow: 0 1px 5px rgb(0 0 0 / 4%);
   text-align: center;
 }

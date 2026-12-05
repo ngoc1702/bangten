@@ -22,10 +22,11 @@ function caia_register_about_page_fields() {
 			'fields'   => array(
 				caia_section_order_field(
 					'field_caia_about_sections_order', 'about_sections_order',
-					array( 'content' => 'Nội dung giới thiệu', 'values' => 'Điểm nổi bật', 'clients' => 'Khách hàng' ),
-					array( 'field_caia_about_tab_content' => 'content', 'field_caia_about_tab_values' => 'values', 'field_caia_about_tab_clients' => 'clients' )
+					array( 'content' => 'Nội dung giới thiệu', 'gallery' => 'Hình ảnh công ty', 'values' => 'Điểm nổi bật', 'clients' => 'Khách hàng' ),
+					array( 'field_caia_about_tab_content' => 'content', 'field_caia_about_tab_values' => 'values', 'field_caia_about_tab_gallery' => 'gallery', 'field_caia_about_tab_clients' => 'clients' )
 				),
 				array( 'key' => 'field_caia_about_tab_banner', 'label' => 'Banner', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_toggle_field( 'field_caia_about_tab_banner' ),
 				array(
 					'key' => 'field_caia_about_banner_title', 'name' => 'about_banner_title', 'label' => 'Tiêu đề banner',
 					'type' => 'text', 'instructions' => 'Để trống để dùng tiêu đề của trang.',
@@ -36,6 +37,7 @@ function caia_register_about_page_fields() {
 					'instructions' => 'Ảnh ngang khoảng 1920 × 320px. Để trống sẽ dùng nền xanh chủ đạo.',
 				),
 				array( 'key' => 'field_caia_about_tab_content', 'label' => 'Nội dung giới thiệu', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_toggle_field( 'field_caia_about_tab_content' ),
 				array(
 					'key' => 'field_caia_about_content_note', 'label' => 'Soạn nội dung', 'type' => 'message', 'new_lines' => 'wpautop', 'esc_html' => 0,
 					'message' => 'Nội dung giữa trang (chữ, ảnh, danh sách, bảng…) được soạn ngay ở khung soạn thảo <strong>Nội dung</strong> của trang, phía trên các tab này. Có thể chèn ảnh bình thường.',
@@ -75,6 +77,17 @@ function caia_register_about_page_fields() {
 							'type' => 'textarea', 'rows' => 4,
 						),
 					),
+				),
+				array( 'key' => 'field_caia_about_tab_gallery', 'label' => 'Hình ảnh công ty', 'type' => 'tab', 'placement' => 'top' ),
+				array(
+					'key' => 'field_caia_about_gallery_enabled', 'name' => 'about_gallery_enabled', 'label' => 'Hiển thị phần hình ảnh công ty',
+					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
+				),
+				array(
+					'key' => 'field_caia_about_gallery_images', 'name' => 'about_gallery_images', 'label' => 'Thư viện ảnh',
+					'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all',
+					'mime_types' => 'png,jpg,jpeg,webp',
+					'instructions' => 'Tải ảnh lên và kéo thả để đổi thứ tự. Hiển thị lưới 4 cột trên máy tính; bấm vào ảnh để phóng to ở giữa màn hình.',
 				),
 				array( 'key' => 'field_caia_about_tab_clients', 'label' => 'Khách hàng', 'type' => 'tab', 'placement' => 'top' ),
 				array(
