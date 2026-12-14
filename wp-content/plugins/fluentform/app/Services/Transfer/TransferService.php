@@ -4,6 +4,7 @@ namespace FluentForm\App\Services\Transfer;
 
 defined('ABSPATH') or die;
 
+use FluentForm\App\Services\FormBuilder\AutocompleteTokens;
 use Exception;
 use FluentForm\App\Helpers\Helper;
 use FluentForm\App\Models\Form;
@@ -14,12 +15,188 @@ use FluentForm\App\Modules\Acl\Acl;
 use FluentForm\App\Modules\Form\FormDataParser;
 use FluentForm\App\Modules\Form\FormFieldsParser;
 use FluentForm\App\Services\FormBuilder\ShortCodeParser;
+use FluentForm\App\Services\FormBuilder\DateConfigPolicy;
 use FluentForm\Framework\Foundation\App;
 use FluentForm\Framework\Http\Request\File;
 use FluentForm\Framework\Support\Arr;
 
 class TransferService
 {
+    public static function sanitizeImportedMetaValue($metaKey, $metaValue)
+    {
+        if (!is_string($metaValue)) {
+            return $metaValue;
+        }
+
+        if ($metaKey === '_custom_form_css') {
+            return fluentformSanitizeCSS($metaValue);
+        }
+
+        if ($metaKey === '_custom_form_js') {
+            return fluentform_kses_js($metaValue);
+        }
+
+        $decoded = json_decode($metaValue);
+        if (is_array($decoded) || is_object($decoded)) {
+            self::sanitizeJsonNode($decoded);
+            $encoded = wp_json_encode($decoded);
+            return $encoded ?: $metaValue;
+        }
+
+        return wp_kses_post($metaValue);
+    }
+
+    // Import skips the save path, where a registration feed's role is capped to what the saver can
+    // grant; cap only the snake_case key that submission reads from, whose filter is the API-free
+    // role cap (the CamelCase variant's filter also runs handleValidate, which can abort import).
+    protected static function capImportedUserRegistrationRole($metaKey, $metaValue, $formId)
+    {
+        if ('user_registration_feeds' !== $metaKey || !is_string($metaValue)) {
+            return $metaValue;
+        }
+
+        $feed = json_decode($metaValue, true);
+        if (!is_array($feed)) {
+            return $metaValue;
+        }
+
+        $feed = apply_filters('fluentform/save_integration_value_user_registration', $feed, 0, $formId);
+
+        // Fail closed: on the (decoded-already, so near-impossible) encode failure, drop the feed
+        // rather than write back the un-capped source.
+        $encoded = wp_json_encode($feed);
+        return false !== $encoded ? $encoded : '';
+    }
+
+    private static function sanitizeJsonNode(&$node)
+    {
+        if (is_array($node)) {
+            foreach ($node as $key => &$value) {
+                if ('attributes' === $key) {
+                    $value = self::dropEventHandlerAttributeKeys($value);
+                    $value = self::sanitizeFieldAttributes($value);
+                }
+                $value = self::sanitizeAttributeControlSetting($key, $value);
+                self::sanitizeJsonNode($value);
+            }
+            unset($value);
+        } elseif (is_object($node)) {
+            foreach (get_object_vars($node) as $key => $value) {
+                if ('attributes' === $key) {
+                    $value = self::dropEventHandlerAttributeKeys($value);
+                    $value = self::sanitizeFieldAttributes($value);
+                }
+                $value = self::sanitizeAttributeControlSetting($key, $value);
+                self::sanitizeJsonNode($value);
+                $node->{$key} = $value;
+            }
+        } elseif (is_string($node)) {
+            $node = wp_kses_post($node);
+        }
+    }
+
+    // Scoped to a field's own attributes: sanitizeJsonNode() walks the whole meta
+    // tree, so matching on key name alone would rewrite any unrelated property
+    // that happens to be called autocomplete.
+    private static function sanitizeFieldAttributes($attributes)
+    {
+        if (is_object($attributes) && property_exists($attributes, 'autocomplete')) {
+            $attributes->autocomplete = AutocompleteTokens::sanitize($attributes->autocomplete);
+        } elseif (is_array($attributes) && array_key_exists('autocomplete', $attributes)) {
+            $attributes['autocomplete'] = AutocompleteTokens::sanitize($attributes['autocomplete']);
+        }
+
+        return $attributes;
+    }
+
+    private static function sanitizeAttributeControlSetting($key, $value)
+    {
+        if ('max_repeat_field' === $key) {
+            return is_scalar($value) && '' !== trim((string) $value) ? absint($value) : '';
+        }
+
+        if ('display_mode' === $key) {
+            $mode = is_scalar($value) ? sanitize_key((string) $value) : '';
+            return in_array($mode, ['accordion', 'tabs'], true) ? $mode : 'accordion';
+        }
+
+        if ('display_type' === $key) {
+            return is_scalar($value) ? sanitize_html_class((string) $value) : '';
+        }
+
+        if ('subscription_options' === $key && is_array($value)) {
+            foreach ($value as &$option) {
+                if (!is_array($option)) {
+                    continue;
+                }
+
+                foreach (['name', 'user_input_label'] as $labelKey) {
+                    if (!array_key_exists($labelKey, $option)) {
+                        continue;
+                    }
+
+                    $label = $option[$labelKey];
+                    $option[$labelKey] = is_scalar($label) ? fluentform_sanitize_html((string) $label) : '';
+                }
+            }
+            unset($option);
+
+            return $value;
+        }
+
+        if ('pricing_options' !== $key || !is_array($value)) {
+            return $value;
+        }
+
+        foreach ($value as &$option) {
+            if (!is_array($option)) {
+                continue;
+            }
+
+            if (array_key_exists('label', $option)) {
+                $label = $option['label'];
+                $option['label'] = is_scalar($label) ? fluentform_sanitize_html((string) $label) : '';
+            }
+
+            if (array_key_exists('image', $option)) {
+                $image = $option['image'];
+                $option['image'] = is_scalar($image) ? esc_url_raw((string) $image) : '';
+            }
+        }
+        unset($option);
+
+        return $value;
+    }
+
+    /**
+     * kses cleans string values only, so an `onfocus` KEY survives an import untouched.
+     * Shares the Helper rule so the two write paths cannot drift apart.
+     */
+    private static function dropEventHandlerAttributeKeys($attributes)
+    {
+        if (!is_array($attributes) && !is_object($attributes)) {
+            return $attributes;
+        }
+
+        $keys = is_object($attributes)
+            ? array_keys(get_object_vars($attributes))
+            : array_keys($attributes);
+
+        foreach ($keys as $key) {
+            if (Helper::isSafeAttributeKey($key)) {
+                continue;
+            }
+
+            if (is_object($attributes)) {
+                unset($attributes->{$key});
+            } else {
+                unset($attributes[$key]);
+            }
+        }
+
+        return $attributes;
+    }
+
     public static function exportForms($formIds)
     {
         $result = Form::with(['formMeta'])
@@ -35,7 +212,7 @@ class TransferService
             $form->form_fields = json_decode($form->form_fields);
             $forms[] = $form;
         }
-    
+
         $fileName = 'fluentform-export-forms-' . count($forms) . '-' . date('d-m-Y') . '.json';
 
         header('Content-disposition: attachment; filename=' . $fileName);
@@ -48,6 +225,32 @@ class TransferService
     }
 
     /**
+     * Build the notice shown when imported custom JS/CSS or executable date
+     * configuration was skipped because the importer lacks unfiltered_html. Returns an empty string when nothing was skipped.
+     *
+     * @param int $skippedForms
+     * @param int $totalForms
+     * @return string
+     */
+    protected static function restrictedCodeNotice($skippedForms, $totalForms)
+    {
+        if (!$skippedForms) {
+            return '';
+        }
+
+        if ($totalForms < 2) {
+            return __('Custom JS, CSS and advanced date configuration were not imported because your account cannot add custom code. Ask an administrator to add it.', 'fluentform');
+        }
+
+        return sprintf(
+            /* translators: 1: number of forms whose custom code was skipped, 2: total number of imported forms */
+            __('Custom JS, CSS and advanced date configuration were not imported for %1$d of %2$d forms because your account cannot add custom code. Ask an administrator to add it.', 'fluentform'),
+            $skippedForms,
+            $totalForms
+        );
+    }
+
+    /**
      * @param File $file The uploaded JSON file
      * @param bool $applyDefaultStyle Whether to apply default style settings to imported forms
      * @throws Exception
@@ -57,6 +260,7 @@ class TransferService
         if ($file instanceof File) {
             $forms = \json_decode($file->getContents(), true);
             $insertedForms = [];
+            $restrictedCodeForms = 0;
             if ($forms && is_array($forms)) {
                 foreach ($forms as $formItem) {
                     $formFields = json_encode([]);
@@ -67,6 +271,26 @@ class TransferService
                     } else {
                         throw new Exception(esc_html__('You have a faulty JSON file, please export the Fluent Forms again.', 'fluentform'));
                     }
+
+                    // SECURITY (FINDING-07): the editor save path routes form_fields through
+                    // Updater::sanitizeFields (skipped only for unfiltered_html users), but import
+                    // stored them verbatim, so an importer without unfiltered_html could plant
+                    // stored XSS (e.g. a field label of <img onerror=...>). Apply the same
+                    // recursive HTML sanitizer used for imported meta values unless the importer
+                    // may author raw HTML.
+                    $droppedDateConfigs = 0;
+                    if (!fluentformCanUnfilteredHTML()) {
+                        $decodedFields = json_decode($formFields, true);
+                        if (is_array($decodedFields)) {
+                            self::sanitizeJsonNode($decodedFields);
+                            $decodedFields['fields'] = DateConfigPolicy::dropExecutableConfigs(
+                                Arr::get($decodedFields, 'fields', []),
+                                $droppedDateConfigs
+                            );
+                            $formFields = wp_json_encode($decodedFields) ?: $formFields;
+                        }
+                    }
+
                     $formTitle = sanitize_text_field(Arr::get($formItem, 'title'));
                     $form = [
                         'title'       => $formTitle ?: 'Blank Form',
@@ -91,16 +315,30 @@ class TransferService
                         'edit_url' => admin_url('admin.php?page=fluent_forms&route=editor&form_id=' . $formId),
                     ];
 
+                    $skippedCustomCode = $droppedDateConfigs > 0;
+
                     if (isset($formItem['metas'])) {
                         foreach ($formItem['metas'] as $metaData) {
                             $metaKey = sanitize_text_field(Arr::get($metaData, 'meta_key'));
                             $metaValue = Arr::get($metaData, 'value');
-                            if ("ffc_form_settings_generated_css" == $metaKey || "ffc_form_settings_meta" == $metaKey) {
+                            // SECURITY (FINDING-08): Customizer::store() refuses to save custom
+                            // JS/CSS without unfiltered_html; import must honor the same boundary.
+                            // Sanitizing _custom_form_js via fluentform_kses_js is insufficient
+                            // because the value is JS *code* executed inside a <script> block (kses
+                            // only strips <script> tags), so skip these keys entirely for importers
+                            // who cannot author raw JS/CSS.
+                            if (
+                                in_array($metaKey, ['_custom_form_js', '_custom_form_css'], true)
+                                && !fluentformCanUnfilteredHTML()
+                            ) {
+                                $skippedCustomCode = true;
+                                continue;
+                            }
+                            if ('ffc_form_settings_generated_css' == $metaKey || 'ffc_form_settings_meta' == $metaKey) {
                                 $metaValue = str_replace('ff_conv_app_' . Arr::get($formItem, 'id'), 'ff_conv_app_' . $formId, $metaValue);
                             }
-                            if (is_string($metaValue)) {
-                                $metaValue = wp_kses_post($metaValue);
-                            }
+                            $metaValue = static::sanitizeImportedMetaValue($metaKey, $metaValue);
+                            $metaValue = static::capImportedUserRegistrationRole($metaKey, $metaValue, $formId);
                             $settings = [
                                 'form_id'  => $formId,
                                 'meta_key' => $metaKey,
@@ -122,6 +360,10 @@ class TransferService
                         }
                     }
 
+                    if ($skippedCustomCode) {
+                        $restrictedCodeForms++;
+                    }
+
                     do_action('fluentform/form_imported', $formId);
 
                     // Apply default style if requested
@@ -131,8 +373,9 @@ class TransferService
                 }
 
                 return ([
-                    'message'        => __('You form has been successfully imported.', 'fluentform'),
-                    'inserted_forms' => $insertedForms,
+                    'message'                 => __('You form has been successfully imported.', 'fluentform'),
+                    'inserted_forms'          => $insertedForms,
+                    'restricted_code_notice'  => static::restrictedCodeNotice($restrictedCodeForms, count($insertedForms)),
                 ]);
             }
         }
@@ -158,6 +401,7 @@ class TransferService
         if (!in_array($type, ['csv', 'ods', 'xlsx', 'json'])) {
             exit('Invalid requested format');
         }
+        self::markDownloadStarted(Arr::get($args, 'download_token'));
         if ('json' == $type) {
             self::exportAsJSON($form, $args);
         }
@@ -166,23 +410,10 @@ class TransferService
         }
         $formInputs = FormFieldsParser::getEntryInputs($form, ['admin_label', 'raw']);
         $inputLabels = FormFieldsParser::getAdminLabels($form, $formInputs);
-        $selectedLabels = Arr::get($args,'fields_to_export');
-        if (is_string($selectedLabels) && Helper::isJson($selectedLabels)) {
-            $selectedLabels = \json_decode($selectedLabels, true);
-        }
-        $selectedLabels = fluentFormSanitizer($selectedLabels);
-    
+        $inputLabels = self::getSelectedExportInputLabels($args, $inputLabels);
+
         $withNotes = isset($args['with_notes']);
-       
-        //filter out unselected fields
-        if (!empty($selectedLabels)) {
-            foreach ($inputLabels as $key => $value) {
-                if (!in_array($key, $selectedLabels) && isset($inputLabels[$key])) {
-                    unset($inputLabels[$key]);
-                }
-            }
-        }
-        
+
         $submissions = self::getSubmissions($args);
         $submissions = FormDataParser::parseFormEntries($submissions, $form, $formInputs);
         $parsedShortCodes = [];
@@ -193,7 +424,9 @@ class TransferService
         // Preload notes for all submissions in a single query to avoid N+1
         $notesMap = [];
         if ($withNotes && count($submissions)) {
-            $submissionIds = array_map(function ($s) { return is_object($s) ? $s->id : $s['id']; }, $submissions->toArray());
+            $submissionIds = array_map(function ($s) {
+                return is_object($s) ? $s->id : $s['id'];
+            }, $submissions->toArray());
             $allNotes = SubmissionMeta::whereIn('response_id', $submissionIds)
                 ->where('meta_key', '_notes')
                 ->get();
@@ -205,18 +438,18 @@ class TransferService
         foreach ($submissions as $submission) {
 
             $submission->response = json_decode($submission->response, true);
-         
+
             $temp = [];
             foreach ($inputLabels as $field => $label) {
-                
+
                 //format tabular grid data for CSV/XLSV/ODS export
-                if (isset($formInputs[$field]['element']) && "tabular_grid" === $formInputs[$field]['element']) {
+                if (isset($formInputs[$field]['element']) && 'tabular_grid' === $formInputs[$field]['element']) {
                     $gridRawData = Arr::get($submission->response, $field);
                     $content = Helper::getTabularGridFormatValue($gridRawData, Arr::get($formInputs, $field), ' | ');
-                } elseif (isset($formInputs[$field]['element']) && "subscription_payment_component" === $formInputs[$field]['element']) {
+                } elseif (isset($formInputs[$field]['element']) && 'subscription_payment_component' === $formInputs[$field]['element']) {
                     //resolve plane name for subscription field
                     $planIndex = Arr::get($submission->user_inputs, $field);
-                    $planLabel = Arr::get($formInputs,  "{$field}.raw.settings.subscription_options.{$planIndex}.name");
+                    $planLabel = Arr::get($formInputs, "{$field}.raw.settings.subscription_options.{$planIndex}.name");
                     if ($planLabel) {
                         $content = $planLabel;
                     } else {
@@ -224,13 +457,13 @@ class TransferService
                     }
                 } else {
                     $content = self::getFieldExportContent($submission, $field);
-                    if (Arr::get($formInputs, $field . '.element') === "input_number" && is_numeric($content)) {
+                    if (Arr::get($formInputs, $field . '.element') === 'input_number' && is_numeric($content)) {
                         $content = $content + 0;
                     }
                 }
                 $temp[] = Helper::sanitizeForCSV($content);
             }
-    
+
             if (!empty($selectedShortcodes)) {
                 $regularShortcodes = self::getRegularExportShortcodes($selectedShortcodes, $legacyShortcodeHeaders);
 
@@ -245,20 +478,25 @@ class TransferService
                     );
                 }
 
-                $temp = array_merge(
-                    $temp,
-                    self::getSelectedShortcodeExportValues(
-                        $selectedShortcodes,
-                        $parsedShortCodes,
-                        $legacyShortcodeHeaders,
-                        $submission
-                    )
+                // SECURITY (FINDING-17): shortcode-export values (which include submitter-controlled
+                // {inputs.*} content) bypassed the CSV formula guard applied to regular columns.
+                // Sanitize each so a leading = - + @ etc. cannot execute when opened in a spreadsheet.
+                $shortcodeValues = self::getSelectedShortcodeExportValues(
+                    $selectedShortcodes,
+                    $parsedShortCodes,
+                    $legacyShortcodeHeaders,
+                    $submission
                 );
+                $shortcodeValues = array_map(function ($v) {
+                    return is_scalar($v) ? Helper::sanitizeForCSV((string) $v) : $v;
+                }, $shortcodeValues);
+                $temp = array_merge($temp, $shortcodeValues);
             }
             if ($withNotes) {
                 $noteValues = isset($notesMap[$submission->id]) ? $notesMap[$submission->id] : [];
                 if (!empty($noteValues)) {
-                    $temp[] = implode(", ", $noteValues);
+                    // SECURITY (FINDING-17): notes are submitter-influenceable and were exported raw.
+                    $temp[] = Helper::sanitizeForCSV(implode(", ", $noteValues));
                 }
             }
 
@@ -274,17 +512,22 @@ class TransferService
             $parsedShortCodes,
             $legacyShortcodeHeaders
         );
-        
+
         $inputLabels = array_merge($inputLabels, $extraLabels);
-        if($withNotes){
-            $inputLabels[] = __('Notes','fluentform');
+        if ($withNotes) {
+            $inputLabels[] = __('Notes', 'fluentform');
         }
         $inputLabels = apply_filters('fluentform/export_entry_metadata_labels', $inputLabels, $form, $args);
 
-        $data = array_merge([array_values($inputLabels)], $exportData);
-        
+        // SECURITY (FINDING-17): sanitize the header row too — field/shortcode labels can start with
+        // a formula lead character (=, +, -, @) and were exported unguarded.
+        $headerRow = array_map(function ($v) {
+            return is_scalar($v) ? Helper::sanitizeForCSV((string) $v) : $v;
+        }, array_values($inputLabels));
+        $data = array_merge([$headerRow], $exportData);
+
         $data = apply_filters('fluentform/export_data', $data, $form, $exportData, $inputLabels);
-        $fileName = sanitize_title($form->title, 'export', 'view') . '-' . date('Y-m-d');
+        $fileName = self::getReadableExportFileName($form->title);
         self::downloadOfficeDoc($data, $type, $fileName);
     }
 
@@ -297,6 +540,31 @@ class TransferService
                 )
             )
         );
+    }
+
+    private static function getSelectedExportInputLabels($args, $inputLabels)
+    {
+        $selectedLabels = Arr::get($args, 'fields_to_export');
+        if (is_string($selectedLabels) && Helper::isJson($selectedLabels)) {
+            $selectedLabels = \json_decode($selectedLabels, true);
+        }
+        $selectedLabels = fluentFormSanitizer($selectedLabels);
+
+        // An empty selection means "all inputs", unless the caller marks it as an explicit choice (none selected)
+        if (Arr::has($args, 'fields_to_export_defined') && !is_array($selectedLabels)) {
+            $selectedLabels = [];
+        }
+
+        //filter out unselected fields
+        if (Arr::has($args, 'fields_to_export_defined') || !empty($selectedLabels)) {
+            foreach ($inputLabels as $key => $value) {
+                if (!in_array($key, $selectedLabels) && isset($inputLabels[$key])) {
+                    unset($inputLabels[$key]);
+                }
+            }
+        }
+
+        return $inputLabels;
     }
 
     private static function getSelectedExportShortcodes($args, $form)
@@ -446,10 +714,55 @@ class TransferService
         foreach ($submissions as $submission) {
             $submission->response = json_decode($submission->response, true);
         }
-        header('Content-disposition: attachment; filename=' . sanitize_title($form->title, 'export', 'view') . '-' . date('Y-m-d') . '.json');
-        header('Content-type: application/json');
+        self::sendDownloadHeaders('application/json', self::getReadableExportFileName($form->title) . '.json');
         echo json_encode($submissions); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $submissions is escaped before being passed in.
         exit();
+    }
+
+    private static function getReadableExportFileName($formTitle)
+    {
+        $sanitizedTitle = sanitize_file_name(wp_strip_all_tags((string) $formTitle));
+
+        if (!$sanitizedTitle) {
+            $sanitizedTitle = 'export';
+        }
+
+        return $sanitizedTitle . '-' . date('Y-m-d');
+    }
+
+    /**
+     * Set a short-lived cookie the admin page polls to know the download has started.
+     *
+     * @param string|null $token
+     * @return void
+     */
+    private static function markDownloadStarted($token)
+    {
+        $token = substr(sanitize_key((string) $token), 0, 32);
+
+        if (!$token || headers_sent()) {
+            return;
+        }
+
+        setcookie('ff_export_' . $token, '1', [
+            'expires'  => time() + 60,
+            'path'     => '/',
+            'secure'   => is_ssl(),
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    private static function sendDownloadHeaders($contentType, $fileName)
+    {
+        $safeFileName = basename((string) $fileName);
+        $encodedFileName = rawurlencode($safeFileName);
+
+        header('Content-Type: ' . $contentType);
+        header(
+            'Content-Disposition: attachment; ' .
+            'filename="' . $encodedFileName . '"; ' .
+            'filename*=UTF-8\'\'' . $encodedFileName
+        );
     }
 
     private static function getSubmissions($args)
@@ -463,7 +776,7 @@ class TransferService
             ];
             if (!in_array($tableName, $allowedTables, true)) {
                 wp_send_json([
-                    'message' => __('Invalid table name for export.', 'fluentform')
+                    'message' => __('Invalid table name for export.', 'fluentform'),
                 ], 422);
             }
             $query = wpFluent()->table($tableName)
@@ -480,7 +793,7 @@ class TransferService
                 });
             }
         } else {
-            $query = (new Submission)->customQuery($args);
+            $query = (new Submission())->customQuery($args);
         }
 
         $entries = fluentFormSanitizer(Arr::get($args, 'entries', []));
@@ -500,9 +813,12 @@ class TransferService
         $data = array_map(function ($item) {
             return array_map(function ($itemValue) {
                 if (is_array($itemValue)) {
-                    return implode(', ', $itemValue);
+                    $itemValue = implode(', ', $itemValue);
                 }
-                return $itemValue;
+
+                return is_string($itemValue)
+                    ? Helper::sanitizeForCSV($itemValue)
+                    : $itemValue;
             }, $item);
         }, $data);
         // Load Composer autoloader for OpenSpout
@@ -525,14 +841,35 @@ class TransferService
         }
         $writer->openToBrowser($fileName);
 
-        // Convert data arrays to Row objects for OpenSpout v3
-        $rows = array_map(function ($rowData) {
-            return \OpenSpout\Writer\Common\Creator\WriterEntityFactory::createRowFromArray($rowData);
-        }, $data);
+        $rows = self::getOfficeDocRows($data, $type);
 
         $writer->addRows($rows);
         $writer->close();
         die();
     }
 
+    private static function getOfficeDocRows($data, $type)
+    {
+        if (strtolower($type) !== 'xlsx') {
+            return array_map(function ($rowData) {
+                return \OpenSpout\Writer\Common\Creator\WriterEntityFactory::createRowFromArray($rowData);
+            }, $data);
+        }
+
+        $dateStyle = (new \OpenSpout\Writer\Common\Creator\Style\StyleBuilder())
+            ->setFormat('yyyy-mm-dd hh:mm:ss')
+            ->build();
+
+        return array_map(function ($rowData) use ($dateStyle) {
+            $cells = array_map(function ($cellValue) use ($dateStyle) {
+                if ($cellValue instanceof \DateTimeInterface) {
+                    return \OpenSpout\Writer\Common\Creator\WriterEntityFactory::createCell($cellValue, $dateStyle);
+                }
+
+                return \OpenSpout\Writer\Common\Creator\WriterEntityFactory::createCell($cellValue);
+            }, $rowData);
+
+            return \OpenSpout\Writer\Common\Creator\WriterEntityFactory::createRow($cells);
+        }, $data);
+    }
 }

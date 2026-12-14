@@ -2,10 +2,11 @@
 
 namespace FluentForm\App\Modules;
 
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 use FluentForm\App\Helpers\Helper;
 use FluentForm\App\Models\Submission;
+use FluentForm\App\Services\Manager\FormManagerService;
 
 class DashboardWidgetModule
 {
@@ -28,28 +29,60 @@ class DashboardWidgetModule
 
     public function showStat()
     {
+        // A form-scoped manager must only see their own forms, so they never share the site-wide cache.
+        $allowedFormIds = FormManagerService::getUserAllowedFormsScope();
+        $isScoped = false !== $allowedFormIds;
+
         // Check cache first to avoid expensive query on every dashboard load
         $cacheKey = 'fluentform_dashboard_stats_v1';
-        $stats = get_transient($cacheKey);
+        $cachedStats = get_transient($cacheKey);
 
-        if (false === $stats) {
+        // A pre-fix build cached a Collection object; purge it here so a scoped view
+        // (which never reaches the read below) doesn't leave it lingering in wp_options.
+        if (false !== $cachedStats && !is_array($cachedStats)) {
+            delete_transient($cacheKey);
+            $cachedStats = false;
+        }
+
+        $stats = $isScoped ? false : $cachedStats;
+
+        if ($isScoped && !$allowedFormIds) {
+            $stats = [];
+        } elseif (false === $stats) {
             global $wpdb;
 
-            $stats = Submission::select([
+            $query = Submission::select([
                 'fluentform_forms.title',
                 'fluentform_submissions.form_id',
                 wpFluent()->raw('COUNT(' . $wpdb->prefix . 'fluentform_submissions.id) as total'),
                 wpFluent()->raw('MAX(' . $wpdb->prefix . 'fluentform_submissions.id) as max_id'),
                 wpFluent()->raw("SUM(CASE WHEN {$wpdb->prefix}fluentform_submissions.status = 'unread' THEN 1 ELSE 0 END) as unread_count"),
             ])
-                   ->join('fluentform_forms', 'fluentform_forms.id', '=', 'fluentform_submissions.form_id')
-                   ->groupBy('fluentform_submissions.form_id')
-                   ->orderBy('max_id', 'DESC')
-                   ->limit(10)
-                   ->get();
+                    ->join('fluentform_forms', 'fluentform_forms.id', '=', 'fluentform_submissions.form_id');
 
-            // Cache for 5 minutes to reduce database load
-            set_transient($cacheKey, $stats, 10 * MINUTE_IN_SECONDS);
+            if ($isScoped) {
+                $query->whereIn('fluentform_submissions.form_id', $allowedFormIds);
+            }
+
+            // Cache a plain array, never the Collection: a serialized Collection crashes DB walkers (e.g. NS Cloner).
+            $stats = $query->groupBy('fluentform_submissions.form_id')
+                    ->orderBy('max_id', 'DESC')
+                    ->limit(10)
+                    ->get()
+                    ->map(function ($row) {
+                        return (object) [
+                            'title'        => $row->title,
+                            'form_id'      => $row->form_id,
+                            'total'        => $row->total,
+                            'unread_count' => $row->unread_count,
+                        ];
+                    })
+                    ->toArray();
+
+            if (!$isScoped) {
+                // Cache for 5 minutes to reduce database load
+                set_transient($cacheKey, $stats, 10 * MINUTE_IN_SECONDS);
+            }
         }
 
         if (!$stats || count($stats) === 0) {
@@ -65,7 +98,7 @@ class DashboardWidgetModule
     {
         ?>
         <ul class="ff_dashboard_stats">
-            <?php foreach ($stats as $stat): ?>
+            <?php foreach ($stats as $stat) : ?>
             <li>
                 <a
                     href="<?php echo esc_url(admin_url('admin.php?page=fluent_forms&route=entries&form_id=' . $stat->form_id)); ?>">

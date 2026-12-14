@@ -28,6 +28,28 @@ use FluentForm\App\Modules\Payments\PaymentMethods\Stripe\StripeSettings;
 
 class PaymentHandler
 {
+    /**
+     * A reversed order (refund/partial-refund/cancel) must not fire the deferred
+     * submission action pipeline (notifications, integrations, user registration)
+     * when it is later reached via a double-opt-in / admin-approval confirmation or a
+     * subscription webhook. The normal paid flow is unaffected (latch already set),
+     * as are non-payment forms and unsettled-but-not-reversed states (pending/failed).
+     */
+    public function skipActionsForReversedPayment($shouldProcess, $submission, $form)
+    {
+        if (!$shouldProcess || empty($form->has_payment)) {
+            return $shouldProcess;
+        }
+
+        $paymentStatus = isset($submission->payment_status) ? $submission->payment_status : null;
+
+        if (PaymentHelper::isReversedPaymentStatus($paymentStatus)) {
+            return false;
+        }
+
+        return $shouldProcess;
+    }
+
     public function init()
     {
         
@@ -36,7 +58,12 @@ class PaymentHandler
         add_filter('fluentform/global_settings_component_settings_data', [$this, 'getGlobalSettingsPaymentVars']);
 
         add_action('wp_ajax_fluentform_handle_payment_ajax_endpoint', [$this, 'handleAjaxEndpoints']);
-        
+
+        add_filter('fluentform/should_process_submission_actions', [$this, 'skipActionsForReversedPayment'], 10, 3);
+
+        // Before the payments gate: inventory counts stock from the same slider with payments off.
+        add_filter('fluentform/validate_input_item_rangeslider', [$this, 'validateRangeSliderQuantity'], 10, 6);
+
         if (!$this->isEnabled()) {
             return;
         }
@@ -277,9 +304,9 @@ class PaymentHandler
         add_filter('fluentform/admin_i18n', array($this, 'paymentTranslations'), 10, 1);
         
         add_filter('fluentform/payment_smartcode', array($this, 'paymentReceiptView'), 10, 3);
-        
-        add_action('user_register', array($this, 'maybeAssignTransactions'), 99, 1);
-        
+
+        (new OrderClaim())->init();
+
         (new PaymentEntries())->init();
         
         /*
@@ -300,7 +327,10 @@ class PaymentHandler
             10,
             3
         );
-        
+
+        add_filter('fluentform/validate_input_item_custom_payment_component', [$this, 'validatePaymentNumber'], 10, 3);
+        add_filter('fluentform/validate_input_item_item_quantity_component', [$this, 'validatePaymentQuantity'], 10, 3);
+
         add_filter(
             'fluentform/validate_input_item_payment_method',
             [$this, 'validatePaymentMethod'],
@@ -396,14 +426,18 @@ class PaymentHandler
     {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce verified by Acl::verify()
         $route = isset($_REQUEST['route']) ? sanitize_text_field(wp_unslash($_REQUEST['route'])) : '';
-        $formScopedRoutes = [
-            'get_form_settings',
-            'save_form_settings',
+        $paymentMutationRoutes = [
             'update_transaction',
             'cancel_subscription'
         ];
+        $formSettingRoutes = [
+            'get_form_settings',
+            'save_form_settings'
+        ];
 
-        if (in_array($route, $formScopedRoutes, true)) {
+        if (in_array($route, $paymentMutationRoutes, true)) {
+            Acl::verify('fluentform_manage_payments', $this->resolveRouteFormId($route));
+        } elseif (in_array($route, $formSettingRoutes, true)) {
             Acl::verify('fluentform_forms_manager', $this->resolveRouteFormId($route));
         } else {
             Acl::verify('fluentform_settings_manager');
@@ -463,8 +497,9 @@ class PaymentHandler
         }
         
         $paymentAction = new PaymentAction($form, $insertData, $data);
-        
+
         if (!$paymentAction->getSubscriptionItems() && !$paymentAction->getCalculatedAmount()) {
+            $paymentAction->flagZeroTotalOrder();
             return;
         }
         
@@ -563,10 +598,14 @@ class PaymentHandler
             $transaction = \FluentForm\App\Models\Transaction::bySubmission($submissionId)
                 ->where('transaction_hash', $transactionHash)
                 ->first();
-            if ($transaction) {
+
+            // Check the MATCHED row's stored hash, not the request spelling: a collation-equivalent
+            // or confusable-character variant of a legacy hash can match the DB lookup while failing
+            // a shape check on the raw input, so the input-side check alone is not enough.
+            if ($transaction && !preg_match(TransactionShortcodes::LEGACY_HASH_REGEXP, $transaction->transaction_hash)) {
                 return true;
             }
-            
+
             die('Transaction hash is invalid');
         }
         
@@ -577,57 +616,14 @@ class PaymentHandler
         
         $originalUid = Helper::getSubmissionMeta($submissionId, '_entry_uid_hash');
 
-        if ($originalUid != $uid) {
+        if (!$originalUid || !hash_equals((string) $originalUid, $uid)) {
             die(esc_html__('Transaction UID is invalid', 'fluentform'));
         }
         
         return true;
     }
     
-    public function maybeAssignTransactions($userId)
-    {
-        $user = get_user_by('ID', $userId);
-        if (!$user) {
-            return false;
-        }
-        $userEmail = $user->user_email;
-        
-        $transactions = \FluentForm\App\Models\Transaction::where('payer_email', $userEmail)
-            ->where(function ($query) {
-                $query->whereNull('user_id')
-                    ->orWhere('user_id', '');
-            })
-            ->get();
-        
-        if (count($transactions) === 0) {
-            return false;
-        }
-        
-        $submissionIds = [];
-        $transactionIds = [];
-        foreach ($transactions as $transaction) {
-            $submissionIds[] = $transaction->submission_id;
-            $transactionIds[] = $transaction->id;
-        }
-        
-        $submissionIds = array_unique($submissionIds);
-        $transactionIds = array_unique($transactionIds);
-        
-        \FluentForm\App\Models\Submission::whereIn('id', $submissionIds)
-            ->update([
-                'user_id'    => $userId,
-                'updated_at' => current_time('mysql')
-            ]);
 
-        \FluentForm\App\Models\Transaction::whereIn('id', $transactionIds)
-            ->update([
-                'user_id'    => $userId,
-                'updated_at' => current_time('mysql')
-            ]);
-        
-        return true;
-    }
-    
     public function paymentTranslations($i18n)
     {
         $paymentI18n = array(
@@ -673,16 +669,22 @@ class PaymentHandler
         if (isset($formData[$field['name']])) {
             $subscriptionOptions = ArrayHelper::get($field, 'raw.settings.subscription_options', []);
             $selectedPlanIndex = $formData[$field['name']];
-            $acceptedSubscriptionPlan = is_numeric($selectedPlanIndex) && in_array($selectedPlanIndex, array_keys($subscriptionOptions));
+            // Same exact key lookup the order builder uses, so a loosely equal key ("0e123", " 1") cannot be dropped there.
+            $acceptedSubscriptionPlan = (is_int($selectedPlanIndex) || is_string($selectedPlanIndex))
+                && array_key_exists($selectedPlanIndex, $subscriptionOptions);
             if (!$acceptedSubscriptionPlan) {
-                $error = __('This subscription plan is invalid', 'fluentform');
+                return __('This subscription plan is invalid', 'fluentform');
             }
             $selectedPlan = ArrayHelper::get($subscriptionOptions, $selectedPlanIndex, []);
             if ('yes' === ArrayHelper::get($selectedPlan, 'user_input')) {
                 $userGivenValue = ArrayHelper::get($formData, "{$field['name']}_custom_$selectedPlanIndex");
                 $userGivenValue = $userGivenValue ?: 0;
                 $planMinValue = ArrayHelper::get($selectedPlan, 'user_input_min_value');
-                if (!is_numeric($userGivenValue) || ($planMinValue && $userGivenValue < $planMinValue)) {
+                // Preserve explicit zero, but a positive recurring rate must round to at least one cent.
+                if (!is_numeric($userGivenValue) || !is_finite((float) $userGivenValue)
+                    || (float) $userGivenValue < 0 || (float) $userGivenValue >= PaymentHelper::maxAmount()
+                    || (0 < (float) $userGivenValue && round((float) $userGivenValue * 100) < 1)
+                    || ($planMinValue && $userGivenValue < $planMinValue)) {
                     $error = __('This subscription plan value is invalid', 'fluentform');
                 }
             }
@@ -693,7 +695,8 @@ class PaymentHandler
     
     public function validatePaymentInputs($error, $field, $formData)
     {
-        if (ArrayHelper::get($formData, $field['name'])) {
+        // A submitted "0" is still a value and must match an offered option.
+        if (!in_array(ArrayHelper::get($formData, $field['name']), [null, '', []], true)) {
             $fieldType = ArrayHelper::get($field, 'raw.attributes.type');
             
             if (in_array($fieldType, ['radio', 'select', 'checkbox'])) {
@@ -707,24 +710,113 @@ class PaymentHandler
                 if (in_array($fieldType, ['radio', 'select'])) {
                     $acceptedPaymentPlan = in_array($formData[$field['name']], $pricingOptions);
                 } else {
-                    $acceptedPaymentPlan = array_diff($formData[$field['name']], $pricingOptions);
-                    
-                    $acceptedPaymentPlan = empty($acceptedPaymentPlan);
+                    // reject non-flat shapes; the order builder prices a flat list and would drop a laundered scalar
+                    $value = $formData[$field['name']];
+                    $isFlatList = is_array($value)
+                        && array_keys($value) === range(0, count($value) - 1)
+                        && $value === array_filter($value, 'is_scalar');
+                    $acceptedPaymentPlan = $isFlatList && !array_diff($value, $pricingOptions);
                 }
                 
                 if (!$acceptedPaymentPlan) {
                     $error = __('This payment item is invalid', 'fluentform');
                 }
+            } elseif (in_array($fieldType, ['single', 'number'], true)) {
+                // single+dynamic_default and number take the price from the request, so an INF/overflow
+                // amount reaches pushItem and is stored as 0 (free order) unless rejected here. A plain
+                // numeric 0 stays valid for optional fields and server-priced single items.
+                $inputValue = ArrayHelper::get($formData, $field['name']);
+                $isRequestPriced = 'number' === $fieldType || ArrayHelper::get($field, 'raw.settings.dynamic_default_value');
+                $isRequired = ArrayHelper::get($field, 'raw.settings.validation_rules.required.value');
+                $isPositiveButZeroCents = $isRequestPriced && is_numeric($inputValue)
+                    && (float) $inputValue > 0 && round((float) $inputValue * 100) < 1;
+                if (($isRequestPriced && $isRequired && is_numeric($inputValue) && 0 == $inputValue)
+                    || $isPositiveButZeroCents
+                    || (!PaymentHelper::isValidPaymentAmount($inputValue) && !(is_numeric($inputValue) && 0 == $inputValue))) {
+                    $error = __('This payment item is invalid', 'fluentform');
+                }
             }
         }
-        
+
         return $error;
     }
-    
+
+    // The order builder silently drops an amount or quantity it cannot price, zeroing the order.
+    public function validatePaymentNumber($error, $field, $formData)
+    {
+        $value = ArrayHelper::get($formData, $field['name']);
+        $isRequired = ArrayHelper::get($field, 'raw.settings.validation_rules.required.value');
+        // A positive amount under half a cent is stored as 0 cents, which gateways skip as a free order.
+        $isPositiveButZeroCents = is_numeric($value) && (float) $value > 0 && round((float) $value * 100) < 1;
+        if ($error || in_array($value, [null, ''], true)
+            || (PaymentHelper::isValidPaymentAmount($value) && !$isPositiveButZeroCents)) {
+            return $error;
+        }
+
+        $isOptionalZero = is_numeric($value) && 0 == $value && !$isRequired;
+
+        return $isOptionalZero ? $error : __('This payment item is invalid', 'fluentform');
+    }
+
+    // A quantity must be a whole number within [1, maxQuantity]; INF/overflow (which else wraps the
+    // line total to 0) and fractional values are rejected. An omitted/zero optional item still passes.
+    public function validatePaymentQuantity($error, $field, $formData)
+    {
+        $value = ArrayHelper::get($formData, $field['name']);
+        if ($error || in_array($value, [null, ''], true) || PaymentHelper::isValidQuantity($value)) {
+            return $error;
+        }
+
+        $isOptionalZero = is_numeric($value) && 0 == $value
+            && !ArrayHelper::get($field, 'raw.settings.validation_rules.required.value');
+
+        return $isOptionalZero ? $error : __('This payment item is invalid', 'fluentform');
+    }
+
+    // A slider that sets a product's quantity decides the charge and the stock count, and getQuantity()
+    // intval()s it, so 0.5 would drop the item and 1.5 bill 1. Judge the quantity getQuantity() will use.
+    public function validateRangeSliderQuantity($error, $field, $formData, $fields = [], $form = null, $errors = [])
+    {
+        $name = $field['name'];
+        $slider = ArrayHelper::get($field, 'raw', []);
+
+        $setsQuantity = 'yes' === ArrayHelper::get($slider, 'settings.enable_target_product')
+            && ArrayHelper::get($slider, 'settings.target_product');
+        $alreadyFailed = $error || !empty($errors[$name]); // e.g. "required": show only that message
+
+        if (!$setsQuantity || $alreadyFailed) {
+            return $error;
+        }
+
+        // Read it as getQuantity() does: blank is 0, missing is 1. Hidden sliders never reach here and a
+        // real slider always sends at least its min, so a missing value was stripped from the request.
+        $quantity = isset($formData[$name]) ? $formData[$name] : 1;
+        if ('' === $quantity) {
+            $quantity = 0;
+        }
+
+        $min = ArrayHelper::get($slider, 'attributes.min');
+        $max = ArrayHelper::get($slider, 'attributes.max');
+        $lowest = max(is_numeric($min) ? (float) $min : 0, 0); // a quantity is never negative
+        $highest = is_numeric($max) ? min((float) $max, PaymentHelper::maxQuantity()) : PaymentHelper::maxQuantity();
+
+        $isWholeNumber = is_numeric($quantity) && is_finite((float) $quantity) && floor($quantity) == $quantity;
+
+        if ($isWholeNumber && $quantity >= $lowest && $quantity <= $highest) {
+            return $error;
+        }
+
+        return __('This payment item is invalid', 'fluentform');
+    }
+
     public function validatePaymentMethod($error, $field, $formData, $fields, $form)
     {
         if ($selectedMethod = ArrayHelper::get($formData, $field['name'])) {
-            $activeMethods = array_keys(PaymentHelper::getFormPaymentMethods($form->id));
+            // Same list the renderer uses: a gateway switched off site-wide has no handler, so the entry would complete unpaid.
+            $activeMethods = array_keys(array_intersect_key(
+                PaymentHelper::getFormPaymentMethods($form->id),
+                PaymentHelper::getSiteActivePaymentMethods()
+            ));
             if (!in_array($selectedMethod, $activeMethods)) {
                 $error = __('This payment method is invalid', 'fluentform');
             }

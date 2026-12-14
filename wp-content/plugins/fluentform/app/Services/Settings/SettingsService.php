@@ -140,7 +140,7 @@ class SettingsService
             'customUrl'                  => 'sanitize_url',
             'enabled'                    => 'rest_sanitize_boolean',
             'numberOfEntries'            => 'intval',
-            'period'                     => 'intval',
+            'period'                     => 'sanitize_text_field',
             'limitReachedMsg'            => 'sanitize_text_field',
             'start'                      => 'sanitize_text_field',
             'end'                        => 'sanitize_text_field',
@@ -189,6 +189,14 @@ class SettingsService
 
         $key = sanitize_text_field(Arr::get($attributes, 'meta_key'));
 
+        if (!$this->isStorableMetaKey($key)) {
+            throw new \FluentForm\Framework\Validator\ValidationException('', 422, null, [
+                'errors' => [
+                    'meta_key' => [__('This settings key cannot be modified from this endpoint.', 'fluentform')],
+                ],
+            ]);
+        }
+
         if ('formSettings' == $key) {
             Validator::validate(
                 'confirmations',
@@ -212,16 +220,14 @@ class SettingsService
             'form_id'  => $formId,
         ];
 
-        // If the request has an valid id field it's safe to assume
-        // that the user wants to update an existing settings.
-        // So, we'll proceed to do so by finding it first.
         $id = (int) Arr::get($attributes, 'meta_id');
 
         $settingsQuery = FormMeta::where('form_id', $formId);
 
         $settings = null;
         if ($id) {
-            $settings = $settingsQuery->find($id);
+            // Match the key too, so an id can't repurpose another meta row of the form.
+            $settings = FormMeta::where('form_id', $formId)->where('meta_key', $key)->find($id);
         }
 
         if (!empty($settings)) {
@@ -242,7 +248,35 @@ class SettingsService
         $formId = intval(Arr::get($attributes, 'form_id'));
         $id = intval(Arr::get($attributes, 'meta_id'));
 
-        FormMeta::where('form_id', $formId)->where('id', $id)->delete();
+        $meta = FormMeta::where('form_id', $formId)->where('id', $id)->first();
+
+        if ($meta && $this->isStorableMetaKey($meta->meta_key)) {
+            FormMeta::where('form_id', $formId)->where('id', $id)->delete();
+        }
+    }
+
+    /**
+     * These keys have their own capability-gated routes; block them here so a
+     * lesser capability can't write them through the generic store.
+     *
+     * @param string $key
+     * @return bool
+     */
+    private function isStorableMetaKey($key)
+    {
+        $protectedKeys = (array) apply_filters('fluentform/protected_form_meta_keys', [
+            '_custom_form_js',
+            '_custom_form_css',
+            '_payment_settings',
+            'is_conversion_form',
+            '_primary_email_field',
+            'user_registration_feeds',
+            'fluentform_webhook_feed',
+            '_pdf_feeds',
+            'double_optin_settings',
+        ]);
+
+        return !in_array($key, $protectedKeys, true);
     }
 
     public function conversationalDesign($formId)
@@ -250,9 +284,12 @@ class SettingsService
         $conversationalForm = new FluentConversational();
 
         return [
-            'design_settings' => $conversationalForm->getDesignSettings($formId),
-            'meta_settings'   => $conversationalForm->getMetaSettings($formId),
-            'has_pro'         => defined('FLUENTFORMPRO'),
+            'design_settings'     => $conversationalForm->getDesignSettings($formId),
+            'meta_settings'       => $conversationalForm->getMetaSettings($formId),
+            'form_settings'       => Form::getFormsDefaultSettings($formId),
+            'pretty_url'          => $this->getPrettyUrlSettings($formId),
+            'has_pro'             => defined('FLUENTFORMPRO'),
+            'has_pro_share_page'  => $this->hasProSharePage(),
         ];
     }
 
@@ -289,6 +326,13 @@ class SettingsService
             FormMeta::persist($formId, $metaKey . '_meta', $meta);
         }
 
+        $prettyUrl = $this->savePrettyUrlSettings(Arr::get($attributes, 'pretty_url'), $formId);
+
+        $formSettings = Arr::get($attributes, 'form_settings');
+        if (is_array($formSettings) && isset($formSettings['restrictions'])) {
+            $this->saveFormRestrictions($formId, Arr::get($formSettings, 'restrictions', []));
+        }
+
         $params = [
             'fluent-form' => $formId,
         ];
@@ -300,7 +344,25 @@ class SettingsService
         return [
             'message'   => __('Settings successfully updated','fluentform'),
             'share_url' => $shareUrl,
+            'pretty_url' => $prettyUrl,
         ];
+    }
+
+    public function saveFormRestrictions($formId, $restrictions)
+    {
+        $formId = intval($formId);
+
+        if (!is_array($restrictions)) {
+            return Form::getFormsDefaultSettings($formId);
+        }
+
+        $existingFormSettings = Form::getFormsDefaultSettings($formId);
+        $existingFormSettings['restrictions'] = $restrictions;
+        $existingFormSettings = $this->sanitizeData($existingFormSettings);
+
+        FormMeta::persist($formId, 'formSettings', $existingFormSettings);
+
+        return $existingFormSettings;
     }
 
     public function getPreset($formId)
@@ -362,5 +424,63 @@ class SettingsService
         $clean = sanitize_text_field($clean);
         
         return trim($clean);
+    }
+
+    private function hasProSharePage()
+    {
+        return defined('FLUENTFORMPRO') && class_exists('\FluentFormPro\classes\SharePage\SharePage');
+    }
+
+    private function hasProPrettyUrl()
+    {
+        return defined('FLUENTFORMPRO') && class_exists('\FluentFormPro\classes\SharePage\FormPrettyUrlService');
+    }
+
+    private function getPrettyUrlSettings($formId)
+    {
+        if (!$this->hasProPrettyUrl()) {
+            return [
+                'available'  => false,
+                'slug'       => '',
+                'enabled'    => false,
+                'pretty_url' => '',
+                'base_slug'  => 'form',
+            ];
+        }
+
+        $service = '\FluentFormPro\classes\SharePage\FormPrettyUrlService';
+        $slug = $service::getSlug($formId);
+        if (!$slug) {
+            $form = Form::find($formId);
+            $slug = $form ? $service::generateSlug($form->title, $formId) : '';
+        }
+
+        return [
+            'available'  => true,
+            'slug'       => $slug,
+            'enabled'    => $service::isEnabled($formId),
+            'pretty_url' => $service::getFormPrettyUrl($formId),
+            'base_slug'  => $service::getBaseSlug(),
+        ];
+    }
+
+    private function savePrettyUrlSettings($prettyUrl, $formId)
+    {
+        if (!is_array($prettyUrl) || !$this->hasProPrettyUrl()) {
+            return $this->getPrettyUrlSettings($formId);
+        }
+
+        $service = '\FluentFormPro\classes\SharePage\FormPrettyUrlService';
+        $slug = sanitize_text_field(Arr::get($prettyUrl, 'slug', ''));
+        $enabled = Arr::isTrue($prettyUrl, 'enabled');
+        $savedSlug = $service::saveSlug($formId, $slug, $enabled);
+
+        return [
+            'available'  => true,
+            'slug'       => $savedSlug,
+            'enabled'    => $service::isEnabled($formId),
+            'pretty_url' => $service::getFormPrettyUrl($formId),
+            'base_slug'  => $service::getBaseSlug(),
+        ];
     }
 }

@@ -6,10 +6,12 @@ defined('ABSPATH') or die;
 
 use FluentForm\App\Helpers\Helper;
 use FluentForm\App\Modules\Payments\PaymentHelper;
-use FluentForm\Framework\Helpers\ArrayHelper;
 use FluentForm\App\Modules\Component\Component;
+use FluentForm\App\Services\FormBuilder\AutocompleteTokens;
+use FluentForm\App\Services\FormBuilder\RatingIcon;
 use FluentForm\App\Services\FormBuilder\Components\DateTime;
 use FluentForm\App\Modules\Form\FormFieldsParser;
+use FluentForm\Framework\Helpers\ArrayHelper;
 
 class Converter
 {
@@ -201,6 +203,14 @@ class Converter
                         if (!$hasSaveAndResume) {
                             $item['attributes']['value'] = self::setDefaultValue(ArrayHelper::get($item, 'attributes.value', ''), $item, $form);;
                         }
+                        // Per-sub-field token, resolved exactly as the classic renderer
+                        // does, so both renderers agree on the same saved form.
+                        $item['attributes']['autocomplete'] = ArrayHelper::get(AutocompleteTokens::normalizeAttributes(['autocomplete' => AutocompleteTokens::forSubField(
+                            ArrayHelper::get($item, 'attributes.name'),
+                            ArrayHelper::get($field, 'attributes.autocomplete'),
+                            ArrayHelper::get($item, 'attributes.autocomplete')
+                        )]), 'autocomplete');
+
                         $question['fields'][] = wp_parse_args($itemQuestion, $item);
                     }
                 }
@@ -230,8 +240,16 @@ class Converter
                             $question['required'] = true;
                         }
                         
-                        $item['attributes']['value'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($item, 'attributes.value'), $form);
+                        $item['attributes']['value'] = self::resolveTextValue(ArrayHelper::get($item, 'attributes.value'), $form);
                         
+                        // Per-sub-field token, resolved exactly as the classic renderer
+                        // does, so both renderers agree on the same saved form.
+                        $item['attributes']['autocomplete'] = ArrayHelper::get(AutocompleteTokens::normalizeAttributes(['autocomplete' => AutocompleteTokens::forSubField(
+                            ArrayHelper::get($item, 'attributes.name'),
+                            ArrayHelper::get($field, 'attributes.autocomplete'),
+                            ArrayHelper::get($item, 'attributes.autocomplete')
+                        )]), 'autocomplete');
+
                         $question['fields'][] = wp_parse_args($itemQuestion, $item);
                     }
                 }
@@ -250,15 +268,22 @@ class Converter
                 //				$question['css'] = (new \FluentConversational\Form)->getSubmitBttnStyle($field);
             } elseif ('select' === $field['element']) {
                 $question['options'] = self::getAdvancedOptions($field, $form);
-                $question['placeholder'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'settings.placeholder', null), $form);
+                $question['placeholder'] = self::resolveTextValue(ArrayHelper::get($field, 'settings.placeholder', null), $form);
                 $question['searchable'] = ArrayHelper::get($field, 'settings.enable_select_2');
                 $isMultiple = ArrayHelper::get($field, 'attributes.multiple', false);
                 
                 if ($isMultiple) {
                     $question['multiple'] = true;
-                    $question['placeholder'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'attributes.placeholder', false), $form);
-                    $question['max_selection'] = ArrayHelper::get($field, 'settings.max_selection');
-                    $question['max_selection'] = $question['max_selection'] ? intval($question['max_selection']) : 0;
+                    $question['placeholder'] = self::resolveTextValue(ArrayHelper::get($field, 'attributes.placeholder', false), $form);
+                    $maxSelection = Helper::resolveMaxSelection($field);
+                    $question['max_selection'] = $maxSelection ? intval($maxSelection) : 0;
+
+                    // Resolved here so a form on the legacy setting — which has no
+                    // rule to read a message from — still has wording.
+                    $question['max_selection_message'] = Helper::getSelectionLimitMessage(
+                        ArrayHelper::get($field, 'settings.validation_rules', []),
+                        'max_selection'
+                    );
                 }
             } elseif ('select_country' === $field['element']) {
                 $countryComponent = new \FluentForm\App\Services\FormBuilder\Components\SelectCountry();
@@ -283,24 +308,24 @@ class Converter
                     ];
                 }
                 $question['options'] = $options;
-                $question['placeholder'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'attributes.placeholder', null), $form);
+                $question['placeholder'] = self::resolveTextValue(ArrayHelper::get($field, 'attributes.placeholder', null), $form);
                 $question['searchable'] = ArrayHelper::get($field, 'settings.enable_select_2');
             } elseif ('dynamic_field' === $field['element']) {
                 $dynamicFetchValue = 'yes' == ArrayHelper::get($field, 'settings.dynamic_fetch');
                 if ($dynamicFetchValue) {
-                    $field = apply_filters('fluentform/dynamic_field_re_fetch_result_and_resolve_value', $field);
-                    $question['answer'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'attributes.value'), $form);
+                    $field = apply_filters('fluentform/dynamic_field_re_fetch_result_and_resolve_value', $field, $form->id);
+                    $question['answer'] = self::resolveTextValue(ArrayHelper::get($field, 'attributes.value'), $form);
                 }
                 $type = ArrayHelper::get($field, 'settings.field_type', 'select');
                 if (in_array($type, ['checkbox', 'radio'])) {
                     $question['type'] = 'FlowFormMultipleChoiceType';
-                    $question['options'] = self::getAdvancedOptions($field, $form);
+                    $question['options'] = self::getAdvancedOptions($field, $form, false);
                     if ('checkbox' == $type) {
                         $question['multiple'] = true;
                     }
                 } elseif (in_array($type, ['select', 'multi_select'])) {
                     $question['type'] = 'FlowFormDropdownType';
-                    $question['options'] = self::getAdvancedOptions($field, $form);
+                    $question['options'] = self::getAdvancedOptions($field, $form, false);
                     $question['searchable'] = ArrayHelper::get($field, 'settings.enable_select_2');
                     $question['multiple'] = ArrayHelper::isTrue($field, 'attributes.multiple');
                 } else {
@@ -317,6 +342,16 @@ class Converter
                 $question['nextStepOnAnswer'] = true;
                 $question = static::hasPictureMode($field, $question);
                 $question = static::maybeAddOtherOption($field, $question);
+            } elseif ('input_ranking' === $field['element']) {
+                $question['options'] = self::getAdvancedOptions($field, $form);
+                $question['type'] = 'FlowFormRankingType';
+                $question['multiple'] = true;
+                $question['allowImages'] = (bool) ArrayHelper::get($field, 'settings.enable_image_input');
+                $question['rankingDisplayType'] = ArrayHelper::get($field, 'settings.ranking_display_type', 'list');
+                $question['rankingGridColumns'] = ArrayHelper::get($field, 'settings.ranking_grid_columns', '3');
+                $question['showResetIcon'] = ArrayHelper::get($field, 'settings.show_reset_icon', 'no') === 'yes';
+                $question['showPositionSerial'] = ArrayHelper::get($field, 'settings.show_position_serial', 'yes');
+                $question['accentColor'] = ArrayHelper::get($field, 'settings.accent_color', '');
             } elseif ('custom_html' === $field['element']) {
                 $question['content'] = self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'settings.html_codes', ''), $form);
             } elseif ('section_break' === $field['element']) {
@@ -388,8 +423,17 @@ class Converter
                     $question['required'] = true;
                 }
             } elseif ('ratings' === $field['element']) {
+                $iconSettings = RatingIcon::resolveSettings($field);
                 $question['show_text'] = ArrayHelper::get($field, 'settings.show_text');
                 $question['rateOptions'] = ArrayHelper::get($field, 'options', []);
+                $question['iconSource'] = $iconSettings['icon_source'];
+                $question['iconType'] = $iconSettings['icon_type'];
+                $question['customIconSvg'] = $iconSettings['custom_icon_svg'];
+                $question['inactiveColor'] = $iconSettings['inactive_color'];
+                $question['activeColor'] = $iconSettings['active_color'];
+                $question['iconSvg'] = RatingIcon::getResolvedIconSvg($field, [
+                    'class' => 'ff-rating-icon-svg',
+                ]);
                 $question['nextStepOnAnswer'] = true;
             } elseif ('input_date' === $field['element']) {
                 $app = wpFluentForm();
@@ -402,6 +446,7 @@ class Converter
                 $question['dateCustomConfig'] = $dateField->getCustomConfig($field['settings']);
             } elseif (in_array($field['element'], ['input_image', 'input_file'])) {
                 $question['multiple'] = true;
+                $question['btn_text'] = ArrayHelper::get($field, 'settings.btn_text', __('Choose File', 'fluentform'));
                 
                 $maxFileCount = ArrayHelper::get($field, 'settings.validation_rules.max_file_count');
                 $maxFileSize = ArrayHelper::get($field, 'settings.validation_rules.max_file_size');
@@ -589,6 +634,14 @@ class Converter
                     }
                     
                     $paymentSummaryText = PaymentHelper::getPaymentSummaryText($option, $form->id, $currency, false);
+
+                    // The conversational bundle reads signup_fee and trial_days without their on/off switches.
+                    if (!PaymentHelper::planHasSignupFee($option)) {
+                        $option['signup_fee'] = 0;
+                    }
+                    if (!PaymentHelper::planHasTrial($option)) {
+                        $option['trial_days'] = 0;
+                    }
                     
                     $planValue = 'single' == $type ? $option['subscription_amount'] : $index;
                     
@@ -677,8 +730,9 @@ class Converter
                 $question['options'] = [];
                 $question['paymentMethods'] = [];
                 
+                $siteActiveMethods = PaymentHelper::getSiteActivePaymentMethods();
                 foreach ($field['settings']['payment_methods'] as $methodName => $paymentMethod) {
-                    if ('yes' === $paymentMethod['enabled']) {
+                    if ('yes' === $paymentMethod['enabled'] && isset($siteActiveMethods[$methodName])) {
                         $question['options'][] = [
                             'label' => self::getComponent()->replaceEditorSmartCodes($paymentMethod['settings']['option_label']['value'], $form),
                             'value' => $paymentMethod['method_value'],
@@ -708,7 +762,7 @@ class Converter
                 }
             } elseif ('payment_summary_component' === $field['element']) {
                 $question['title'] = self::getComponent()->replaceEditorSmartCodes(__('Payment Summary', 'fluentform'), $form);
-                $question['emptyText'] = $field['settings']['cart_empty_text'];
+                $question['emptyText'] = fluentform_sanitize_html(ArrayHelper::get($field, 'settings.cart_empty_text', ''));
             } elseif ('net_promoter_score' === $field['element']) {
                 if (!ArrayHelper::exists($question, 'answer')) {
                     $question['answer'] = (int) $field['attributes']['value'];
@@ -851,7 +905,7 @@ class Converter
     public static function convertExistingForm($form)
     {
         $formFields = json_decode($form->form_fields, true);
-        $fields = $formFields['fields'];
+        $fields = static::flattenLayoutContainers(ArrayHelper::get($formFields, 'fields', []));
         $formattedFields = [];
         
         if (is_array($fields) && ! empty($fields)) {
@@ -880,6 +934,56 @@ class Converter
         
         return json_encode($formFields);
     }
+
+    /**
+     * Lift fields out of layout containers so they survive conversion.
+     *
+     * A conversational form is a flat sequence of questions, so `container` has
+     * no equivalent and is not in fieldTypes(). Dropping it wholesale used to
+     * take every input nested inside it as well — silent, irreversible data loss
+     * on a one-click action, and column layouts are common.
+     *
+     * Only `columns` is unwrapped. Composite fields (input_name, address) keep
+     * their sub-inputs under `fields` and have their own conversational type, so
+     * they must stay whole. Nested containers are handled recursively.
+     *
+     * @param  array $fields
+     * @return array
+     */
+    protected static function flattenLayoutContainers($fields)
+    {
+        if (! is_array($fields)) {
+            return [];
+        }
+
+        $flattened = [];
+
+        foreach ($fields as $field) {
+            if (! is_array($field)) {
+                continue;
+            }
+
+            $columns = ArrayHelper::get($field, 'columns');
+
+            if ('container' !== ArrayHelper::get($field, 'element') || ! is_array($columns)) {
+                $flattened[] = $field;
+
+                continue;
+            }
+
+            foreach ($columns as $column) {
+                $columnFields = static::flattenLayoutContainers(
+                    ArrayHelper::get($column, 'fields', [])
+                );
+
+                foreach ($columnFields as $columnField) {
+                    $flattened[] = $columnField;
+                }
+            }
+        }
+
+        return $flattened;
+    }
     
     private static function buildBaseQuestion($field, $validationsRules, $form)
     {
@@ -890,7 +994,8 @@ class Converter
             'type'            => ArrayHelper::get(static::fieldTypes(), $field['element']),
             'ff_input_type'   => ArrayHelper::get($field, 'element'),
             'container_class' => ArrayHelper::get($field, 'settings.container_class'),
-            'placeholder'     => self::getComponent()->replaceEditorSmartCodes(ArrayHelper::get($field, 'attributes.placeholder'), $form),
+            'autocomplete'    => ArrayHelper::get(AutocompleteTokens::normalizeAttributes((array) ArrayHelper::get($field, 'attributes', [])), 'autocomplete'),
+            'placeholder'     => self::resolveTextValue(ArrayHelper::get($field, 'attributes.placeholder'), $form),
             'maxLength'       => ArrayHelper::get($field, 'attributes.maxlength'),
             'required'        => ArrayHelper::get($validationsRules, 'required.value'),
             'requiredMsg'     => ArrayHelper::get($validationsRules, 'required.message'),
@@ -963,6 +1068,7 @@ class Converter
             $fieldTypes['save_progress_button'] = 'FlowFormSaveAndResumeType';
             $fieldTypes['dynamic_field'] = 'FlowFormDynamicFieldType';
             $fieldTypes['net_promoter_score'] = 'FlowFormNetPromoterScoreType';
+            $fieldTypes['input_ranking'] = 'FlowFormRankingType';
         }
         
         return apply_filters('fluentform/conversational_field_types', $fieldTypes);
@@ -1123,10 +1229,33 @@ class Converter
         return $options;
     }
     
+    /**
+     * Resolve SmartCodes in a value the conversational app shows as plain text: an answer,
+     * a sub-field value or a placeholder.
+     *
+     * The bracket and brace entities only protect form HTML from a later do_shortcode() or
+     * SmartCode pass. This data is printed with the page scripts, outside the content those
+     * passes scan, and the app never decodes entities, so visitors would see the raw codes.
+     * Other entities stay: they keep their old behaviour.
+     *
+     * @param mixed     $value
+     * @param \stdClass $form
+     * @return mixed
+     */
+    protected static function resolveTextValue($value, $form)
+    {
+        $resolved = self::getComponent()->replaceEditorSmartCodes($value, $form);
+        if (!is_string($resolved)) {
+            return $resolved;
+        }
+
+        return str_replace(['&#x5B;', '&#x5D;', '&#123;', '&#125;'], ['[', ']', '{', '}'], $resolved);
+    }
+
     public static function setDefaultValue($value, $field, $form)
     {
         if ($dynamicValue = ArrayHelper::get($field, 'settings.dynamic_default_value')) {
-            $dynamicVal = self::getComponent()->replaceEditorSmartCodes($dynamicValue, $form);
+            $dynamicVal = self::resolveTextValue($dynamicValue, $form);
             
             $element = $field['element'];
             
@@ -1146,7 +1275,7 @@ class Converter
         }
 
         if (is_string($value)) {
-            return self::getComponent()->replaceEditorSmartCodes($value, $form);
+            return self::resolveTextValue($value, $form);
         }
         
         return $value;
@@ -1213,18 +1342,47 @@ class Converter
         });
     }
     
-    private static function getAdvancedOptions($field, $form)
+    /**
+     * Options for a choice question.
+     *
+     * @param array     $field
+     * @param \stdClass $form
+     * @param bool      $parseSmartCodes False for Dynamic Field options: they come from stored
+     *                                   data such as earlier submissions, so a {...} in them is
+     *                                   visitor text, not an author's SmartCode.
+     * @return array
+     */
+    private static function getAdvancedOptions($field, $form, $parseSmartCodes = true)
     {
         $options = ArrayHelper::get($field, 'settings.advanced_options', []);
-        
+
+        if (!$parseSmartCodes) {
+            return self::maybeShuffleOptions($options, $field);
+        }
+
         foreach ($options as &$option) {
+            if (\FluentForm\App\Helpers\Helper::isOptionGroup($option)) {
+                foreach ($option['options'] as &$groupOption) {
+                    $groupOption['label'] = self::getComponent()->replaceEditorSmartCodes($groupOption['label'], $form);
+                }
+                unset($groupOption);
+                $option['label'] = self::getComponent()->replaceEditorSmartCodes($option['label'], $form);
+                continue;
+            }
+
             $option['label'] = self::getComponent()->replaceEditorSmartCodes($option['label'], $form);
         }
-        
+        unset($option);
+
+        return self::maybeShuffleOptions($options, $field);
+    }
+
+    private static function maybeShuffleOptions($options, $field)
+    {
         if ($options && 'yes' == ArrayHelper::get($field, 'settings.randomize_options')) {
             shuffle($options);
         }
-        
+
         return $options;
     }
 
@@ -1274,6 +1432,8 @@ class Converter
             $saveAndResume = false;
             $hash = '';
             $form->save_state = false;
+            $userId = (int)get_current_user_id();
+            $viaLink = false;
 
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public form state parameter for save & resume functionality, verified by hash comparison in database
             $key = isset($_GET['fluent_state']) ? sanitize_text_field(wp_unslash($_GET['fluent_state'])) : false;
@@ -1281,14 +1441,44 @@ class Converter
             if ($key) {
                 $hash = base64_decode($key);
                 $form->save_state = true;
+                $viaLink = true;
             } else {
                 $cookieName = 'fluentform_step_form_hash_' . $form->id;
-                $hash = ArrayHelper::get($_COOKIE, $cookieName, wp_generate_uuid4());
+                $hash = isset($_COOKIE[$cookieName])
+                    ? sanitize_text_field(wp_unslash($_COOKIE[$cookieName]))
+                    : wp_generate_uuid4();
             }
 
             \FluentFormPro\classes\DraftSubmissionsManager::migrate();
 
-            $draftForm = \FluentFormPro\classes\DraftSubmissionsManager::get($hash);
+            $draftForm = null;
+
+            // Logged-in users: prefer their own latest draft for this form so
+            // cross-device restore works and a stale cookie can't pin them to
+            // an older row. Link-share path is explicit and skips this.
+            if (!$viaLink && $userId) {
+                $draftForm = wpFluent()->table('fluentform_draft_submissions')
+                    ->where('user_id', $userId)
+                    ->where('form_id', $form->id)
+                    ->orderBy('updated_at', 'desc')
+                    ->first();
+            }
+
+            if (!$draftForm) {
+                $candidate = \FluentFormPro\classes\DraftSubmissionsManager::get($hash);
+                // Privacy guard: a draft owned by a real user (user_id > 0)
+                // may only be loaded by that same user. Link-share path is
+                // explicit sharing and is exempt.
+                if ($candidate && !$viaLink) {
+                    $entryUserId = (int)$candidate->user_id;
+                    if ($entryUserId > 0 && $entryUserId !== $userId) {
+                        $candidate = null;
+                    }
+                }
+                if ($candidate) {
+                    $draftForm = $candidate;
+                }
+            }
 
             if ($draftForm) {
                 $saveAndResume = true;
@@ -1333,23 +1523,46 @@ class Converter
         $draftForm = null;
         $data = [];
         $formId = $form->id;
+        $userId = (int)get_current_user_id();
+        $viaLink = false;
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public form state parameter for save & resume functionality, verified by hash comparison in database
         $key = isset($_GET['fluent_state']) ? sanitize_text_field(wp_unslash($_GET['fluent_state'])) : false;
         if ($key) {
             $hash = base64_decode($key);
+            $viaLink = true;
         } else {
             $cookieName = 'fluentform_step_form_hash_' . $formId;
-            $hash = ArrayHelper::get($_COOKIE, $cookieName, wp_generate_uuid4());
+            $hash = isset($_COOKIE[$cookieName])
+                ? sanitize_text_field(wp_unslash($_COOKIE[$cookieName]))
+                : wp_generate_uuid4();
         }
 
-        if ($hash) {
-            $draftForm = \FluentFormPro\classes\DraftSubmissionsManager::get($hash, $formId);
-        } elseif (!$draftForm && $userId = get_current_user_id()) {
+        // Logged-in users: prefer their own latest draft (cross-device sync).
+        // Link-share path stays explicit and skips this.
+        if (!$viaLink && $userId) {
             $draftForm = wpFluent()->table('fluentform_draft_submissions')
                 ->where('user_id', $userId)
                 ->where('form_id', $formId)
+                ->orderBy('updated_at', 'desc')
                 ->first();
-        } else {
+        }
+
+        if (!$draftForm && $hash) {
+            $candidate = \FluentFormPro\classes\DraftSubmissionsManager::get($hash, $formId);
+            // Privacy guard: a draft owned by a real user (user_id > 0) may
+            // only be loaded by that same user. Link-share path is exempt.
+            if ($candidate && !$viaLink) {
+                $entryUserId = (int)$candidate->user_id;
+                if ($entryUserId > 0 && $entryUserId !== $userId) {
+                    $candidate = null;
+                }
+            }
+            if ($candidate) {
+                $draftForm = $candidate;
+            }
+        }
+
+        if (!$draftForm) {
             return $data;
         }
         

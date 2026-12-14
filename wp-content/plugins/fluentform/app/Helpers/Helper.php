@@ -45,15 +45,252 @@ class Helper
             }
         } elseif (is_array($input)) {
             foreach ($input as $key => &$value) {
-                $attribute = $attribute ? $attribute . '[' . $key . ']' : $key;
+                // Local var: mutating $attribute here would collapse every sibling
+                // after the first onto a bare key, resolving nested inputs to the wrong element.
+                $childAttribute = $attribute ? $attribute . '[' . $key . ']' : $key;
 
-                $value = static::sanitizer($value, $attribute, $fields);
-
-                $attribute = null;
+                $value = static::sanitizer($value, $childAttribute, $fields);
             }
+            unset($value);
         }
 
         return $input;
+    }
+
+    /**
+     * Encode [ and ] so a value cannot form a shortcode when its output is scanned again.
+     *
+     * A block or page builder renders before core's do_shortcode() scans the same content.
+     * Hex entities, because core's unescape_invalid_shortcodes() turns &#91; and &#93; back into
+     * brackets; a value that already holds those decimal forms is rewritten to hex for the same reason.
+     *
+     * @param string $value
+     *
+     * @return string
+     */
+    public static function encodeShortcodeBrackets($value)
+    {
+        return str_replace(['[', ']', '&#91;', '&#93;'], ['&#x5B;', '&#x5D;', '&#x5B;', '&#x5D;'], (string) $value);
+    }
+
+    /**
+     * Flatten a request value into a plain, printable string.
+     *
+     * Request values are string or array. Walks nested arrays so a crafted
+     * param[][] cannot raise an "Array to string conversion" notice, and the
+     * caller can escape the result in one pass instead of branching on shape.
+     *
+     * @param mixed $value
+     *
+     * @return string
+     */
+    public static function flattenRequestValue($value)
+    {
+        if (!is_array($value)) {
+            return is_scalar($value) ? (string) $value : '';
+        }
+
+        $flat = [];
+
+        array_walk_recursive($value, function ($item) use (&$flat) {
+            if (is_scalar($item)) {
+                $flat[] = (string) $item;
+            }
+        });
+
+        return implode(', ', $flat);
+    }
+
+    public static function isOptionGroup($option)
+    {
+        return is_array($option)
+            && ArrayHelper::get($option, 'type') === 'group'
+            && is_array(ArrayHelper::get($option, 'options'));
+    }
+
+    /*
+     * Int or nothing. Persisting free text here would hand the one user class
+     * this sanitizer exists to contain an arbitrary string in form_fields, for a
+     * value with no PHP consumer at all — it only keys the editor's Vue list.
+     * A non-numeric id collapses to 0, and ensureUniqueIds() regenerates it on
+     * load. Numerics must stay numeric for the same reason: as the string "0" it
+     * would be JS-truthy, and ensureUniqueIds() only regenerates ids that are
+     * falsy or already seen.
+     */
+    public static function sanitizeOptionId($value)
+    {
+        return is_numeric($value) ? (int) $value : 0;
+    }
+
+    /*
+     * sanitize_title, not sanitize_key: Pro writes inventory slugs with
+     * sanitize_title (InventoryController), which percent-encodes non-ASCII.
+     * sanitize_key strips '%', producing a slug that no longer exists — and a
+     * truthy-but-missing slug resolves to quantity 0 in InventoryValidation, so
+     * the option fails closed as permanently stocked out. sanitize_title is
+     * idempotent over its own output and still neutralises markup.
+     *
+     * The is_scalar guard is ours: unlike sanitize_key, sanitize_title has no
+     * guard of its own and raises a TypeError on PHP 8 for an array value.
+     */
+    public static function sanitizeOptionSlug($value)
+    {
+        return is_scalar($value) ? sanitize_title($value) : '';
+    }
+
+    /**
+     * A key is unsafe when it opens a handler, or when it carries a character that
+     * ENDS an attribute name in the HTML tokeniser -- whitespace, quote, slash,
+     * equals or angle bracket. `esc_attr()` leaves those intact, so `x onclick`
+     * renders as two attributes and the second one is live.
+     *
+     * Deny those characters rather than allow-list a charset: an allow-list also
+     * rejects the legal-but-unusual keys real sites carry (leading underscore,
+     * non-Latin names, framework prefixes) and silently drops working markup.
+     *
+     * @param  string|int $key
+     * @return bool
+     */
+    public static function isSafeAttributeKey($key)
+    {
+        $key = (string) $key;
+
+        if ('' === $key || preg_match('/^on[a-z]/i', $key)) {
+            return false;
+        }
+
+        return !preg_match('/[\s"\'\/=<>`]|[\x00-\x1F\x7F]/', $key);
+    }
+
+    /*
+     * Keys the whitelist above drops but the editor and Pro Inventory need back.
+     * They are sanitized rather than passed through, since preserving unknown
+     * keys verbatim would defeat the whitelist for exactly the users this path
+     * protects. Absent keys stay absent: an invented `quantity => 0` reads as
+     * "stock out" to InventoryValidation.
+     */
+    protected static function optionPassthroughMap()
+    {
+        return [
+            'id'               => [self::class, 'sanitizeOptionId'],
+            'quantity'         => 'intval',
+            'global_inventory' => [self::class, 'sanitizeOptionSlug'],
+        ];
+    }
+
+    public static function sanitizeAdvancedOptions($options, $depth = 0)
+    {
+        if (!is_array($options)) {
+            return [];
+        }
+
+        $sanitized = [];
+
+        foreach ($options as $option) {
+            if (!is_array($option)) {
+                continue;
+            }
+
+            if (self::isOptionGroup($option)) {
+                $groupOptions = self::sanitizeAdvancedOptions(
+                    ArrayHelper::get($option, 'options', []),
+                    $depth + 1
+                );
+
+                if ($depth > 0) {
+                    $sanitized = array_merge($sanitized, $groupOptions);
+                    continue;
+                }
+
+                $groupLabel = ArrayHelper::get($option, 'label', '');
+
+                $group = [
+                    'type'    => 'group',
+                    'label'   => wp_kses_post(is_scalar($groupLabel) ? $groupLabel : ''),
+                    'options' => $groupOptions,
+                ];
+
+                // Groups are keyed on group.id in the editor exactly like leaf
+                // options, and is_open is user-visible collapse state.
+                if (array_key_exists('id', $option)) {
+                    $group['id'] = self::sanitizeOptionId($option['id']);
+                }
+                if (array_key_exists('is_open', $option)) {
+                    $group['is_open'] = (bool) $option['is_open'];
+                }
+
+                $sanitized[] = $group;
+                continue;
+            }
+
+            /*
+             * Non-scalars are flattened to '' before the WP sanitisers see them:
+             * wp_kses_post() and sanitize_url() have no guard of their own and
+             * raise a TypeError on PHP 8 for an array, which would be an uncaught
+             * 500 on save for exactly the users this whitelist protects.
+             */
+            $scalar = function ($key) use ($option) {
+                $value = ArrayHelper::get($option, $key, '');
+
+                return is_scalar($value) ? $value : '';
+            };
+
+            $clean = [
+                'label'      => wp_kses_post($scalar('label')),
+                'value'      => sanitize_text_field($scalar('value')),
+                'image'      => sanitize_url($scalar('image')),
+                'calc_value' => sanitize_text_field($scalar('calc_value')),
+                'disabled'   => ArrayHelper::isTrue($option, 'disabled'),
+            ];
+
+            foreach (self::optionPassthroughMap() as $key => $sanitizer) {
+                if (array_key_exists($key, $option)) {
+                    $clean[$key] = call_user_func($sanitizer, $option[$key]);
+                }
+            }
+
+            $sanitized[] = $clean;
+        }
+
+        return $sanitized;
+    }
+
+    public static function flattenAdvancedOptions($options)
+    {
+        if (!is_array($options)) {
+            return [];
+        }
+
+        $flattened = [];
+
+        foreach ($options as $option) {
+            if (self::isOptionGroup($option)) {
+                $flattened = array_merge(
+                    $flattened,
+                    self::flattenAdvancedOptions(ArrayHelper::get($option, 'options', []))
+                );
+                continue;
+            }
+
+            if (!is_array($option)) {
+                continue;
+            }
+
+            $flattened[] = $option;
+        }
+
+        return $flattened;
+    }
+
+    public static function advancedOptionsValueLabelMap($options)
+    {
+        $formatted = [];
+
+        foreach (self::flattenAdvancedOptions($options) as $option) {
+            $formatted[ArrayHelper::get($option, 'value')] = ArrayHelper::get($option, 'label');
+        }
+
+        return $formatted;
     }
 
     public static function makeMenuUrl($page = 'fluent_forms_settings', $component = null)
@@ -117,7 +354,7 @@ class Helper
             'fluentform_entry_statuses_core',
             [
                 $statuses,
-                $form_id
+                $form_id,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/entry_statuses_core',
@@ -126,9 +363,17 @@ class Helper
 
         $statuses = apply_filters('fluentform/entry_statuses_core', $statuses, $form_id);
 
-        $statuses['trashed'] = 'Trashed';
+        $statuses['spam'] = __('Spam', 'fluentform');
+
+        $statuses['trashed'] = __('Trashed', 'fluentform');
 
         return $statuses;
+    }
+
+    // Statuses a caller may write by hand; add-ons withhold the ones they own as workflow steps.
+    public static function getMutableEntryStatuses($form_id = false, $submission_id = null)
+    {
+        return apply_filters('fluentform/entry_statuses_for_mutation', static::getEntryStatuses($form_id), $form_id, $submission_id);
     }
 
     public static function getReportableInputs()
@@ -146,7 +391,7 @@ class Helper
         $data = apply_filters_deprecated(
             'fluentform_reportable_inputs',
             [
-                $data
+                $data,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/reportable_inputs',
@@ -161,7 +406,7 @@ class Helper
         $grid = apply_filters_deprecated(
             'fluentform_subfield_reportable_inputs',
             [
-                ['tabular_grid']
+                ['tabular_grid'],
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/subfield_reportable_inputs',
@@ -174,7 +419,7 @@ class Helper
     public static function getFormMeta($formId, $metaKey, $default = '', $forced = false)
     {
         $formattedValues = self::$formMetaCache[$formId] ?? [];
-        
+
         if (!isset(self::$formMetaCache[$formId]) || $forced) {
             $formMetas = FormMeta::where('form_id', $formId)
                 ->get();
@@ -182,7 +427,7 @@ class Helper
             $formattedValues = [];
             foreach ($formMetas as $formMeta) {
                 $value = $formMeta->value;
-                
+
                 $decoded = json_decode($value ?? '', true);
                 if (is_array($decoded)) {
                     $value = $decoded;
@@ -219,6 +464,23 @@ class Helper
         } catch (\Exception $ex) {
             return null;
         }
+    }
+
+    /**
+     * Resolve an entry's column => value map regardless of whether the entry is
+     * a stdClass DB row (columns are real properties) or a WPFluent Model
+     * (columns live in an internal attribute bag reached via __get).
+     *
+     * @param object|array $entry
+     * @return array
+     */
+    public static function getEntryColumns($entry)
+    {
+        if (is_object($entry) && method_exists($entry, 'getAttributes')) {
+            return $entry->getAttributes();
+        }
+
+        return (array) $entry;
     }
 
     public static function getSubmissionMeta($submissionId, $metaKey, $default = false)
@@ -285,7 +547,7 @@ class Helper
 
     public static function getFormInstaceClass($formId)
     {
-        static::$formInstance += 1;
+        static::$formInstance++;
 
         return 'ff_form_instance_' . $formId . '_' . static::$formInstance;
     }
@@ -305,8 +567,7 @@ class Helper
             'fluent_forms_add_ons',
             'fluent_forms_docs',
             'fluent_forms_payment_entries',
-            'fluent_forms_smtp',
-            'fluent_forms_reports'
+            'fluent_forms_reports',
         ];
 
         $status = true;
@@ -320,7 +581,7 @@ class Helper
         $status = apply_filters_deprecated(
             'fluentform_is_admin_page',
             [
-                $status
+                $status,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/is_admin_page',
@@ -352,7 +613,7 @@ class Helper
                 $result = shortcode_parse_atts($parsedCode);
 
                 if (!empty($result[$selector])) {
-                    if ($tag == 'fluentform' && !empty($result['type']) && $result['type'] == 'conversational') {
+                    if ('fluentform' == $tag && !empty($result['type']) && 'conversational' == $result['type']) {
                         continue;
                     }
 
@@ -363,7 +624,7 @@ class Helper
                     if ($theme) {
                         $attributes[] = [
                             'formId' => $result[$selector],
-                            'theme'  => $theme
+                            'theme'  => $theme,
                         ];
                     }
                 }
@@ -386,7 +647,7 @@ class Helper
             return $ids;
         }
 
-        $has_block = false !== strpos($content, '<!-- wp:fluentfom/guten-block' . ' ');
+        $has_block = false !== strpos($content, '<!-- wp:fluentfom/guten-block ');
 
         if (!$has_block) {
             return $ids;
@@ -400,7 +661,7 @@ class Helper
 
             $hasBlock = strpos($block['blockName'], 'fluentfom/guten-block') === 0;
             if ($hasBlock) {
-                $formId = (int)$block['attrs']['formId'];
+                $formId = (int) $block['attrs']['formId'];
 
                 $ids[] = $formId;
 
@@ -409,7 +670,7 @@ class Helper
                 if ($theme) {
                     $attributes[] = [
                         'formId' => $formId,
-                        'theme'  => $theme
+                        'theme'  => $theme,
                     ];
                 }
             }
@@ -445,8 +706,8 @@ class Helper
             return false;
         }
 
-        $fieldsJson = (string)($form->form_fields ?? '');
-        if ($fieldsJson === '') {
+        $fieldsJson = (string) ($form->form_fields ?? '');
+        if ('' === $fieldsJson) {
             return false;
         }
 
@@ -455,7 +716,7 @@ class Helper
             return false;
         }
 
-        return (bool)ArrayHelper::get($fields, 'stepsWrapper');
+        return (bool) ArrayHelper::get($fields, 'stepsWrapper');
     }
 
     public static function hasFormElement($formId, $elementName)
@@ -479,8 +740,8 @@ class Helper
                 // if form has pending payment then the value doesn't exist in EntryDetails table
                 // further checking on Submission table if the value exists
                 if (!$exist && $form->has_payment) {
-                    $escapedKey = json_encode($fieldName);
-                    $escapedValue = json_encode($inputValue);
+                    $escapedKey = wp_json_encode($fieldName);
+                    $escapedValue = wp_json_encode($inputValue);
                     $searchPattern = trim($escapedKey, '"') . '":' . $escapedValue;
                     $searchPattern = addcslashes($searchPattern, '%_');
 
@@ -567,7 +828,7 @@ class Helper
         $data = apply_filters_deprecated(
             'fluentform_numeric_styles',
             [
-                $data
+                $data,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/numeric_styles',
@@ -618,6 +879,25 @@ class Helper
         return array_diff_assoc($inputNames, $uniqueNames);
     }
 
+    public static function getRankingFieldsWithDuplicateOptionValues($fields)
+    {
+        if (is_string($fields)) {
+            $fields = json_decode($fields, true);
+        }
+
+        if (!is_array($fields)) {
+            return [];
+        }
+
+        $items = ArrayHelper::get($fields, 'fields', []);
+
+        if (!is_array($items)) {
+            return [];
+        }
+
+        return static::collectRankingFieldsWithDuplicateOptionValues($items);
+    }
+
     protected static function getFieldNamesStatuses($fields)
     {
         $names = [];
@@ -629,14 +909,74 @@ class Helper
                     $columnInputs = static::getFieldNamesStatuses(ArrayHelper::get($column, 'fields', []));
                     $names = array_merge($names, $columnInputs);
                 }
-            } else {
-                if ($name = ArrayHelper::get($field, 'attributes.name')) {
+            } elseif ($name = ArrayHelper::get($field, 'attributes.name')) {
                     $names[] = $name;
-                }
             }
         }
 
         return $names;
+    }
+
+    protected static function collectRankingFieldsWithDuplicateOptionValues($fields)
+    {
+        $duplicates = [];
+
+        foreach ($fields as $field) {
+            if ('container' === ArrayHelper::get($field, 'element')) {
+                $columns = ArrayHelper::get($field, 'columns', []);
+                foreach ($columns as $column) {
+                    $columnFields = ArrayHelper::get($column, 'fields', []);
+                    $duplicates = array_merge(
+                        $duplicates,
+                        static::collectRankingFieldsWithDuplicateOptionValues($columnFields)
+                    );
+                }
+                continue;
+            }
+
+            if (!empty($field['fields']) && is_array($field['fields'])) {
+                $duplicates = array_merge(
+                    $duplicates,
+                    static::collectRankingFieldsWithDuplicateOptionValues($field['fields'])
+                );
+                continue;
+            }
+
+            if ('input_ranking' !== ArrayHelper::get($field, 'element')) {
+                continue;
+            }
+
+            $formattedOptions = ArrayHelper::get($field, 'settings.advanced_options', []);
+            if (!$formattedOptions) {
+                $formattedOptions = [];
+                foreach (ArrayHelper::get($field, 'options', []) as $value => $label) {
+                    $formattedOptions[] = [
+                        'label' => $label,
+                        'value' => $value,
+                    ];
+                }
+            }
+
+            $optionValues = array_values(array_filter(array_map(
+                'sanitize_text_field',
+                array_column(static::flattenAdvancedOptions($formattedOptions), 'value')
+            ), function ($value) {
+                return '' !== $value;
+            }));
+
+            if (count($optionValues) !== count(array_unique($optionValues))) {
+                $fieldLabel = ArrayHelper::get($field, 'settings.admin_field_label');
+                if (!$fieldLabel) {
+                    $fieldLabel = ArrayHelper::get($field, 'settings.label');
+                }
+                if (!$fieldLabel) {
+                    $fieldLabel = ArrayHelper::get($field, 'attributes.name');
+                }
+                $duplicates[] = $fieldLabel ? $fieldLabel : __('Ranking Field', 'fluentform');
+            }
+        }
+
+        return $duplicates;
     }
 
     public static function isConversionForm($formId)
@@ -657,10 +997,8 @@ class Helper
             return static::getConversionUrl($formId);
         } elseif ('classic' == $type) {
             return site_url('?fluent_forms_pages=1&design_mode=1&preview_id=' . $formId) . '#ff_preview';
-        } else {
-            if (static::isConversionForm($formId)) {
+        } elseif (static::isConversionForm($formId)) {
                 return static::getConversionUrl($formId);
-            }
         }
 
         return site_url('?fluent_forms_pages=1&design_mode=1&preview_id=' . $formId) . '#ff_preview';
@@ -688,7 +1026,7 @@ class Helper
         $slug = apply_filters_deprecated(
             'fluentform_conversational_url_slug',
             [
-                'fluent-form'
+                'fluent-form',
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/conversational_url_slug',
@@ -722,7 +1060,7 @@ class Helper
         $locations = apply_filters_deprecated(
             'fluentform_file_upload_options',
             [
-                $locations
+                $locations,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/file_upload_options',
@@ -737,6 +1075,74 @@ class Helper
         return Submission::where('status', 'unread')
             ->where('form_id', $formId)
             ->count();
+    }
+
+    /**
+     * Among the given upload basenames, those still referenced by a submission
+     * whose id is not in $excludeIds. A submitted file value is attacker-controlled
+     * and can name another entry's upload, so callers use this to avoid deleting
+     * or attaching a file another submission still owns. Matches are read in
+     * id-ordered batches and the scan stops once every basename is found.
+     *
+     * @param array $basenames upload basenames to test
+     * @param array|int $excludeIds submission ids to exclude (the entries being acted on)
+     * @return array map of referenced basename => true
+     */
+    public static function getFilesReferencedByOtherSubmissions($basenames, $excludeIds = [])
+    {
+        $basenames = array_values(array_unique(array_filter((array) $basenames)));
+        if (!$basenames) {
+            return [];
+        }
+
+        global $wpdb;
+
+        $excludeIds = array_filter((array) $excludeIds);
+        $referenced = [];
+        $remaining = array_fill_keys($basenames, true);
+
+        // Match each basename only as a whole trailing path segment: preceded by a
+        // separator and followed by neither a filename character nor another
+        // separator. So photo.txt is not flagged by my-photo.txt, report.pdf.bak,
+        // or a crafted intermediate segment such as /photo.txt/x.
+        $patterns = [];
+        foreach ($basenames as $name) {
+            $patterns[$name] = '~/' . preg_quote($name, '~') . '(?![A-Za-z0-9._\-/\\\\])~';
+        }
+
+        $lastId = 0;
+        $batchSize = 100;
+
+        // Scan all submissions: a form's current schema can't tell which old entries hold files.
+        do {
+            $names = array_keys($remaining);
+            $query = Submission::select(['id', 'response'])->where('id', '>', $lastId);
+            if ($excludeIds) {
+                $query->whereNotIn('id', $excludeIds);
+            }
+            $query->where(function ($q) use ($names, $wpdb) {
+                foreach ($names as $name) {
+                    $q->orWhere('response', 'LIKE', '%' . $wpdb->esc_like($name) . '%');
+                }
+            });
+            $rows = $query->orderBy('id')->limit($batchSize)->get();
+            $isFullBatch = count($rows) === $batchSize;
+
+            foreach ($rows as $row) {
+                $lastId = (int) $row->id;
+                foreach ($names as $name) {
+                    if (isset($remaining[$name]) && preg_match($patterns[$name], $row->response)) {
+                        $referenced[$name] = true;
+                        unset($remaining[$name]);
+                    }
+                }
+                if (!$remaining) {
+                    break;
+                }
+            }
+        } while ($remaining && $isFullBatch);
+
+        return $referenced;
     }
 
     public static function getForms()
@@ -776,7 +1182,7 @@ class Helper
 
     public static function sanitizeForCSV($content)
     {
-        $formulas = ['=', '-', '+', '@', "\t", "\r"];
+        $formulas = ['=', '-', '+', '@', "\t", "\r", "\n"];
 
         $formulas = apply_filters('fluentform/csv_sanitize_formulas', $formulas);
 
@@ -807,7 +1213,7 @@ class Helper
             'fluentform_truncate_password_values',
             [
                 true,
-                $formId
+                $formId,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/truncate_password_values',
@@ -829,8 +1235,7 @@ class Helper
         $rowJoiner = '<br />',
         $colJoiner = ', ',
         $type = ''
-    )
-    {
+    ) {
         if (!$girdData || !$field) {
             return '';
         }
@@ -857,7 +1262,7 @@ class Helper
                     if ($girdCols && isset($girdCols[$item])) {
                         $item = $girdCols[$item];
                     }
-                    if ($index == (count($column) - 1)) {
+                    if ((count($column) - 1) == $index) {
                         $_colJoiner = '';
                     }
                     $value .= $item . $_colJoiner;
@@ -934,7 +1339,7 @@ class Helper
     public static function isAutosaveEnabled()
     {
         $autosaveEnabled = ArrayHelper::get(get_option('_fluentform_global_form_settings'), 'misc.autosave_enabled', 'no');
-        return $autosaveEnabled === 'yes';
+        return 'yes' === $autosaveEnabled;
     }
 
     public static function maybeDecryptUrl($url)
@@ -962,7 +1367,7 @@ class Helper
     public static function isBlockEditor()
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checking REST API context
-        return defined('REST_REQUEST') && REST_REQUEST && !empty($_REQUEST['context']) && $_REQUEST['context'] === 'edit';
+        return defined('REST_REQUEST') && REST_REQUEST && !empty($_REQUEST['context']) && 'edit' === $_REQUEST['context'];
     }
 
     public static function resolveValidationRulesGlobalOption(&$field)
@@ -971,14 +1376,12 @@ class Helper
             foreach ($field['fields'] as &$subField) {
                 static::resolveValidationRulesGlobalOption($subField);
             }
-        } else {
-            if (ArrayHelper::get($field, 'settings.validation_rules')) {
-                foreach ($field['settings']['validation_rules'] as $key => &$rule) {
-                    if (!isset($rule['global'])) {
-                        $rule['global'] = false;
-                    }
-                    $rule['global_message'] = static::getGlobalDefaultMessage($key);
+        } elseif (ArrayHelper::get($field, 'settings.validation_rules')) {
+            foreach ($field['settings']['validation_rules'] as $key => &$rule) {
+                if (!isset($rule['global'])) {
+                    $rule['global'] = false;
                 }
+                $rule['global_message'] = static::getGlobalDefaultMessage($key);
             }
         }
     }
@@ -1015,7 +1418,8 @@ class Helper
             $fieldType = ArrayHelper::get($rawField, 'element');
             $rawField = apply_filters('fluentform/rendering_field_data_' . $fieldType, $rawField, $form);
             $options = [];
-            if ("net_promoter_score" === $fieldType) {
+            $otherPrefix = '';
+            if ('net_promoter_score' === $fieldType) {
                 $options = array_flip(ArrayHelper::get($rawField, 'options', []));
             } elseif ('ratings' == $fieldType) {
                 $options = array_keys(ArrayHelper::get($rawField, 'options', []));
@@ -1023,7 +1427,7 @@ class Helper
                 $options = ['on'];
             } elseif ('terms_and_condition' == $fieldType) {
                 $options = ['on', 'off'];
-            } elseif (in_array($fieldType, ['input_radio', 'select', 'input_checkbox'])) {
+            } elseif (in_array($fieldType, ['input_radio', 'select', 'input_checkbox', 'input_ranking'])) {
                 if (ArrayHelper::isTrue($rawField, 'attributes.multiple')) {
                     $fieldType = 'multi_select';
                 }
@@ -1039,18 +1443,19 @@ class Helper
                     // @todo : Update all reference in form templates
                 }
 
-                $options = array_column($formattedOptions, 'value');
-                
+                $options = array_column(self::flattenAdvancedOptions($formattedOptions), 'value');
+
                 // Add field-specific __ff_other__ to options if "Other" option is enabled
                 if (in_array($fieldType, ['input_checkbox', 'input_radio']) &&
                     ArrayHelper::get($rawField, 'settings.enable_other_option') === 'yes') {
                     $fieldName = sanitize_key(str_replace(['[', ']'], '', ArrayHelper::get($rawField, 'attributes.name', '')));
                     $options[] = '__ff_other_' . $fieldName . '__';
+                    $otherPrefix = static::getOtherOptionValuePrefix($rawField);
                 }
-            } elseif ("dynamic_field" == $fieldType) {
+            } elseif ('dynamic_field' == $fieldType) {
                 $dynamicFetchValue = 'yes' == ArrayHelper::get($rawField, 'settings.dynamic_fetch');
                 if ($dynamicFetchValue) {
-                    $rawField = apply_filters('fluentform/dynamic_field_re_fetch_result_and_resolve_value', $rawField);
+                    $rawField = apply_filters('fluentform/dynamic_field_re_fetch_result_and_resolve_value', $rawField, $form->id);
                 }
                 $dfElementType = ArrayHelper::get($rawField, 'attributes.type');
                 if (in_array($dfElementType, ['radio', 'select', 'checkbox'])) {
@@ -1068,6 +1473,32 @@ class Helper
 
             $isValid = true;
             switch ($fieldType) {
+                case 'input_ranking':
+                    $skipValidationInputsWithOptions = apply_filters('fluentform/skip_validation_inputs_with_options', false, $fieldType, $form, $formData);
+                    if ($skipValidationInputsWithOptions) {
+                        break;
+                    }
+
+                    if (!is_array($inputValue)) {
+                        $isValid = false;
+                        break;
+                    }
+
+                    $filteredValues = array_values(array_filter(array_map('sanitize_text_field', $inputValue), function ($value) {
+                        return '' !== $value;
+                    }));
+
+                    $normalizedOptions = array_values(array_filter(array_map('sanitize_text_field', $options), function ($value) {
+                        return '' !== $value;
+                    }));
+
+                    sort($filteredValues);
+                    sort($normalizedOptions);
+
+                    $isValid = count($inputValue) === count($options)
+                        && count($filteredValues) === count(array_unique($filteredValues))
+                        && $filteredValues === $normalizedOptions;
+                    break;
                 case 'input_radio':
                 case 'select':
                 case 'net_promoter_score':
@@ -1077,28 +1508,26 @@ class Helper
                 case 'input_checkbox':
                 case 'multi_select':
                 case 'dynamic_field_options':
-            
                     $skipValidationInputsWithOptions = apply_filters('fluentform/skip_validation_inputs_with_options', false, $fieldType, $form, $formData);
                     if ($skipValidationInputsWithOptions) {
                         break;
                     }
                     if (is_array($inputValue)) {
-                        // Handle field-specific "Other" options for checkboxes
-                        $filteredValues = array_filter($inputValue, function($value) {
-                            // Skip field-specific other values and processed other values
+                        // Skip "Other" values — raw, localized or legacy English prefix
+                        $filteredValues = array_filter($inputValue, function ($value) use ($otherPrefix) {
                             return !preg_match('/^__ff_other_.*__$/', $value) &&
-                                   !preg_match('/^Other:\s/', $value);
+                                    !preg_match('/^Other:\s/', $value) &&
+                                    !($otherPrefix && 0 === strpos($value, $otherPrefix));
                         });
                         $isValid = array_diff($filteredValues, $options);
                         $isValid = empty($isValid);
+                    } elseif (preg_match('/^__ff_other_.*__$/', $inputValue) ||
+                        preg_match('/^Other:\s/', $inputValue) ||
+                        ($otherPrefix && 0 === strpos($inputValue, $otherPrefix))) {
+                        // Accept "Other" values — raw, localized or legacy English prefix
+                        $isValid = true;
                     } else {
-                        // Handle field-specific "Other" option for single values
-                        if (preg_match('/^__ff_other_.*__$/', $inputValue) ||
-                            preg_match('/^Other:\s/', $inputValue)) {
-                            $isValid = true;
-                        } else {
-                            $isValid = in_array($inputValue, $options);
-                        }
+                        $isValid = in_array($inputValue, $options);
                     }
                     break;
                 case 'input_number':
@@ -1115,7 +1544,7 @@ class Helper
                     $fieldData = ArrayHelper::get($field, 'raw');
                     $data = (new SelectCountry())->loadCountries($fieldData);
                     $validCountries = ArrayHelper::get($fieldData, 'settings.country_list.priority_based', []);
-                    $validCountries = array_merge($validCountries, array_keys(ArrayHelper::get($data, 'options')));
+                    $validCountries = array_merge($validCountries, array_keys((array) ArrayHelper::get($data, 'options', [])));
                     $isValid = in_array($inputValue, $validCountries);
                     break;
                 case 'repeater_field':
@@ -1162,6 +1591,135 @@ class Helper
         return $error;
     }
 
+    /**
+     * Enforce how many options a field allows the user to pick.
+     *
+     * A field with no selections is left alone, so a floor never turns an
+     * optional field into a required one — that is what `required` is for.
+     *
+     * @param array $rawField
+     * @param mixed $inputValue
+     * @return array rule name => message, empty when within the limits
+     */
+    public static function validateSelectionLimits($rawField, $inputValue)
+    {
+        // Distinct choices, not array entries. The same option repeated is one
+        // answer: counting entries lets a crafted post satisfy a floor of two by
+        // sending one option twice, and lets padding manufacture a ceiling breach
+        // the visitor never made. No UI can produce a duplicate, so this only
+        // ever arrives crafted. A filled-in "Other" is a single element and still
+        // counts once.
+        $selected = is_array($inputValue) ? count(array_unique(array_filter($inputValue, function ($value) {
+            return '' !== $value && null !== $value;
+        }))) : (('' === $inputValue || null === $inputValue) ? 0 : 1);
+
+        if (!$selected) {
+            return [];
+        }
+
+        $rules = ArrayHelper::get($rawField, 'settings.validation_rules', []);
+
+        $limits = [
+            'min_selection' => ArrayHelper::get($rules, 'min_selection.value'),
+            'max_selection' => static::resolveMaxSelection($rawField),
+        ];
+
+        $errors = [];
+
+        foreach ($limits as $rule => $limit) {
+            // '' is how "no limit" ships, so it must never mean a limit of zero.
+            if ('' === $limit || null === $limit || !is_numeric($limit)) {
+                continue;
+            }
+
+            $limit = (int) $limit;
+
+            if ($limit < 1) {
+                continue;
+            }
+
+            $breached = 'min_selection' === $rule ? $selected < $limit : $selected > $limit;
+
+            if ($breached) {
+                $errors[$rule] = static::getSelectionLimitMessage($rules, $rule);
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * The effective ceiling for a field, preferring the rule over the legacy
+     * `settings.max_selection`.
+     *
+     * The rule takes ownership as soon as its KEY exists, empty value included.
+     * Falling back on an empty value instead would make the limit unremovable:
+     * nothing writes to the legacy setting any more, so clearing the box in the
+     * editor would silently drop back to whatever was frozen there.
+     *
+     * @param array $field
+     * @return mixed
+     */
+    public static function resolveMaxSelection($field)
+    {
+        $rules = ArrayHelper::get($field, 'settings.validation_rules', []);
+
+        if (is_array($rules) && array_key_exists('max_selection', $rules)) {
+            return ArrayHelper::get($rules, 'max_selection.value');
+        }
+
+        return ArrayHelper::get($field, 'settings.max_selection');
+    }
+
+    /**
+     * The field's own wording for a breached limit, or the site-wide default.
+     *
+     * @param array  $rules
+     * @param string $rule
+     * @return string
+     */
+    public static function getSelectionLimitMessage($rules, $rule)
+    {
+        // `global_message` is a copy taken when the field was last saved, so it
+        // goes stale the moment Global Settings change — resolve the live value
+        // the way every other rule does.
+        $message = ArrayHelper::isTrue($rules, $rule . '.global')
+            ? static::getGlobalDefaultMessage($rule)
+            : ArrayHelper::get($rules, $rule . '.message');
+
+        if (!$message) {
+            $message = static::getGlobalDefaultMessage($rule);
+        }
+
+        return apply_filters('fluentform/selection_limit_message', $message, $rule, $rules);
+    }
+
+    /**
+     * Prefix used to store a checkable field's "Other" option value,
+     * built from the field's own (translated) label. Pass $form to run
+     * the field through the rendering filter (translation plugins) first.
+     *
+     * @param array $rawField
+     * @param object|null $form
+     * @return string
+     */
+    public static function getOtherOptionValuePrefix($rawField, $form = null)
+    {
+        $fieldType = ArrayHelper::get($rawField, 'element');
+        if ($form && $fieldType) {
+            $rawField = apply_filters('fluentform/rendering_field_data_' . $fieldType, $rawField, $form);
+        }
+
+        $label = trim((string) ArrayHelper::get($rawField, 'settings.other_option_label'));
+
+        if ('' === $label) {
+            $label = __('Other', 'fluentform');
+        }
+
+        // Avoid "::" when the label already ends with a colon
+        return ':' === substr($label, -1) ? $label . ' ' : $label . ': ';
+    }
+
     public static function getWhiteListedFields($formId)
     {
         $whiteListedFields = [
@@ -1177,7 +1735,7 @@ class Helper
             '__square_payment_method_id',
             '__square_verify_buyer_id',
             'ct_bot_detector_event_token',
-            'ff_ct_form_load_time'
+            'ff_ct_form_load_time',
         ];
 
         return apply_filters('fluentform/white_listed_fields', $whiteListedFields, $formId);
@@ -1185,6 +1743,7 @@ class Helper
 
     /**
      * Shortcode parse on validation message
+     *
      * @param string $message
      * @param object $form
      * @param string $fieldName
@@ -1193,7 +1752,7 @@ class Helper
     public static function shortCodeParseOnValidationMessage($message, $form, $fieldName)
     {
         // Return early if form is null to prevent errors
-        if ($form === null) {
+        if (null === $form) {
             return $message;
         }
 
@@ -1201,7 +1760,7 @@ class Helper
         // Add 'current_field' name as data array to resolve {labels.current_field} shortcode if it has
         return ShortCodeParser::parse(
             $message,
-            (object)['response' => "", 'form_id' => $form->id],
+            (object) ['response' => '', 'form_id' => $form->id],
             ['current_field' => $fieldName],
             $form
         );
@@ -1301,6 +1860,23 @@ class Helper
         return defined('FLUENTFORMPRO');
     }
 
+    public static function utmUrl($baseUrl, $utmContent = '', $utmCampaign = 'upgrade_pro')
+    {
+        $params = [
+            'utm_source'   => 'fluent-forms',
+            'utm_medium'   => self::hasPro() ? 'pro_plugin' : 'free_plugin',
+            'utm_campaign' => $utmCampaign,
+            'utm_term'     => FLUENTFORM_VERSION,
+            'theme_style'  => fluentform_get_active_theme_slug(),
+        ];
+
+        if ($utmContent) {
+            $params['utm_content'] = $utmContent;
+        }
+
+        return add_query_arg($params, $baseUrl);
+    }
+
     public static function getLandingPageEnabledForms()
     {
         if (class_exists(\FluentFormPro\classes\SharePage\SharePage::class)) {
@@ -1330,8 +1906,15 @@ class Helper
         return home_url($args);
     }
 
-    public static function getCountryCodeFromHeaders()
+    public static function getCountryCodeFromHeaders($forRestriction = false)
     {
+        // SECURITY (FINDING-26): CDN country headers are client-spoofable. Trust them for analytics
+        // storage (spoof is cosmetic) but not for restriction enforcement (spoof = bypass). Filterable.
+        $trustHeaders = apply_filters('fluentform/trust_geo_headers', !$forRestriction);
+        if (!$trustHeaders) {
+            return null;
+        }
+
         $headers = [
             // Cloudflare (most common)
             'HTTP_CF_IPCOUNTRY',
@@ -1357,7 +1940,7 @@ class Helper
             'HTTP_X_COUNTRY',
             'X-Country',
             'HTTP_X_COUNTRY_ISO',
-            'X-Country-ISO'
+            'X-Country-ISO',
         ];
 
         foreach ($headers as $header) {
@@ -1365,8 +1948,8 @@ class Helper
             if (isset($_SERVER[$header])) {
                 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Country code from CDN/proxy header, validated below
                 $code = trim(sanitize_text_field(wp_unslash($_SERVER[$header])));
-            } // Try with HTTP_ prefix if not already present
-            elseif (strpos($header, 'HTTP_') !== 0) {
+            } elseif (strpos($header, 'HTTP_') !== 0) {
+                // Try with HTTP_ prefix if not already present
                 $httpHeader = 'HTTP_' . str_replace('-', '_', strtoupper($header));
                 if (isset($_SERVER[$httpHeader])) {
                     // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Country code from CDN/proxy header, validated below
@@ -1379,7 +1962,7 @@ class Helper
             }
 
             // Basic validation - should be 2-letter country code
-            if (!empty($code) && is_string($code) && strlen($code) === 2 && ctype_alpha($code) && $code !== 'XX') {
+            if (!empty($code) && is_string($code) && 2 === strlen($code) && ctype_alpha($code) && 'XX' !== $code) {
                 return strtoupper($code);
             }
         }
@@ -1389,6 +1972,7 @@ class Helper
 
     /**
      * Fixes PHP Object Injection Vulnerability
+     *
      * @param $data
      * @return mixed
      */
@@ -1400,10 +1984,11 @@ class Helper
         return $data;
     }
 
-	/**
-	 * If elementor editor is open
-	 * @return bool
-	 */
+    /**
+     * If elementor editor is open
+     *
+     * @return bool
+     */
     public static function isElementorEditor()
     {
         return defined('ELEMENTOR_VERSION') &&
@@ -1415,6 +2000,7 @@ class Helper
     /**
      * Check if we're in block editor context (Site Editor, Template Editor, or Post/Page Editor)
      * Covers all Gutenberg block editor contexts including mobile/tablet preview iframes
+     *
      * @return bool
      */
     public static function isSiteEditor()
@@ -1445,8 +2031,8 @@ class Helper
         $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checking block editor context
         return isset( $_GET['_wp-find-template'] ) ||
-               strpos( $request_uri, 'site-editor.php' ) !== false ||
+                strpos( $request_uri, 'site-editor.php' ) !== false ||
                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checking REST API context
-               (defined('REST_REQUEST') && REST_REQUEST && !empty($_REQUEST['context']) && $_REQUEST['context'] === 'edit');
+                (defined('REST_REQUEST') && REST_REQUEST && !empty($_REQUEST['context']) && 'edit' === $_REQUEST['context']);
     }
 }

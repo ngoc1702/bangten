@@ -35,6 +35,7 @@ class SubmissionHandlerService
 
     /**
      * Form Submission
+     *
      * @param $formDataRaw
      * @param $formId
      * @return array
@@ -45,14 +46,57 @@ class SubmissionHandlerService
         $this->prepareHandler($formId, $formDataRaw);
         $insertData = $this->handleValidation();
         if ($returnData = $this->isSpamAndSkipProcessing($insertData)) {
-            return $returnData;
+            return $this->maybeSkipSuccessEvent($returnData, true);
         }
+
+        $isSpam = 'spam' === Arr::get($insertData, 'status');
+
         $insertId = $this->insertSubmission($insertData, $formDataRaw, $formId);
 
-        return $this->processSubmissionData($insertId, $this->formData, $this->form);
+        $returnData = $this->processSubmissionData($insertId, $this->formData, $this->form);
+
+        return $this->maybeSkipSuccessEvent($returnData, $isSpam);
     }
 
     /**
+     * Flag the response so the browser skips the public `fluentform_form_submitted` event.
+     * Conversion tracking listens to that event, so stored spam must not count as a lead.
+     *
+     * @param array|mixed $returnData
+     * @param bool        $isSpam
+     * @return array|mixed
+     */
+    protected function maybeSkipSuccessEvent($returnData, $isSpam)
+    {
+        return static::flagSkipSuccessEvent($returnData, $isSpam, $this->form);
+    }
+
+    /**
+     * Shared by payment handlers, which send their own response before handleSubmission() returns.
+     *
+     * @param array|mixed $returnData
+     * @param bool        $isSpam
+     * @param object      $form
+     * @return array|mixed
+     */
+    public static function flagSkipSuccessEvent($returnData, $isSpam, $form)
+    {
+        if (!is_array($returnData)) {
+            return $returnData;
+        }
+
+        $skip = apply_filters('fluentform/skip_submission_success_event', (bool) $isSpam, $returnData, $form);
+
+        if ($skip) {
+            $returnData['skip_success_event'] = true;
+        }
+
+        return $returnData;
+    }
+
+    /**
+     * Prepare the form and validated form data for submission handling.
+     *
      * @throws ValidationException
      */
     protected function prepareHandler($formId, $formDataRaw)
@@ -72,30 +116,17 @@ class SubmissionHandlerService
         foreach ($formDataRaw as $name => $input) {
             if (is_array($input)) {
                 $formDataRaw[$name] = array_filter($input, function ($value) {
-                    return $value !== null && $value !== false && $value !== '';
+                    return null !== $value && false !== $value && '' !== $value;
                 });
             }
 
-            // Process "Other" options for checkboxes and radio fields
-            if (strpos($name, '__ff_other_input__') !== false && !empty($input)) {
+            // Resolve a checkbox/radio "Other" selection once its free text is known.
+            if (strpos($name, '__ff_other_input__') !== false) {
                 $fieldName = str_replace('__ff_other_input__', '', $name);
 
-                // Handle checkbox fields (array values)
-                if (isset($formDataRaw[$fieldName]) && is_array($formDataRaw[$fieldName])) {
-                    $selectedValues = $formDataRaw[$fieldName];
-
-                    // Handle field-specific "Other" values
-                    $otherValue = '__ff_other_' . $fieldName . '__';
-
-                    $key = array_search($otherValue, $selectedValues);
-
-                    if ($key !== false) {
-                        $selectedValues[$key] = 'Other: ' . sanitize_text_field($input);
-                        $formDataRaw[$fieldName] = $selectedValues;
-                    }
-                } // Handle radio fields (single value)
-                elseif (isset($formDataRaw[$fieldName]) && $formDataRaw[$fieldName] === '__ff_other_' . $fieldName . '__') {
-                    $formDataRaw[$fieldName] = 'Other: ' . sanitize_text_field($input);
+                if (isset($formDataRaw[$fieldName])) {
+                    $otherText = is_scalar($input) ? trim((string) $input) : '';
+                    $formDataRaw[$fieldName] = $this->resolveOtherOption($formDataRaw[$fieldName], $fieldName, $otherText);
                 }
 
                 unset($formDataRaw[$name]);
@@ -121,9 +152,55 @@ class SubmissionHandlerService
         $this->formData = array_intersect_key($formData, $acceptedFieldKeys);
     }
 
+    /**
+     * Resolve a checkbox/radio "Other" selection now that its free text is known.
+     *
+     * Until here the field value carries the placeholder marker
+     * `__ff_other_<field>__`. With text, swap the marker for the labelled answer
+     * ("<Other label>: <text>"); without text, drop the marker so it never
+     * reaches storage — and from there entry details, emails, PDFs and integrations.
+     *
+     * @param  array|string $fieldValue checkbox array or radio string
+     * @param  string       $fieldName
+     * @param  string       $otherText  trimmed free text typed for "Other"
+     * @return array|string
+     */
+    protected function resolveOtherOption($fieldValue, $fieldName, $otherText)
+    {
+        $otherMarker = '__ff_other_' . $fieldName . '__';
+        $otherText = trim($otherText);
+
+        // Empty "Other": remove the marker.
+        if ('' === $otherText) {
+            if (is_array($fieldValue)) {
+                return array_values(array_filter($fieldValue, function ($selectedValue) use ($otherMarker) {
+                    return $selectedValue !== $otherMarker;
+                }));
+            }
+
+            return $fieldValue === $otherMarker ? '' : $fieldValue;
+        }
+
+        // Filled "Other": replace the marker with the labelled free text.
+        $rawField = Arr::get(FormFieldsParser::getInputs($this->form, ['raw']), $fieldName . '.raw', []);
+        $labelledAnswer = Helper::getOtherOptionValuePrefix($rawField, $this->form) . sanitize_text_field($otherText);
+
+        if (is_array($fieldValue)) {
+            $markerIndex = array_search($otherMarker, $fieldValue);
+            if (false !== $markerIndex) {
+                $fieldValue[$markerIndex] = $labelledAnswer;
+            }
+
+            return $fieldValue;
+        }
+
+        return $fieldValue === $otherMarker ? $labelledAnswer : $fieldValue;
+    }
+
 
     /**
      * Prepare the data to be inserted to the database.
+     *
      * @param boolean $formData
      * @return array
      */
@@ -146,7 +223,7 @@ class SubmissionHandlerService
             [
                 $formData,
                 $formId,
-                $inputConfigs
+                $inputConfigs,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/insert_response_data',
@@ -160,7 +237,7 @@ class SubmissionHandlerService
             'fluentform_disable_ip_logging',
             [
                 false,
-                $formId
+                $formId,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/disable_ip_logging',
@@ -175,7 +252,7 @@ class SubmissionHandlerService
         $response = [
             'form_id'       => $formId,
             'serial_number' => $serialNumber,
-            'response'      => json_encode($this->formData, JSON_UNESCAPED_UNICODE),
+            'response'      => wp_json_encode($this->formData, JSON_UNESCAPED_UNICODE),
             'source_url'    => site_url(Arr::get($formData, '_wp_http_referer')),
             'user_id'       => get_current_user_id(),
             'browser'       => $browser->getBrowser(),
@@ -189,7 +266,7 @@ class SubmissionHandlerService
         $response = apply_filters_deprecated(
             'fluentform_filter_insert_data',
             [
-                $response
+                $response,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/filter_insert_data',
@@ -205,10 +282,10 @@ class SubmissionHandlerService
         $formData = isset($this->formData) ? $this->formData : $formData;
         do_action_deprecated(
             'fluentform_before_form_actions_processing', [
-            $insertId,
-            $this->formData,
-            $form
-        ],
+                $insertId,
+                $this->formData,
+                $form,
+            ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/before_form_actions_processing',
             'Use fluentform/before_form_actions_processing instead of fluentform_before_form_actions_processing.'
@@ -237,10 +314,10 @@ class SubmissionHandlerService
 
             do_action_deprecated(
                 'fluentform_submission_inserted_' . $form->type . '_form', [
-                $insertId,
-                $formData,
-                $form
-            ],
+                    $insertId,
+                    $formData,
+                    $form,
+                ],
                 FLUENTFORM_FRAMEWORK_UPGRADE,
                 'fluentform/submission_inserted_' . $form->type . '_form',
                 'Use fluentform/submission_inserted_' . $form->type . '_form instead of fluentform_submission_inserted_' . $form->type . '_form'
@@ -261,10 +338,10 @@ class SubmissionHandlerService
 
         do_action_deprecated(
             'fluentform_before_submission_confirmation', [
-            $insertId,
-            $formData,
-            $form
-        ],
+                $insertId,
+                $formData,
+                $form,
+            ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/before_submission_confirmation',
             'Use fluentform/before_submission_confirmation instead of fluentform_before_submission_confirmation.'
@@ -281,6 +358,7 @@ class SubmissionHandlerService
 
     /**
      * Return Formatted Response Data
+     *
      * @param $insertId
      * @param $form
      * @param $formData
@@ -292,13 +370,17 @@ class SubmissionHandlerService
             $formSettings = FormMeta::retrieve('formSettings', $form->id);
             $form->settings = is_array($formSettings) ? $formSettings : [];
         }
-        $confirmation = $form->settings['confirmation'];
+        // A form written outside the editor may carry no confirmation block; the editor defaults apply
+        $confirmation = Arr::get($form->settings, 'confirmation');
+        if (!$confirmation) {
+            $confirmation = Arr::get(Form::getFormsDefaultSettings(), 'confirmation', []);
+        }
         $confirmation = apply_filters_deprecated(
             'fluentform_form_submission_confirmation',
             [
                 $confirmation,
                 $formData,
-                $form
+                $form,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/form_submission_confirmation',
@@ -313,7 +395,7 @@ class SubmissionHandlerService
         );
         if ('samePage' == Arr::get($confirmation, 'redirectTo')) {
 
-            $confirmation['messageToShow'] = fluentform_sanitize_html($confirmation['messageToShow']);
+            $confirmation['messageToShow'] = fluentform_sanitize_html(Arr::get($confirmation, 'messageToShow', ''));
 
             $confirmation['messageToShow'] = apply_filters_deprecated(
                 'fluentform_submission_message_parse',
@@ -321,7 +403,7 @@ class SubmissionHandlerService
                     $confirmation['messageToShow'],
                     $insertId,
                     $formData,
-                    $form
+                    $form,
                 ],
                 FLUENTFORM_FRAMEWORK_UPGRADE,
                 'fluentform/submission_message_parse',
@@ -345,12 +427,12 @@ class SubmissionHandlerService
 
             $returnData = [
                 'message' => $message,
-                'action'  => $confirmation['samePageFormBehavior'],
+                'action'  => Arr::get($confirmation, 'samePageFormBehavior', 'hide_form'),
             ];
         } else {
             $redirectUrl = Arr::get($confirmation, 'customUrl');
-            if ('customPage' == $confirmation['redirectTo']) {
-                $redirectUrl = get_permalink($confirmation['customPage']);
+            if ('customPage' === Arr::get($confirmation, 'redirectTo')) {
+                $redirectUrl = get_permalink(Arr::get($confirmation, 'customPage'));
             }
             $enableQueryString = Arr::get($confirmation, 'enable_query_string') === 'yes';
             $queryStrings = Arr::get($confirmation, 'query_strings');
@@ -361,7 +443,7 @@ class SubmissionHandlerService
             }
             $parseUrl = apply_filters_deprecated('fluentform_will_parse_url_value', [
                 true,
-                $form
+                $form,
             ],
                 FLUENTFORM_FRAMEWORK_UPGRADE,
                 'fluentform/will_parse_url_value',
@@ -419,7 +501,7 @@ class SubmissionHandlerService
                 true
             );
 
-            $redirectUrl = apply_filters('fluentform/redirect_url_value', wp_sanitize_redirect(rawurldecode($redirectUrl)), $insertId, $form, $formData);
+            $redirectUrl = apply_filters('fluentform/redirect_url_value', wp_sanitize_redirect($redirectUrl), $insertId, $form, $formData);
             $returnData = [
                 'redirectUrl' => esc_url_raw($redirectUrl),
                 'message'     => fluentform_sanitize_html($message),
@@ -431,7 +513,7 @@ class SubmissionHandlerService
             $form,
             $confirmation,
             $insertId,
-            $formData
+            $formData,
         ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/submission_confirmation',
@@ -512,6 +594,7 @@ class SubmissionHandlerService
 
     /**
      * Validates Submission
+     *
      * @throws ValidationException
      */
     private function handleValidation()
@@ -559,7 +642,7 @@ class SubmissionHandlerService
             [
                 $insertData,
                 $formDataRaw,
-                $this->form
+                $this->form,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/before_insert_submission',
@@ -574,7 +657,7 @@ class SubmissionHandlerService
                 [
                     $insertData,
                     $formDataRaw,
-                    $this->form
+                    $this->form,
                 ],
                 FLUENTFORM_FRAMEWORK_UPGRADE,
                 'fluentform/before_insert_payment_form',
@@ -616,8 +699,7 @@ class SubmissionHandlerService
             'component'        => $type . ' Integration',
             'status'           => 'info',
             'title'            => __('Skip Submission Processing', 'fluentform'),
-            'description'      => __('Submission marked as spammed. And skip all actions processing', 'fluentform')
+            'description'      => __('Submission marked as spammed. And skip all actions processing', 'fluentform'),
         ]);
     }
 }
-

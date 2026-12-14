@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Caia_Product_Contact_Widget extends WP_Widget {
 	public function __construct() {
-		parent::__construct( 'caia_product_contact', 'Bửu Liên — Liên hệ sản phẩm', array( 'description' => 'Thay số điện thoại gọi và Zalo trên tất cả trang sản phẩm.' ) );
+		parent::__construct( 'caia_product_contact', 'Liên hệ sản phẩm', array( 'description' => 'Thay số điện thoại gọi và Zalo trên tất cả trang sản phẩm.' ) );
 	}
 
 	public function widget( $args, $instance ) {
@@ -19,7 +19,7 @@ class Caia_Product_Contact_Widget extends WP_Widget {
 		echo $args['before_widget']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="product-contact__buttons">';
 		if ( $zalo ) {
-			echo '<a class="product-contact__button product-contact__button--zalo" href="' . esc_url( 'https://zalo.me/' . $zalo ) . '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>' . esc_html( ! empty( $instance['zalo_label'] ) ? $instance['zalo_label'] : 'Nhận báo giá qua Zalo' ) . '</a>';
+			echo '<a class="product-contact__button product-contact__button--zalo" href="' . esc_url( 'https://zalo.me/' . $zalo ) . '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i>' . esc_html( ! empty( $instance['zalo_label'] ) ? $instance['zalo_label'] : 'Zalo' ) . '</a>';
 		}
 		if ( $phone_href ) {
 			echo '<a class="product-contact__button product-contact__button--phone" href="' . esc_url( 'tel:' . $phone_href ) . '"><i class="fa-solid fa-phone" aria-hidden="true"></i>' . esc_html( ! empty( $instance['phone_label'] ) ? $instance['phone_label'] : $phone ) . '</a>';
@@ -31,7 +31,7 @@ class Caia_Product_Contact_Widget extends WP_Widget {
 	public function form( $instance ) {
 		$fields = array( 'phone' => 'Số điện thoại gọi', 'zalo' => 'Số điện thoại Zalo', 'zalo_label' => 'Chữ nút Zalo', 'phone_label' => 'Chữ nút gọi (để trống dùng số điện thoại)' );
 		foreach ( $fields as $key => $label ) {
-			$value = $instance[ $key ] ?? ( $key === 'zalo_label' ? 'Nhận báo giá qua Zalo' : '' );
+			$value = $instance[ $key ] ?? ( $key === 'zalo_label' ? 'Zalo' : '' );
 			?>
 			<p><label for="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>"><?php echo esc_html( $label ); ?></label><input class="widefat" id="<?php echo esc_attr( $this->get_field_id( $key ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( $key ) ); ?>" type="text" value="<?php echo esc_attr( $value ); ?>"></p>
 			<?php
@@ -49,7 +49,7 @@ class Caia_Product_Contact_Widget extends WP_Widget {
 
 add_action( 'widgets_init', function() {
 	register_widget( 'Caia_Product_Contact_Widget' );
-	genesis_register_widget_area( array( 'id' => 'product-contact', 'name' => 'Sản phẩm — Nút liên hệ', 'description' => 'Thêm widget “Bửu Liên — Liên hệ sản phẩm” để thay số gọi và Zalo.' ) );
+	genesis_register_widget_area( array( 'id' => 'product-contact', 'name' => 'Sản phẩm — Nút liên hệ', 'description' => 'Thêm widget “Liên hệ sản phẩm” để thay số gọi và Zalo.' ) );
 	genesis_register_widget_area( array( 'id' => 'product-commitments', 'name' => 'Sản phẩm — Cam kết & Chính sách', 'description' => 'Mỗi widget Hình ảnh là một thẻ cam kết. Thay ảnh và tiêu đề, kéo thả để đổi thứ tự.' ) );
 } );
 
@@ -66,7 +66,9 @@ function caia_configure_product_detail() {
 	if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 		return;
 	}
+	// Price (or "Liên hệ") sits right under the category line.
 	remove_action( 'woocommerce_single_product_summary', 'caia_render_single_product_price', 11 );
+	add_action( 'woocommerce_single_product_summary', 'caia_render_single_product_price', 9 );
 	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
 	remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_upsell_display', 15 );
@@ -109,7 +111,7 @@ function caia_product_contact() {
 }
 
 function caia_product_section_heading( $title ) {
-	echo '<h2 class="home-products__heading">' . esc_html( $title ) . '</h2><img class="home-section-heading__ornament" src="' . esc_url( get_stylesheet_directory_uri() . '/images/img-heading.png' ) . '" width="200" height="68" alt="" aria-hidden="true">';
+	echo '<h2 class="home-products__heading">' . esc_html( $title ) . '</h2><img class="home-section-heading__ornament" src="' . esc_url( caia_ornament_url() ) . '" width="200" height="68" alt="" aria-hidden="true">';
 }
 
 function caia_product_commitments() {
@@ -151,6 +153,12 @@ function caia_product_related() {
 		return $item instanceof WC_Product && $item->get_id() !== $current_id && $item->get_status() === 'publish' && $item->is_visible();
 	} );
 	$items = array_slice( $items, 0, 4 );
+	// Top up with the newest products from the same categories when WooCommerce finds fewer than 4.
+	if ( count( $items ) < 4 ) {
+		$have  = array_merge( array( $current_id ), array_map( function( $i ) { return $i->get_id(); }, $items ) );
+		$extra = wc_get_products( array( 'status' => 'publish', 'visibility' => 'catalog', 'limit' => 4 - count( $items ), 'exclude' => $have, 'category' => wp_list_pluck( wc_get_product_terms( $current_id, 'product_cat' ), 'slug' ), 'orderby' => 'date', 'order' => 'DESC' ) );
+		$items = array_merge( array_values( $items ), $extra );
+	}
 	if ( ! $items ) {
 		return;
 	}
@@ -166,17 +174,21 @@ function caia_product_related() {
 /** Shared homepage, related-product and search card. */
 function caia_render_product_card( $item, $term = null, $heading_tag = 'h3' ) {
 	if ( ! $item instanceof WC_Product ) { return; }
+	// $term is kept for existing callers; the card no longer shows the category.
 	$heading_tag = $heading_tag === 'h2' ? 'h2' : 'h3';
-	if ( ! $term instanceof WP_Term ) {
-		$categories = get_the_terms( $item->get_id(), 'product_cat' );
-		$term = ! is_wp_error( $categories ) && $categories ? reset( $categories ) : null;
-	}
-	$url = $term ? get_term_link( $term ) : '';
 	?>
 	<article class="home-products__card">
 		<a class="home-products__image-link" href="<?php echo esc_url( $item->get_permalink() ); ?>" aria-label="<?php echo esc_attr( $item->get_name() ); ?>"><?php echo $item->get_image( 'woocommerce_single', array( 'class' => 'home-products__image', 'loading' => 'lazy' ) ); ?></a>
-		<?php if ( $term && ! is_wp_error( $url ) ) : ?><a class="home-products__category" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $term->name ); ?></a><?php endif; ?>
-		<<?php echo $heading_tag; ?> class="home-products__title"><a href="<?php echo esc_url( $item->get_permalink() ); ?>"><?php echo esc_html( $item->get_name() ); ?></a></<?php echo $heading_tag; ?>>
+		<div class="home-products__body">
+			<<?php echo $heading_tag; ?> class="home-products__title"><a href="<?php echo esc_url( $item->get_permalink() ); ?>"><?php echo esc_html( $item->get_name() ); ?></a></<?php echo $heading_tag; ?>>
+			<p class="home-products__price">
+				<?php if ( $item->get_price() !== '' ) : ?>
+					<?php echo wp_kses_post( $item->get_price_html() ); ?>
+				<?php else : ?>
+					<span class="home-products__contact">Liên hệ</span>
+				<?php endif; ?>
+			</p>
+		</div>
 	</article>
 	<?php
 }

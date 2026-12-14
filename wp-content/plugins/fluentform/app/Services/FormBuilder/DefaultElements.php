@@ -9,6 +9,7 @@ $fluentformDefaultElements = [
             'index'      => 0,
             'element'    => 'input_name',
             'attributes' => [
+                'autocomplete' => '',
                 'name'      => 'names',
                 'data-type' => 'name-element',
             ],
@@ -205,6 +206,7 @@ $fluentformDefaultElements = [
             'index'      => 1,
             'element'    => 'input_email',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'email',
                 'name'        => 'email',
                 'value'       => '',
@@ -248,6 +250,7 @@ $fluentformDefaultElements = [
             'index'      => 2,
             'element'    => 'input_text',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'text',
                 'name'        => 'input_text',
                 'value'       => '',
@@ -285,6 +288,7 @@ $fluentformDefaultElements = [
             'index'      => 2,
             'element'    => 'input_text',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'text',
                 'name'        => 'input_mask',
                 'data-mask'   => '',
@@ -324,6 +328,7 @@ $fluentformDefaultElements = [
             'index'      => 3,
             'element'    => 'textarea',
             'attributes' => [
+                'autocomplete' => '',
                 'name'        => 'description',
                 'value'       => '',
                 'id'          => '',
@@ -361,6 +366,7 @@ $fluentformDefaultElements = [
             'index'      => 4,
             'element'    => 'address',
             'attributes' => [
+                'autocomplete' => '',
                 'id'        => '',
                 'class'     => '',
                 'name'      => 'address_1',
@@ -754,6 +760,7 @@ $fluentformDefaultElements = [
             'index'      => 6,
             'element'    => 'input_number',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'number',
                 'name'        => 'numeric_field',
                 'value'       => '',
@@ -820,6 +827,7 @@ $fluentformDefaultElements = [
             'index'      => 7,
             'element'    => 'select',
             'attributes' => [
+                'autocomplete' => '',
                 'name'  => 'dropdown',
                 'value' => '',
                 'id'    => '',
@@ -848,6 +856,7 @@ $fluentformDefaultElements = [
                 'calc_value_status'  => false,
                 'enable_image_input' => false,
                 'values_visible'     => false,
+                'enable_option_groups' => 'no',
                 'enable_select_2'    => 'no',
                 'validation_rules'   => [
                     'required' => [
@@ -905,6 +914,7 @@ $fluentformDefaultElements = [
                 'enable_other_option' => 'no',
                 'other_option_label' => __('Other', 'fluentform'),
                 'other_option_placeholder' => __('Please specify...', 'fluentform'),
+                'other_option_required_message' => __('Please specify a value for the selected "Other" option', 'fluentform'),
                 'validation_rules'   => [
                     'required' => [
                         'value'   => false,
@@ -966,11 +976,25 @@ $fluentformDefaultElements = [
                 'enable_other_option' => 'no',
                 'other_option_label' => __('Other', 'fluentform'),
                 'other_option_placeholder' => __('Please specify...', 'fluentform'),
+                'other_option_required_message' => __('Please specify a value for the selected "Other" option', 'fluentform'),
                 'validation_rules'   => [
                     'required' => [
                         'value'   => false,
                         'message' => $fluentformDefaultGlobalMessages['required'],
                         'global_message' => $fluentformDefaultGlobalMessages['required'],
+                        'global'  => true,
+                    ],
+                    // Key order is the panel's layout order.
+                    'max_selection' => [
+                        'value'   => '',
+                        'message' => $fluentformDefaultGlobalMessages['max_selection'],
+                        'global_message' => $fluentformDefaultGlobalMessages['max_selection'],
+                        'global'  => true,
+                    ],
+                    'min_selection' => [
+                        'value'   => '',
+                        'message' => $fluentformDefaultGlobalMessages['min_selection'],
+                        'global_message' => $fluentformDefaultGlobalMessages['min_selection'],
                         'global'  => true,
                     ],
                 ],
@@ -987,6 +1011,7 @@ $fluentformDefaultElements = [
             'index'      => 10,
             'element'    => 'select',
             'attributes' => [
+                'autocomplete' => '',
                 'name'        => 'multi_select',
                 'value'       => [],
                 'id'          => '',
@@ -1017,12 +1042,27 @@ $fluentformDefaultElements = [
                 ],
                 'calc_value_status'  => false,
                 'enable_image_input' => false,
+                'enable_option_groups' => 'no',
                 'randomize_options'  => 'no',
                 'validation_rules'   => [
                     'required' => [
                         'value'   => false,
                         'message' => $fluentformDefaultGlobalMessages['required'],
                         'global_message' => $fluentformDefaultGlobalMessages['required'],
+                        'global'  => true,
+                    ],
+                    // settings.max_selection above stays as the legacy fallback;
+                    // only a rule can carry an editable error message.
+                    'max_selection' => [
+                        'value'   => '',
+                        'message' => $fluentformDefaultGlobalMessages['max_selection'],
+                        'global_message' => $fluentformDefaultGlobalMessages['max_selection'],
+                        'global'  => true,
+                    ],
+                    'min_selection' => [
+                        'value'   => '',
+                        'message' => $fluentformDefaultGlobalMessages['min_selection'],
+                        'global_message' => $fluentformDefaultGlobalMessages['min_selection'],
                         'global'  => true,
                     ],
                 ],
@@ -1039,6 +1079,7 @@ $fluentformDefaultElements = [
             'index'      => 11,
             'element'    => 'input_url',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'url',
                 'name'        => 'url',
                 'value'       => '',
@@ -1079,6 +1120,7 @@ $fluentformDefaultElements = [
             'index'      => 13,
             'element'    => 'input_date',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'text',
                 'name'        => 'datetime',
                 'value'       => '',
@@ -1132,6 +1174,12 @@ $fluentformDefaultElements = [
                 'file_location_type'   => 'follow_global_settings',
                 'help_message'         => '',
                 'upload_bttn_ui'       => '',
+                'enable_crop'          => 'no',
+                'crop_mode'            => 'ratio',
+                'crop_ratio'           => 'free',
+                'enforce_image_dimensions' => 'no',
+                'crop_width'           => '',
+                'crop_height'          => '',
                 'validation_rules'     => [
                     'required' => [
                         'value'   => false,
@@ -1292,6 +1340,11 @@ $fluentformDefaultElements = [
             'settings' => [
                 'label'              => __('Ratings', 'fluentform'),
                 'show_text'          => 'no',
+                'icon_source'        => 'preset',
+                'icon_type'          => 'star',
+                'custom_icon_svg'    => '',
+                'inactive_color'     => \FluentForm\App\Services\FormBuilder\RatingIcon::DEFAULT_INACTIVE_COLOR,
+                'active_color'       => \FluentForm\App\Services\FormBuilder\RatingIcon::DEFAULT_ACTIVE_COLOR,
                 'help_message'       => '',
                 'label_placement'    => '',
                 'admin_field_label'  => '',
@@ -1397,6 +1450,7 @@ $fluentformDefaultElements = [
             'index'      => 11,
             'element'    => 'input_password',
             'attributes' => [
+                'autocomplete' => '',
                 'type'        => 'password',
                 'name'        => 'password',
                 'value'       => '',
@@ -1610,7 +1664,7 @@ $fluentformDefaultElements = [
                 'is_width_auto_calc' => true,
             ],
             'columns' => [
-                ['width' => '', 'left' => '', 'fields' => []],
+                ['width' => 100, 'left' => '', 'fields' => []],
             ],
             'editor_options' => [
                 'title'      => __('One Column Container', 'fluentform'),
@@ -1843,6 +1897,18 @@ if (! defined('FLUENTFORMPRO')) {
             'title'      => __('Range Slider', 'fluentform'),
             'icon_class' => 'dashicons dashicons-leftright',
             'template'   => 'inputSlider',
+        ],
+    ];
+    $fluentformDefaultElements['advanced']['input_ranking'] = [
+        'index'          => 21,
+        'element'        => 'input_ranking',
+        'attributes'     => [],
+        'settings'       => [],
+        'options'        => [],
+        'editor_options' => [
+            'title'      => __('Ranking Field', 'fluentform'),
+            'icon_class' => 'dashicons dashicons-sort',
+            'template'   => 'rankingField',
         ],
     ];
     $fluentformDefaultElements['advanced']['color-picker'] = [

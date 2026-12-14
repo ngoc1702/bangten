@@ -9,42 +9,44 @@ class EditorShortcodeParser
 {
     /**
      * Available dynamic short codes
+     *
      * @var null
      */
     private static $dynamicShortcodes = null;
-    
+
     /**
-     * mappings of methods to parse the shortcode
+     * Mappings of methods to parse the shortcode
+     *
      * @var array
      */
     private static $handlers = [
         'ip'         => 'parseIp',
         'date.m/d/Y' => 'parseDate',
         'date.d/m/Y' => 'parseDate',
-        
+
         'embed_post.ID'         => 'parsePostProperties',
         'embed_post.post_title' => 'parsePostProperties',
         'embed_post.permalink'  => 'parsePostProperties',
         'http_referer'          => 'parseWPProperties',
-        
+
         'wp.admin_email' => 'parseWPProperties',
         'wp.site_url'    => 'parseWPProperties',
         'wp.site_title'  => 'parseWPProperties',
-        
+
         'user.ID'           => 'parseUserProperties',
         'user.display_name' => 'parseUserProperties',
         'user.first_name'   => 'parseUserProperties',
         'user.last_name'    => 'parseUserProperties',
         'user.user_email'   => 'parseUserProperties',
         'user.user_login'   => 'parseUserProperties',
-        
+
         'browser.name'     => 'parseBrowserProperties',
         'browser.platform' => 'parseBrowserProperties',
-        
+
         'get.param_name'           => 'parseRequestParam',
         'random_string.param_name' => 'parseRandomString',
     ];
-    
+
     /**
      * Filter dynamic shortcodes in input value
      *
@@ -58,13 +60,13 @@ class EditorShortcodeParser
             // it's the css
             return $value;
         }
-        
+
         if (is_null(static::$dynamicShortcodes)) {
             static::$dynamicShortcodes = fluentFormEditorShortCodes();
         }
-        
+
         $filteredValue = '';
-        
+
         foreach (static::parseValue($value) as $handler) {
             if (isset(static::$handlers[$handler])) {
                 return call_user_func_array(
@@ -72,49 +74,53 @@ class EditorShortcodeParser
                     ['{' . $handler . '}', $form]
                 );
             }
-            
-            if (false !== strpos($handler, 'get.')) {
+
+            // Match prefixes at the start only: JS such as {e.target.value} must not read ?value=.
+            if (0 === strpos($handler, 'get.')) {
                 return static::parseRequestParam($handler);
             }
-            if (false !== strpos($handler, 'random_string.')) {
+            if (0 === strpos($handler, 'random_string.')) {
                 return static::parseRandomString($handler);
             }
-            
-            if (false !== strpos($handler, 'user.')) {
+
+            if (0 === strpos($handler, 'user.')) {
                 $parsedValue = self::parseUserProperties($handler);
                 if (is_array($parsedValue) || is_object($parsedValue)) {
                     return '';
                 }
                 return esc_html($parsedValue);
             }
-            
-            if (false !== strpos($handler, 'date.')) {
+
+            if (0 === strpos($handler, 'date.')) {
                 return esc_html(self::parseDate($handler));
             }
-            
-            if (false !== strpos($handler, 'embed_post.meta.')) {
+
+            if (0 === strpos($handler, 'embed_post.meta.')) {
                 $key = substr(str_replace(['{', '}'], '', $value), 16);
                 global $post;
                 if ($post) {
-                    $metaValue = get_post_meta($post->ID, $key, true);
+                    $metaValue = self::readPostMeta($post, $key);
                     if (!is_array($metaValue) && !is_object($metaValue)) {
                         return esc_html($metaValue);
                     }
                 }
                 return '';
             }
-            
-            if (false !== strpos($handler, 'embed_post.')) {
+
+            if (0 === strpos($handler, 'embed_post.')) {
                 return self::parsePostProperties($handler, $form);
             }
-            
-            if (false !== strpos($handler, 'cookie.')) {
+
+            if (0 === strpos($handler, 'cookie.')) {
                 $scookieProperty = substr($handler, strlen('cookie.'));
-                
-                return array_key_exists($scookieProperty, $_COOKIE) ? wp_unslash($_COOKIE[$scookieProperty]) : '';
+                $cookieValue = (!ShortCodeParser::isBlockedCookie($scookieProperty) && array_key_exists($scookieProperty, $_COOKIE))
+                    ? sanitize_text_field(wp_unslash($_COOKIE[$scookieProperty]))
+                    : '';
+
+                return static::escapeReflectedValue($cookieValue);
             }
-            
-            if (false !== strpos($handler, 'dynamic.')) {
+
+            if (0 === strpos($handler, 'dynamic.')) {
                 $dynamicKey = substr($handler, strlen('dynamic.'));
                 // maybe has fallback value
                 $dynamicKey = explode('|', $dynamicKey);
@@ -126,35 +132,35 @@ class EditorShortcodeParser
                 if (isset($dynamicKey[0])) {
                     $ref = $dynamicKey[0];
                 }
-                
+
                 if ('payment_summary' == $ref) {
                     return fluentform_sanitize_html('<div class="ff_dynamic_value ff_dynamic_payment_summary" data-ref="payment_summary"><div class="ff_payment_summary"></div><div class="ff_payment_summary_fallback">' . $fallBack . '</div></div>');
                 }
-                
+
                 return fluentform_sanitize_html('<span class="ff_dynamic_value" data-ref="' . $ref . '" data-fallback="' . $fallBack . '">' . $fallBack . '</span>');
             }
-            
+
             // if it's multi line then just return
             if (false !== strpos($handler, PHP_EOL)) { // most probably it's a css
                 return '{' . $handler . '}';
             }
-            
+
             $handlerArray = explode('.', $handler);
-            
+
             if (count($handlerArray) > 1) {
                 // it's a grouped handler
                 $group = array_shift($handlerArray);
                 $parsedValue = apply_filters('fluentform_editor_shortcode_callback_group_' . $group, '{' . $handler . '}', $form, $handlerArray);
                 return apply_filters('fluentform/editor_shortcode_callback_group_' . $group, $parsedValue, $form, $handlerArray);
             }
-            
+
             $parsedValue = apply_filters('fluentform_editor_shortcode_callback_' . $handler, '{' . $handler . '}', $form);
             return apply_filters('fluentform/editor_shortcode_callback_' . $handler, $parsedValue, $form);
         }
-        
+
         return $filteredValue;
     }
-    
+
     /**
      * Parse request query param.
      *
@@ -168,18 +174,44 @@ class EditorShortcodeParser
         $exploded = explode('.', $value);
         $param = array_pop($exploded);
         $value = wpFluentForm('request')->get($param);
-        
-        if (!$value) {
+
+        if (null === $value || '' === $value) {
             return '';
         }
-        
-        if (is_array($value)) {
-            return esc_attr(implode(', ', $value));
-        }
-        
-        return esc_attr($value);
+
+        return static::escapeReflectedValue(Helper::flattenRequestValue($value));
     }
-    
+
+    /**
+     * Escape a visitor-supplied value ({get.x}, {cookie.x}) for the assembled form HTML.
+     *
+     * Smartcodes are substituted after Custom HTML was sanitized, so the value can land in
+     * any attribute, including an iframe src or anchor href. esc_attr() leaves a javascript:
+     * scheme intact and keeps existing entities (?p=java&#9;script:...), so encode every
+     * ampersand and drop values that would resolve to a script-capable URL.
+     *
+     * @param string $value
+     *
+     * @return string
+     */
+    public static function escapeReflectedValue($value)
+    {
+        $value = wp_check_invalid_utf8((string) $value);
+
+        // Browsers strip control chars and whitespace from URLs before reading the scheme.
+        $scheme = strtolower(preg_replace('/[\x00-\x20]+/', '', $value));
+
+        if (preg_match('/^(javascript|vbscript|data):/', $scheme)) {
+            return '';
+        }
+
+        $escaped = htmlspecialchars($value, ENT_QUOTES, 'UTF-8', true);
+
+        // Braces so the value cannot plant a smartcode for a later replacement pass; brackets as
+        // in Helper::encodeShortcodeBrackets(), so it cannot plant a shortcode for do_shortcode().
+        return str_replace(['{', '}', '[', ']'], ['&#123;', '&#125;', '&#x5B;', '&#x5D;'], $escaped);
+    }
+
     /**
      * Parse the curly braced shortcode into array
      *
@@ -197,14 +229,14 @@ class EditorShortcodeParser
                 PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY
             );
         }
-        
+
         return $value;
     }
-    
+
     /**
      * Declare all parsers and must be [private] static methods
      */
-    
+
     /**
      * Parse loggedin user properties
      *
@@ -216,11 +248,11 @@ class EditorShortcodeParser
     {
         if ($user = wp_get_current_user()) {
             $prop = substr(str_replace(['{', '}'], '', $value), 5);
-            
+
             if (false !== strpos($prop, 'meta.')) {
                 $metaKey = substr($prop, strlen('meta.'));
                 $metaKey = sanitize_text_field($metaKey);
-                if (empty($metaKey)) {
+                if (empty($metaKey) || ShortCodeParser::isDeniedUserProperty($metaKey)) {
                     return '';
                 }
                 $userId = $user->ID;
@@ -231,13 +263,17 @@ class EditorShortcodeParser
                 }
                 return esc_html(implode(',', $data));
             }
-            
+
+            if (ShortCodeParser::isDeniedUserProperty($prop)) {
+                return '';
+            }
+
             return esc_html($user->{$prop});
         }
-        
+
         return '';
     }
-    
+
     /**
      * Parse embedded post properties
      *
@@ -251,13 +287,13 @@ class EditorShortcodeParser
         if (!$post) {
             return '';
         }
-        
+
         $key = $prop = substr(str_replace(['{', '}'], '', $value), 11);
-        
+
         if (false !== strpos($key, 'author.')) {
             $authorProperty = substr($key, strlen('author.'));
             $authorId = $post->post_author;
-            if ($authorId) {
+            if ($authorId && !ShortCodeParser::isDeniedUserProperty($authorProperty)) {
                 $data = get_the_author_meta($authorProperty, $authorId);
                 if (!is_array($data)) {
                     return esc_html($data);
@@ -266,34 +302,56 @@ class EditorShortcodeParser
             return '';
         } elseif (false !== strpos($key, 'meta.')) {
             $metaKey = substr($key, strlen('meta.'));
-            $postId = $post->ID;
-            $data = get_post_meta($postId, $metaKey, true);
+            $data = self::readPostMeta($post, $metaKey);
             if (!is_array($data)) {
                 return esc_html($data);
             }
             return '';
         } elseif (false !== strpos($key, 'acf.')) {
             $metaKey = substr($key, strlen('acf.'));
-            $postId = $post->ID;
             if (function_exists('get_field')) {
-                $data = get_field($metaKey, $postId, true);
+                if (ShortCodeParser::isDeniedEmbedPostAcfSelector($metaKey, $post) || post_password_required($post)) {
+                    return '';
+                }
+                $data = get_field($metaKey, $post->ID, true);
                 if (!is_array($data)) {
                     return esc_html($data);
                 }
                 return '';
             }
         }
-        
+
         if ('permalink' == $prop) {
             return site_url(esc_attr(urldecode(wpFluentForm('request')->server('REQUEST_URI'))));
         }
-        
-        if (property_exists($post, $prop)) {
+
+        if (in_array($prop, ['post_content', 'post_excerpt', 'post_content_filtered'], true) && post_password_required($post)) {
+            return '';
+        }
+
+        if ('post_password' !== $prop && property_exists($post, $prop)) {
             return esc_html($post->{$prop});
         }
         return '';
     }
-    
+
+    /**
+     * Post meta for a render-time {embed_post.*} default; '' when denied or password-locked.
+     *
+     * @param \WP_Post $post
+     * @param string $metaKey
+     * @return mixed
+     */
+    private static function readPostMeta($post, $metaKey)
+    {
+        // The viewer is the visitor at render time, so their own password cookie decides.
+        if (ShortCodeParser::isDeniedEmbedPostMetaKey($metaKey, $post) || post_password_required($post)) {
+            return '';
+        }
+
+        return get_post_meta($post->ID, $metaKey, true);
+    }
+
     /**
      * Parse WP Properties
      *
@@ -315,10 +373,10 @@ class EditorShortcodeParser
         if ('{http_referer}' == $value) {
             return esc_url(wp_get_referer());
         }
-        
+
         return '';
     }
-    
+
     /**
      * Parse browser/user-agent properties
      *
@@ -334,10 +392,10 @@ class EditorShortcodeParser
         } elseif ('{browser.platform}' == $value) {
             return esc_html($browser->getPlatform());
         }
-        
+
         return '';
     }
-    
+
     /**
      * Parse ip shortcode
      *
@@ -351,7 +409,7 @@ class EditorShortcodeParser
         $ip = sanitize_text_field($rawIp);
         return $ip ? esc_html($ip) : $value;
     }
-    
+
     /**
      * Parse date shortcode
      *
@@ -365,7 +423,7 @@ class EditorShortcodeParser
         $date = date($format, strtotime(current_time('mysql')));
         return $date ? esc_html($date) : '';
     }
-    
+
     /**
      * Parse request query param.
      *
@@ -379,18 +437,18 @@ class EditorShortcodeParser
         $exploded = explode('.', $value);
         $param = array_pop($exploded);
         $value = wpFluentForm('request')->get($param);
-        
+
         if (!$value) {
             return '';
         }
-        
+
         if (is_array($value)) {
             return sanitize_textarea_field(implode(', ', $value));
         }
-        
+
         return sanitize_textarea_field($value);
     }
-    
+
     /**
      * Generate random a string with prefix
      *
@@ -403,7 +461,7 @@ class EditorShortcodeParser
         $exploded = explode('.', $value);
         $prefix = array_pop($exploded);
         $value = $prefix . uniqid();
-        
+
         return esc_html(apply_filters('fluentform/shortcode_parser_callback_random_string', $value, $prefix, new static()));
     }
 }

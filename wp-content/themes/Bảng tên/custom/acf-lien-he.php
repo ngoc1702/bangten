@@ -9,6 +9,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'acf/init', 'caia_register_contact_page_acf_fields' );
 
+/** Danh sách form Fluent Forms để chọn trong CMS. */
+function caia_contact_form_choices() {
+	global $wpdb;
+	$table = $wpdb->prefix . 'fluentform_forms';
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+		return array();
+	}
+	$choices = array();
+	foreach ( (array) $wpdb->get_results( "SELECT id, title FROM {$table} WHERE status = 'published' ORDER BY id DESC" ) as $form ) {
+		$choices[ (int) $form->id ] = $form->title . ' (ID ' . (int) $form->id . ')';
+	}
+	return $choices;
+}
+
 function caia_register_contact_page_acf_fields() {
 	if ( ! function_exists( 'acf_add_local_field_group' ) ) {
 		return;
@@ -19,45 +33,29 @@ function caia_register_contact_page_acf_fields() {
 			'key'   => 'group_caia_contact_page',
 			'title' => 'Nội dung trang Liên hệ',
 			'fields' => array(
-				array(
-					'key'   => 'field_caia_contact_banner_tab',
-					'label' => 'Banner',
-					'type'  => 'tab',
-				),
-				array(
-					'key'           => 'field_caia_contact_banner_title',
-					'label'         => 'Tiêu đề banner',
-					'name'          => 'contact_banner_title',
-					'type'          => 'text',
-					'default_value' => 'Liên hệ',
-				),
-				array(
-					'key'           => 'field_caia_contact_banner_image',
-					'label'         => 'Ảnh banner',
-					'name'          => 'contact_banner_image',
-					'type'          => 'image',
-					'return_format' => 'id',
-					'preview_size'  => 'medium',
-					'instructions'  => 'Chọn ảnh nền banner giống trang Tin tức. Để trống sẽ hiển thị tiêu đề trên nền trắng.',
+				caia_section_order_field(
+					'field_caia_contact_sections_order', 'contact_sections_order',
+					array( 'details' => 'Thông tin liên hệ', 'map' => 'Bản đồ' ),
+					array( 'field_caia_contact_intro_tab' => 'details', 'field_caia_contact_map_tab' => 'map' )
 				),
 				array(
 					'key'   => 'field_caia_contact_intro_tab',
 					'label' => 'Thông tin liên hệ',
 					'type'  => 'tab',
 				),
+				caia_section_toggle_field( 'field_caia_contact_intro_tab' ),
 				array(
-					'key'           => 'field_caia_contact_title',
-					'label'         => 'Tiêu đề phần thông tin',
-					'name'          => 'contact_title',
+					'key'           => 'field_caia_contact_eyebrow',
+					'label'         => 'Chữ nhỏ phía trên',
+					'name'          => 'contact_eyebrow',
 					'type'          => 'text',
-					'default_value' => 'Bửu Liên',
+					'default_value' => 'Liên hệ',
 				),
 				array(
-					'key'          => 'field_caia_contact_description',
-					'label'        => 'Mô tả ngắn',
-					'name'         => 'contact_description',
-					'type'         => 'textarea',
-					'rows'         => 3,
+					'key'           => 'field_caia_contact_title',
+					'label'         => 'Tên công ty / tiêu đề',
+					'name'          => 'contact_title',
+					'type'          => 'text',
 				),
 				array(
 					'key'          => 'field_caia_contact_info_items',
@@ -76,11 +74,14 @@ function caia_register_contact_page_acf_fields() {
 							'instructions'  => 'Ví dụ: fa-solid fa-phone, fa-solid fa-envelope, fa-solid fa-location-dot.',
 						),
 						array(
-							'key'      => 'field_caia_contact_info_label',
-							'label'    => 'Tiêu đề',
-							'name'     => 'label',
-							'type'     => 'text',
-							'required' => 1,
+							'key'           => 'field_caia_contact_info_image',
+							'label'         => 'Ảnh icon (tải lên)',
+							'name'          => 'icon_image',
+							'type'          => 'image',
+							'return_format' => 'id',
+							'preview_size'  => 'thumbnail',
+							'library'       => 'all',
+							'instructions'  => 'Tùy chọn. Nếu tải ảnh lên thì dùng ảnh này thay cho Class icon (nên dùng ảnh vuông, nền trong suốt, PNG hoặc SVG).',
 						),
 						array(
 							'key'      => 'field_caia_contact_info_content',
@@ -100,17 +101,21 @@ function caia_register_contact_page_acf_fields() {
 					),
 				),
 				array(
+					'key'           => 'field_caia_contact_form_id',
+					'label'         => 'Form liên hệ (Fluent Forms)',
+					'name'          => 'contact_form_id',
+					'type'          => 'select',
+					'choices'       => caia_contact_form_choices(),
+					'allow_null'    => 1,
+					'return_format' => 'value',
+					'instructions'  => 'Chọn form tạo trong Fluent Forms. Form hiển thị bên phải khối thông tin.',
+				),
+				array(
 					'key'   => 'field_caia_contact_map_tab',
 					'label' => 'Bản đồ',
 					'type'  => 'tab',
 				),
-				array(
-					'key'           => 'field_caia_contact_map_title',
-					'label'         => 'Tiêu đề bản đồ',
-					'name'          => 'contact_map_title',
-					'type'          => 'text',
-					'default_value' => 'Vị trí của chúng tôi',
-				),
+				caia_section_toggle_field( 'field_caia_contact_map_tab' ),
 				array(
 					'key'          => 'field_caia_contact_map_url',
 					'label'        => 'Mã nhúng Google Maps',

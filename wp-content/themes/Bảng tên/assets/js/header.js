@@ -1,29 +1,34 @@
-(() => {
-  const init = () => {
-    const header = document.querySelector('.site-header');
-    const topbar = document.querySelector('.header-menusub-widget-area');
-    if (!header) return;
+document.querySelectorAll('.site-header .widget_product_categories').forEach(function (widget, index) {
+  var title = widget.querySelector('.widget-title');
+  var list = widget.querySelector('.product-categories');
+  if (!title || !list) return;
 
-    const syncHeight = () => {
-      const height = Math.ceil(header.getBoundingClientRect().height + (topbar ? topbar.getBoundingClientRect().height : 0));
-      document.documentElement.style.setProperty('--caia-header-height', `${height}px`);
-      document.documentElement.style.setProperty('--caia-topbar-height', `${topbar ? topbar.offsetHeight : 0}px`);
-    };
-    syncHeight();
-    if ('ResizeObserver' in window) {
-      const observer = new ResizeObserver(syncHeight);
-      observer.observe(header);
-      if (topbar) observer.observe(topbar);
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'header-category-toggle';
+  toggle.textContent = title.textContent.trim();
+  list.id = list.id || 'header-product-categories-' + index;
+  toggle.setAttribute('aria-controls', list.id);
+  title.replaceWith(toggle);
+
+  function setOpen(open) {
+    list.hidden = !open;
+    list.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+
+  setOpen(false);
+  toggle.addEventListener('click', function () { setOpen(list.hidden); });
+  widget.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      setOpen(false);
+      toggle.focus();
     }
-    window.addEventListener('resize', syncHeight);
-
-    // Keep the widget's search form, including its existing action and query name.
-    header.querySelectorAll('input[type="search"]').forEach(input => {
-      input.placeholder = 'Nhập tác phẩm tìm kiếm';
-      input.setAttribute('aria-label', 'Tìm kiếm tác phẩm');
-    });
-
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
+  });
+  widget.addEventListener('focusout', function (event) {
+    if (!widget.contains(event.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('click', function (event) {
+    if (!widget.contains(event.target)) setOpen(false);
+  });
+});

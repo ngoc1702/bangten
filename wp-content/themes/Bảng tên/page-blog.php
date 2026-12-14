@@ -11,10 +11,7 @@ add_action( 'genesis_after_header', 'caia_render_news_page_banner', 6 );
 add_action( 'genesis_loop', 'caia_render_news_page' );
 
 function caia_render_news_page_banner() {
-	$id = get_queried_object_id();
-	$title = function_exists( 'get_field' ) ? trim( (string) get_field( 'news_page_title', $id ) ) : '';
-	$image = function_exists( 'get_field' ) ? absint( get_field( 'news_page_image', $id ) ) : 0;
-	caia_render_page_banner( $title ?: get_the_title( $id ), $image );
+	caia_render_page_banner( get_the_title( get_queried_object_id() ) );
 }
 
 function caia_news_page_categories() {
@@ -26,13 +23,23 @@ function caia_news_page_categories() {
 		if ( $term instanceof WP_Term ) { $categories[$term->term_id] = $term; }
 	}
 	if ( ! $categories ) {
-		$terms = get_terms( array( 'taxonomy' => 'category', 'hide_empty' => false, 'exclude' => array( (int) get_option( 'default_category' ) ) ) );
-		$categories = is_wp_error( $terms ) ? array() : $terms;
+		// Every category, default one (Tin tức) first and opened when the page loads. The default category is only skipped while it is still the untouched "Chưa phân loại".
+		$default = get_term( (int) get_option( 'default_category' ), 'category' );
+		$skip    = $default instanceof WP_Term && in_array( $default->slug, array( 'uncategorized', 'chua-phan-loai' ), true ) ? array( $default->term_id ) : array();
+		$terms   = get_terms( array( 'taxonomy' => 'category', 'hide_empty' => false, 'exclude' => $skip ) );
+		$terms   = is_wp_error( $terms ) ? array() : $terms;
+		usort( $terms, function( $a, $b ) use ( $default ) {
+			$ad = $default instanceof WP_Term && $a->term_id === $default->term_id ? 0 : 1;
+			$bd = $default instanceof WP_Term && $b->term_id === $default->term_id ? 0 : 1;
+			return $ad <=> $bd ?: strcasecmp( $a->name, $b->name );
+		} );
+		$categories = $terms;
 	}
 	return array_values( $categories );
 }
 
 function caia_render_news_page() {
+	if ( ! caia_section_visible( 'field_caia_news_page_tab_categories', get_queried_object_id() ) ) { return; }
 	$url = get_permalink( get_queried_object_id() );
 	$categories = caia_news_page_categories();
 	$requested = isset( $_GET['chuyen_muc'] ) && is_string( $_GET['chuyen_muc'] ) ? sanitize_title( wp_unslash( $_GET['chuyen_muc'] ) ) : '';

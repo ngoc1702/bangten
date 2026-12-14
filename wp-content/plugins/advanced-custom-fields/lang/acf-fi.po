@@ -12,7 +12,7 @@
 # This file is distributed under the same license as Advanced Custom Fields.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-03-30T15:14:15+00:00\n"
+"PO-Revision-Date: 2026-12-09T18:41:37+00:00\n"
 "Report-Msgid-Bugs-To: http://support.advancedcustomfields.com\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
@@ -20,20 +20,773 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: gettext\n"
 "Project-Id-Version: Advanced Custom Fields\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
 
-#: src/Site_Health/Site_Health.php:739
+#: src/Site_Health/Site_Health.php:950
+msgid "Abilities API Support"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:1126
+msgid "Something went wrong"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:1120
+msgid "Settings saved."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:1063
+msgid "Invalid settings format."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:1057
+msgid "No settings provided."
+msgstr ""
+
+#. translators: %s: the settings field key
+#: src/Settings_Page/Settings_Page.php:967
+msgid ""
+"Settings page field keys must be lowercase alphanumeric characters, dashes "
+"and underscores. The field \"%s\" has not been rendered."
+msgstr ""
+
+#. translators: 1: the tab key as registered, 2: the tab key it was changed to
+#: src/Settings_Page/Settings_Page.php:784
+msgid ""
+"Settings page tab keys should be lowercase alphanumeric characters, dashes "
+"and underscores. \"%1$s\" has been changed to \"%2$s\"."
+msgstr ""
+
+#. translators: %s: the reserved tab key
+#: src/Settings_Page/Settings_Page.php:770
+msgid ""
+"The settings page tab key \"%s\" is reserved for ACF. The tab has not been "
+"added."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:756
+msgid ""
+"Settings page tabs need a \"key\" of lowercase alphanumeric characters, "
+"dashes and underscores. The tab has not been added."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:742
+msgid "The \"acf/settings_page/tabs\" filter must return an array of tabs."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:708
+msgid "For legacy Google Maps Premium Plan accounts only."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:706
+msgid "Google Maps API Client"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:701
+msgid ""
+"Google Maps fields require an API key with the Maps JavaScript, Geocoding "
+"and Places APIs enabled."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:699
+msgid "Google Maps API Key"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:694
+msgid "Field Specific Settings"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:686
+msgid "Output fields as schema.org structured data."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:685
+msgid "JSON-LD Schema Support"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:678
+msgid "Let AI tools manage ACF data via the Abilities API."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:670
+msgid "AI & GEO"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:644
+msgid "Include field values in REST API responses."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:643
+msgid "ACF REST API"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:636
+msgid ""
+"Display field values with the [acf] shortcode. Off by default for security."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:635
+msgid "ACF Shortcode"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:628
+msgid "API & Scripts"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:621
+msgid "Hide the WordPress Custom Fields panel on edit screens."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:620
+msgid "Remove WP Meta Box"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:613
+msgid "Create and manage custom post types and taxonomies in ACF."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:612
+msgid "Post Types & Taxonomies UI"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:605
+msgid "Interface"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:597
+msgid "Features"
+msgstr ""
+
+#. translators: %s: comma-separated list of setting keys
+#: src/Settings_Page/Settings_Page.php:531
+#: src/Settings_Page/Settings_Page.php:1108
+msgid "These settings could not be saved: %s."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:529
+msgid "Something went wrong while saving your settings. Please try again."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:528
+msgid "Your changes have been saved successfully."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:527
+msgid "License expired"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:524
+msgid ""
+"This setting cannot be changed via the UI as it is set in your codebase."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:523
+msgid "Managed via code"
+msgstr ""
+
+#. translators: %s: the setting label
+#: src/Settings_Page/Settings_Page.php:522
+msgid "Learn more about %s"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:519
+msgid "Opens in a new tab"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:518
+msgid "Saving..."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:517
+msgid "Save"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:516
+msgid "Settings sections"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:397
+msgid "The settings page has been disabled."
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:350
+msgid "Invalid tab."
+msgstr ""
+
+#: src/AI/AI.php:155
+msgid ""
+"Let AI tools and other integrations access and manage the fields in this "
+"group through the WordPress Abilities API."
+msgstr ""
+
+#: src/AI/AI.php:154
+msgid "Enable Abilities for Field Data"
+msgstr ""
+
+#: src/AI/AI.php:148
+msgid ""
+"Let AI tools and other integrations access and manage terms in this taxonomy "
+"through the WordPress Abilities API."
+msgstr ""
+
+#: src/AI/AI.php:147
+msgid "Enable Abilities for Terms"
+msgstr ""
+
+#: src/AI/AI.php:141
+msgid ""
+"Let AI tools and other integrations access and manage posts of this type "
+"through the WordPress Abilities API."
+msgstr ""
+
+#: src/AI/AI.php:140
+msgid "Enable Abilities for Posts"
+msgstr ""
+
+#: src/AI/AI.php:135
+msgid ""
+"Let AI tools and other integrations access and manage this content through "
+"the WordPress Abilities API."
+msgstr ""
+
+#: src/AI/AI.php:134
+msgid "Enable Abilities"
+msgstr ""
+
+#. translators: 1: The taxonomy key, 2: The other taxonomy key, 3: The name
+#. both keys become in ability IDs.
+#: src/AI/Abilities/Taxonomy.php:234
+msgid ""
+"Abilities for the \"%1$s\" taxonomy were not registered because it and the "
+"\"%2$s\" taxonomy both become \"%3$s\" in ability IDs. Change one of the "
+"keys to enable them."
+msgstr ""
+
+#. translators: 1: The taxonomy key, 2: The REST base, 3: The post type key.
+#: src/AI/Abilities/Taxonomy.php:218
+msgid ""
+"Abilities for the \"%1$s\" taxonomy were not registered because its REST "
+"base \"%2$s\" is also used by the \"%3$s\" post type. Give the taxonomy a "
+"different REST base to enable them."
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:444
+msgid "Move a %s to the trash by its ID."
+msgstr ""
+
+#. translators: 1: The post type key, 2: The other post type key, 3: The name
+#. both keys become in ability IDs.
+#: src/AI/Abilities/PostType.php:243
+msgid ""
+"Abilities for the \"%1$s\" post type were not registered because it and the "
+"\"%2$s\" post type both become \"%3$s\" in ability IDs. Change one of the "
+"keys to enable them."
+msgstr ""
+
+#: src/AI/Abilities/FieldGroup.php:43
+msgid ""
+"Get all ACF field groups with abilities enabled, including their field "
+"definitions. Field values can only be read or written through post and term "
+"abilities when the field group also has \"Show in REST API\" enabled."
+msgstr ""
+
+#. translators: %s: the setting name
+#: includes/api/api-helpers.php:5580
+msgid ""
+"The \"%s\" setting registered with the \"acf/settings/allowed_db_settings\" "
+"filter needs a callable \"sanitize_callback\". It can't be saved to the "
+"database."
+msgstr ""
+
+#. translators: %s: the array key used for the setting
+#: includes/api/api-helpers.php:5574
+msgid ""
+"Settings registered with the \"acf/settings/allowed_db_settings\" filter "
+"must be keyed by their name. The setting keyed \"%s\" can't be saved to the "
+"database."
+msgstr ""
+
+#: includes/api/api-helpers.php:5570
+msgid ""
+"The \"acf/settings/allowed_db_settings\" filter must return an array of "
+"settings."
+msgstr ""
+
+#: includes/api/api-helpers.php:95
+msgid "Failed to save setting to database."
+msgstr ""
+
+#: includes/api/api-helpers.php:1949
+msgid "(Restricted item)"
+msgstr ""
+
+#: includes/api/api-helpers.php:3346
+msgid "Sorry, this file could not be uploaded."
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:623
+msgid "Field Groups by Post Type"
+msgstr ""
+
+#: includes/api/api-helpers.php:4168
+#: includes/fields/class-acf-field-image.php:468
+msgid "File must be a valid image."
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:103
+msgid "Dismiss email opt-in banner"
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:95
+msgid "You're on the list! Keep an eye out for our next update."
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:70
+msgid "Join the list"
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:63
+msgid "you@example.com"
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:54
+msgid "Email address"
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:42
+msgid ""
+"Get critical ACF security updates, releases, news, and workflow improvements."
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:39
+msgid "Join the ACF community."
+msgstr ""
+
+#. translators: %s - Privacy Policy link, opens in a new tab.
+#: includes/admin/views/email-opt-in-banner.php:26
+msgid ""
+"We respect your inbox. Unsubscribe anytime. By signing up, you agree to our "
+"%s."
+msgstr ""
+
+#: includes/admin/views/email-opt-in-banner.php:21
+msgid "Privacy Policy"
+msgstr ""
+
+#: includes/admin/admin-email-opt-in-banner.php:265
+msgid "Something went wrong on our end. Please try again."
+msgstr ""
+
+#: includes/admin/admin-email-opt-in-banner.php:264
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: includes/admin/admin-email-opt-in-banner.php:263
+msgid "Email address is required."
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:1030
+msgid "Datastore Enabled"
+msgstr ""
+
+#: includes/local-json.php:154
+msgid ""
+"ACF saved your changes to the database, but could not update the Local JSON "
+"file. Check that the configured Local JSON save path is writable."
+msgstr ""
+
+#: includes/ajax/class-acf-ajax-upgrade.php:45
+msgid "Invalid site ID."
+msgstr ""
+
+#. translators: 1: number of post types, 2: number of blocks using ACF schema
+#: src/Site_Health/Site_Health.php:1020
+msgid "%1$d Post Types, %2$d Blocks"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:1017
+msgid "Objects with Schema Support"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:1005
+msgid "Schema Support"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:996
+msgid "AI Execution Errors"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:989
+msgid "AI Actions Executed"
+msgstr ""
+
+#. translators: %s - number of successful tasks performed
+#: src/Site_Health/Site_Health.php:984
+msgid "%s (Successful task performed)"
+msgid_plural "%s (Successful tasks performed)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: field group count, 2: post type count, 3: taxonomy count
+#: src/Site_Health/Site_Health.php:974
+msgid "%1$d Field Groups, %2$d Custom Post Types, %3$d Taxonomies"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:971
+msgid "AI-Ready Objects"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:961
+msgid "Not available (requires WordPress 6.9+)"
+msgstr ""
+
+#: src/Settings_Page/Settings_Page.php:677 src/Site_Health/Site_Health.php:960
+msgid "Abilities API"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:397
+msgid "Disabled"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:396
+msgid "Enabled"
+msgstr ""
+
+#: src/AI/GEO/GEO.php:135
+msgid "All Types"
+msgstr ""
+
+#: src/AI/GEO/GEO.php:134
+msgid "Common Types"
+msgstr ""
+
+#: src/AI/GEO/GEO.php:104
+msgid ""
+"The Schema.org @type for JSON-LD output. By default, the type is "
+"automatically detected based on the schema properties assigned to your "
+"fields. You can assign additional types here. Select multiple types if "
+"needed (e.g., Recipe + Article)."
+msgstr ""
+
+#: src/AI/GEO/GEO.php:103
+msgid "Schema.org Type"
+msgstr ""
+
+#: src/AI/GEO/GEO.php:89
+msgid ""
+"When enabled, ACF field data will be automatically included as JSON-LD "
+"structured data in the page head for better SEO and semantic markup."
+msgstr ""
+
+#: src/AI/GEO/GEO.php:88
+msgid "Automatically add JSON-LD data for fields on this post type"
+msgstr ""
+
+#: src/AI/GEO/GEO.php:65
+msgid "Schema"
+msgstr ""
+
+#: src/AI/GEO/FieldSettings.php:169
+msgid "Schema.org Output Format"
+msgstr ""
+
+#: src/AI/GEO/FieldSettings.php:145
+msgid ""
+"Map this field to a Schema.org property instead of using additionalProperty."
+msgstr ""
+
+#: src/AI/GEO/FieldSettings.php:144
+msgid "Schema.org Property"
+msgstr ""
+
+#: src/AI/GEO/FieldSettings.php:95
+msgid "Missing required parameters"
+msgstr ""
+
+#: src/AI/AI.php:157
+msgid ""
+"Add a short explanation of what this field group is for. The clearer your "
+"description, the better the AI's output will be."
+msgstr ""
+
+#: src/AI/AI.php:156
+msgid "AI Context Description"
+msgstr ""
+
+#: src/AI/AI.php:150
+msgid ""
+"Add a short explanation of what this taxonomy is for. The clearer your "
+"description, the better the AI's output will be."
+msgstr ""
+
+#: src/AI/AI.php:149
+msgid "AI Guidance for Taxonomy"
+msgstr ""
+
+#: src/AI/AI.php:143
+msgid ""
+"Add a short explanation of what this post type is for. The clearer your "
+"description, the better the AI's output will be."
+msgstr ""
+
+#: src/AI/AI.php:142
+msgid "AI Guidance for Post Type"
+msgstr ""
+
+#: src/AI/AI.php:137
+msgid ""
+"Provide a description that will help AI systems understand the purpose and "
+"how to use this effectively."
+msgstr ""
+
+#: src/AI/AI.php:136
+msgid "AI Description"
+msgstr ""
+
+#: src/AI/AI.php:103
+msgid "ACF AI"
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:747
+msgid "ACF custom taxonomy created successfully"
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:740
+msgid "Failed to create the custom taxonomy"
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:695
+msgid "A taxonomy with this key already exists"
+msgstr ""
+
+#. translators: %d: Number of ACF custom taxonomies
+#: src/AI/Abilities/Taxonomy.php:653
+msgid "Found %d ACF custom taxonomy"
+msgid_plural "Found %d ACF custom taxonomies"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:447
+msgid "Delete a %s term by its ID."
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:445
+msgid "Delete a %s Term"
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:417
+msgid "Update a %s term by its ID."
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:415
+msgid "Update a %s Term"
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:378
+msgid "Get a %s term by its ID."
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:376
+msgid "View a %s Term"
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:349
+msgid "Create a new \"%s\" term."
+msgstr ""
+
+#. translators: %s The singular label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:347
+msgid "Create %s Term"
+msgstr ""
+
+#. translators: %s The plural label for the custom taxonomy.
+#: src/AI/Abilities/Taxonomy.php:267
+msgid "Get a list of %s terms that match the query parameters."
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:85
+msgid ""
+"Register a new taxonomy definition in WordPress (e.g., \"Genre\", "
+"\"Color\"). This creates the taxonomy schema itself, not individual terms "
+"within it. Use the create term abilities to add terms to an existing "
+"taxonomy."
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:84
+msgid "Register Custom Taxonomy"
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:43
+msgid "Get all ACF registered custom taxonomies"
+msgstr ""
+
+#: src/AI/Abilities/Taxonomy.php:42
+msgid "ACF Custom Taxonomies"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:778
+msgid "ACF custom post type created successfully"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:771
+msgid "Failed to create the custom post type"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:657
+msgid "A post type with this key already exists"
+msgstr ""
+
+#. translators: %d: Number of ACF custom post types
+#: src/AI/Abilities/PostType.php:633
+msgid "Found %d ACF custom post type"
+msgid_plural "Found %d ACF custom post types"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:442
+msgid "Delete a %s"
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:414
+msgid "Update a %s by its ID."
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:412
+msgid "Update a %s"
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:375
+msgid "Get a %s by its ID."
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:373
+msgid "View a %s"
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:346
+msgid "Create a new \"%s\" post item."
+msgstr ""
+
+#. translators: %s The singular label for the custom post type.
+#: src/AI/Abilities/PostType.php:344
+msgid "Create %s"
+msgstr ""
+
+#. translators: %s The plural label for the custom post type.
+#: src/AI/Abilities/PostType.php:277
+msgid "Get a list of %s that match the query parameters."
+msgstr ""
+
+#. translators: %s The plural label for the custom post type.
+#. translators: %s The plural label for the custom taxonomy.
+#: src/AI/Abilities/PostType.php:275 src/AI/Abilities/Taxonomy.php:265
+msgid "Query %s"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:85
+msgid ""
+"Register a new post type definition in WordPress (e.g., \"Book\", "
+"\"Event\"). This creates the post type schema itself, not individual posts. "
+"Use the create post abilities to add posts to an existing post type."
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:84
+msgid "Register Custom Post Type"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:43
+msgid "Get all ACF registered custom post types"
+msgstr ""
+
+#: src/AI/Abilities/PostType.php:42
+msgid "ACF Custom Post Types"
+msgstr ""
+
+#. translators: %s: Field group title
+#: src/AI/Abilities/FieldGroup.php:441
+msgid "Field group \"%s\" created successfully."
+msgstr ""
+
+#: src/AI/Abilities/FieldGroup.php:430
+msgid "Failed to create the field group"
+msgstr ""
+
+#. translators: %d: Number of found field groups
+#: src/AI/Abilities/FieldGroup.php:353
+msgid "Found %d ACF field group."
+msgid_plural "Found %d ACF field groups."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/AI/Abilities/FieldGroup.php:86
+msgid ""
+"Register a new ACF field group schema with field definitions. This creates "
+"the field structure that will appear on content, not the field values "
+"themselves. Field values are set when creating or updating posts, terms, or "
+"other content."
+msgstr ""
+
+#: src/AI/Abilities/FieldGroup.php:85
+msgid "Register ACF Field Group"
+msgstr ""
+
+#: src/AI/Abilities/FieldGroup.php:42
+msgid "List ACF Field Groups"
+msgstr ""
+
+#: src/AI/Abilities/Abilities.php:131
+msgid ""
+"Abilities for discovering WordPress content types, taxonomies, and structure."
+msgstr ""
+
+#: src/AI/Abilities/Abilities.php:130
+msgid "WordPress Content Discovery"
+msgstr ""
+
+#: src/AI/Abilities/Abilities.php:122
+msgid ""
+"Abilities for managing Advanced Custom Fields field groups and field data."
+msgstr ""
+
+#: src/AI/Abilities/Abilities.php:121
+msgid "ACF Field Management"
+msgstr ""
+
+#: includes/admin/views/acf-post-type/advanced-settings.php:35
+msgid "Notes"
+msgstr ""
+
+#: includes/acf-field-functions.php:990 src/AI/GEO/GEO.php:78
+#: src/Settings_Page/Settings_Page.php:526
+msgid "Experimental"
+msgstr ""
+
+#: src/Site_Health/Site_Health.php:881
 msgid "Blocks Using Auto Inline Editing"
 msgstr ""
 
-#: includes/fields/class-acf-field-image.php:144
+#: includes/fields/class-acf-field-image.php:154
 msgid "Remove image"
 msgstr ""
 
-#: includes/fields/class-acf-field-image.php:142
+#: includes/fields/class-acf-field-image.php:152
 msgid "Edit image"
 msgstr ""
 
-#: includes/fields/class-acf-field-image.php:138
+#: includes/fields/class-acf-field-image.php:148
 msgid "Selected image. Press tab to access image options."
 msgstr ""
 
@@ -119,7 +872,7 @@ msgid "Toggle panel"
 msgstr ""
 
 #. translators: %1$s - Plugin name, %2$s URL to documentation
-#: includes/admin/admin.php:311
+#: includes/admin/admin.php:322
 msgid ""
 "%1$s We have detected that this website is configured to use v3 of the "
 "Select2 jQuery library, which has been deprecated in favor of v4 and will be "
@@ -146,32 +899,32 @@ msgstr ""
 msgid "Create Options"
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:189
 #: includes/admin/views/global/navigation.php:193
+#: includes/admin/views/global/navigation.php:197
 msgid "Edit ACF Field Groups"
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:110
+#: includes/admin/views/global/navigation.php:113
 msgid "Get 4 months free on any WP Engine plan"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:531
+#: src/Site_Health/Site_Health.php:664
 msgid "Number of Field Groups with Blocks and Other Locations"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:526
+#: src/Site_Health/Site_Health.php:659
 msgid "Number of Field Groups with Multiple Block Locations"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:521
+#: src/Site_Health/Site_Health.php:654
 msgid "Number of Field Groups with a Single Block Location"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:490
+#: src/Site_Health/Site_Health.php:610
 msgid "All Location Rules"
 msgstr ""
 
-#: includes/validation.php:154
+#: includes/validation.php:154 src/Settings_Page/Settings_Page.php:520
 msgid "Learn more"
 msgstr ""
 
@@ -189,25 +942,25 @@ msgstr ""
 
 #. translators: This text is prepended by a link to ACF's website, and appended
 #. by a link to WP Engine's website.
-#: includes/admin/admin.php:357
+#: includes/admin/admin.php:368
 msgid "are developed and maintained by"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:298
+#: src/Site_Health/Site_Health.php:411
 msgid "Update Source"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:859
+#: includes/admin/views/acf-post-type/advanced-settings.php:870
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:819
 msgid "By default only admin users can edit this setting."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:857
+#: includes/admin/views/acf-post-type/advanced-settings.php:868
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:817
 msgid "By default only super admin users can edit this setting."
 msgstr ""
 
-#: includes/admin/views/acf-field-group/field.php:332
+#: includes/admin/views/acf-field-group/field.php:337
 msgid "Close and Add Field"
 msgstr ""
 
@@ -218,52 +971,52 @@ msgid ""
 "without access to any superglobals like $_POST or $_GET."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:851
+#: includes/admin/views/acf-post-type/advanced-settings.php:862
 msgid ""
 "A PHP function name to be called when setting up the meta boxes for the edit "
 "screen. For security, this callback will be executed in a special context "
 "without access to any superglobals like $_POST or $_GET."
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:299
+#: src/Site_Health/Site_Health.php:412
 msgid "wordpress.org"
 msgstr ""
 
-#: includes/fields/class-acf-field.php:373
+#: includes/fields/class-acf-field.php:419
 msgid "Allow Access to Value in Editor UI"
 msgstr ""
 
-#: includes/fields/class-acf-field.php:355
+#: includes/fields/class-acf-field.php:401
 msgid "Learn more."
 msgstr ""
 
 #. translators: %s A "Learn More" link to documentation explaining the setting
 #. further.
-#: includes/fields/class-acf-field.php:354
+#: includes/fields/class-acf-field.php:400
 msgid ""
 "Allow content editors to access and display the field value in the editor UI "
 "using Block Bindings or the ACF Shortcode. %s"
 msgstr ""
 
-#: src/Blocks/Bindings.php:70
+#: src/Blocks/Bindings.php:77
 msgid ""
 "The requested ACF field type does not support output in Block Bindings or "
 "the ACF shortcode."
 msgstr ""
 
-#: includes/api/api-template.php:1094 src/Blocks/Bindings.php:78
+#: includes/api/api-template.php:1107 src/Blocks/Bindings.php:85
 msgid ""
 "The requested ACF field is not allowed to be output in bindings or the ACF "
 "Shortcode."
 msgstr ""
 
-#: includes/api/api-template.php:1086
+#: includes/api/api-template.php:1099
 msgid ""
 "The requested ACF field type does not support output in bindings or the ACF "
 "Shortcode."
 msgstr ""
 
-#: includes/api/api-template.php:1063
+#: includes/api/api-template.php:1076
 msgid "[The ACF shortcode cannot display fields from non-public posts]"
 msgstr ""
 
@@ -271,668 +1024,668 @@ msgstr ""
 msgid "[The ACF shortcode is disabled on this site]"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:492
+#: includes/fields/class-acf-field-icon_picker.php:494
 msgid "Businessman Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:484
+#: includes/fields/class-acf-field-icon_picker.php:486
 msgid "Forums Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:763
+#: includes/fields/class-acf-field-icon_picker.php:765
 msgid "YouTube Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:762
+#: includes/fields/class-acf-field-icon_picker.php:764
 msgid "Yes (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:760
+#: includes/fields/class-acf-field-icon_picker.php:762
 msgid "Xing Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:759
+#: includes/fields/class-acf-field-icon_picker.php:761
 msgid "WordPress (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:757
+#: includes/fields/class-acf-field-icon_picker.php:759
 msgid "WhatsApp Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:756
+#: includes/fields/class-acf-field-icon_picker.php:758
 msgid "Write Blog Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:755
+#: includes/fields/class-acf-field-icon_picker.php:757
 msgid "Widgets Menus Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:754
+#: includes/fields/class-acf-field-icon_picker.php:756
 msgid "View Site Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:753
+#: includes/fields/class-acf-field-icon_picker.php:755
 msgid "Learn More Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:751
+#: includes/fields/class-acf-field-icon_picker.php:753
 msgid "Add Page Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:748
+#: includes/fields/class-acf-field-icon_picker.php:750
 msgid "Video (alt3) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:747
+#: includes/fields/class-acf-field-icon_picker.php:749
 msgid "Video (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:746
+#: includes/fields/class-acf-field-icon_picker.php:748
 msgid "Video (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:743
+#: includes/fields/class-acf-field-icon_picker.php:745
 msgid "Update (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:740
+#: includes/fields/class-acf-field-icon_picker.php:742
 msgid "Universal Access (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:737
+#: includes/fields/class-acf-field-icon_picker.php:739
 msgid "Twitter (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:735
+#: includes/fields/class-acf-field-icon_picker.php:737
 msgid "Twitch Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:732
+#: includes/fields/class-acf-field-icon_picker.php:734
 msgid "Tide Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:731
+#: includes/fields/class-acf-field-icon_picker.php:733
 msgid "Tickets (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:727
+#: includes/fields/class-acf-field-icon_picker.php:729
 msgid "Text Page Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:721
+#: includes/fields/class-acf-field-icon_picker.php:723
 msgid "Table Row Delete Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:720
+#: includes/fields/class-acf-field-icon_picker.php:722
 msgid "Table Row Before Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:719
+#: includes/fields/class-acf-field-icon_picker.php:721
 msgid "Table Row After Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:718
+#: includes/fields/class-acf-field-icon_picker.php:720
 msgid "Table Col Delete Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:717
+#: includes/fields/class-acf-field-icon_picker.php:719
 msgid "Table Col Before Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:716
+#: includes/fields/class-acf-field-icon_picker.php:718
 msgid "Table Col After Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:715
+#: includes/fields/class-acf-field-icon_picker.php:717
 msgid "Superhero (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:714
+#: includes/fields/class-acf-field-icon_picker.php:716
 msgid "Superhero Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:708
+#: includes/fields/class-acf-field-icon_picker.php:710
 msgid "Spotify Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:702
+#: includes/fields/class-acf-field-icon_picker.php:704
 msgid "Shortcode Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:701
+#: includes/fields/class-acf-field-icon_picker.php:703
 msgid "Shield (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:699
+#: includes/fields/class-acf-field-icon_picker.php:701
 msgid "Share (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:698
+#: includes/fields/class-acf-field-icon_picker.php:700
 msgid "Share (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:693
+#: includes/fields/class-acf-field-icon_picker.php:695
 msgid "Saved Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:692
+#: includes/fields/class-acf-field-icon_picker.php:694
 msgid "RSS Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:691
+#: includes/fields/class-acf-field-icon_picker.php:693
 msgid "REST API Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:690
+#: includes/fields/class-acf-field-icon_picker.php:692
 msgid "Remove Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:688
+#: includes/fields/class-acf-field-icon_picker.php:690
 msgid "Reddit Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:685
+#: includes/fields/class-acf-field-icon_picker.php:687
 msgid "Privacy Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:684
+#: includes/fields/class-acf-field-icon_picker.php:686
 msgid "Printer Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:680
+#: includes/fields/class-acf-field-icon_picker.php:682
 msgid "Podio Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:679
+#: includes/fields/class-acf-field-icon_picker.php:681
 msgid "Plus (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:678
+#: includes/fields/class-acf-field-icon_picker.php:680
 msgid "Plus (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:676
+#: includes/fields/class-acf-field-icon_picker.php:678
 msgid "Plugins Checked Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:673
+#: includes/fields/class-acf-field-icon_picker.php:675
 msgid "Pinterest Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:671
+#: includes/fields/class-acf-field-icon_picker.php:673
 msgid "Pets Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:669
+#: includes/fields/class-acf-field-icon_picker.php:671
 msgid "PDF Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:667
+#: includes/fields/class-acf-field-icon_picker.php:669
 msgid "Palm Tree Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:666
+#: includes/fields/class-acf-field-icon_picker.php:668
 msgid "Open Folder Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:665
+#: includes/fields/class-acf-field-icon_picker.php:667
 msgid "No (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:660
+#: includes/fields/class-acf-field-icon_picker.php:662
 msgid "Money (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:655
+#: includes/fields/class-acf-field-icon_picker.php:657
 msgid "Menu (alt3) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:654
+#: includes/fields/class-acf-field-icon_picker.php:656
 msgid "Menu (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:653
+#: includes/fields/class-acf-field-icon_picker.php:655
 msgid "Menu (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:648
+#: includes/fields/class-acf-field-icon_picker.php:650
 msgid "Spreadsheet Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:647
+#: includes/fields/class-acf-field-icon_picker.php:649
 msgid "Interactive Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:646
+#: includes/fields/class-acf-field-icon_picker.php:648
 msgid "Document Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:645
+#: includes/fields/class-acf-field-icon_picker.php:647
 msgid "Default Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:639
+#: includes/fields/class-acf-field-icon_picker.php:641
 msgid "Location (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:636
+#: includes/fields/class-acf-field-icon_picker.php:638
 msgid "LinkedIn Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:631
+#: includes/fields/class-acf-field-icon_picker.php:633
 msgid "Instagram Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:630
+#: includes/fields/class-acf-field-icon_picker.php:632
 msgid "Insert Before Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:629
+#: includes/fields/class-acf-field-icon_picker.php:631
 msgid "Insert After Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:628
+#: includes/fields/class-acf-field-icon_picker.php:630
 msgid "Insert Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:627
+#: includes/fields/class-acf-field-icon_picker.php:629
 msgid "Info Outline Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:624
+#: includes/fields/class-acf-field-icon_picker.php:626
 msgid "Images (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:623
+#: includes/fields/class-acf-field-icon_picker.php:625
 msgid "Images (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:622
+#: includes/fields/class-acf-field-icon_picker.php:624
 msgid "Rotate Right Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:621
+#: includes/fields/class-acf-field-icon_picker.php:623
 msgid "Rotate Left Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:620
+#: includes/fields/class-acf-field-icon_picker.php:622
 msgid "Rotate Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:619
+#: includes/fields/class-acf-field-icon_picker.php:621
 msgid "Flip Vertical Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:618
+#: includes/fields/class-acf-field-icon_picker.php:620
 msgid "Flip Horizontal Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:616
+#: includes/fields/class-acf-field-icon_picker.php:618
 msgid "Crop Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:615
+#: includes/fields/class-acf-field-icon_picker.php:617
 msgid "ID (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:613
+#: includes/fields/class-acf-field-icon_picker.php:615
 msgid "HTML Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:612
+#: includes/fields/class-acf-field-icon_picker.php:614
 msgid "Hourglass Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:609
+#: includes/fields/class-acf-field-icon_picker.php:611
 msgid "Heading Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:605
+#: includes/fields/class-acf-field-icon_picker.php:607
 msgid "Google Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:604
+#: includes/fields/class-acf-field-icon_picker.php:606
 msgid "Games Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:603
+#: includes/fields/class-acf-field-icon_picker.php:605
 msgid "Fullscreen Exit (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:602
+#: includes/fields/class-acf-field-icon_picker.php:604
 msgid "Fullscreen (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:599
+#: includes/fields/class-acf-field-icon_picker.php:601
 msgid "Status Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:597
+#: includes/fields/class-acf-field-icon_picker.php:599
 msgid "Image Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:596
+#: includes/fields/class-acf-field-icon_picker.php:598
 msgid "Gallery Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:595
+#: includes/fields/class-acf-field-icon_picker.php:597
 msgid "Chat Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:594
-#: includes/fields/class-acf-field-icon_picker.php:643
+#: includes/fields/class-acf-field-icon_picker.php:596
+#: includes/fields/class-acf-field-icon_picker.php:645
 msgid "Audio Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:593
+#: includes/fields/class-acf-field-icon_picker.php:595
 msgid "Aside Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:592
+#: includes/fields/class-acf-field-icon_picker.php:594
 msgid "Food Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:585
+#: includes/fields/class-acf-field-icon_picker.php:587
 msgid "Exit Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:584
+#: includes/fields/class-acf-field-icon_picker.php:586
 msgid "Excerpt View Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:583
+#: includes/fields/class-acf-field-icon_picker.php:585
 msgid "Embed Video Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:582
+#: includes/fields/class-acf-field-icon_picker.php:584
 msgid "Embed Post Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:581
+#: includes/fields/class-acf-field-icon_picker.php:583
 msgid "Embed Photo Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:580
+#: includes/fields/class-acf-field-icon_picker.php:582
 msgid "Embed Generic Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:579
+#: includes/fields/class-acf-field-icon_picker.php:581
 msgid "Embed Audio Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:578
+#: includes/fields/class-acf-field-icon_picker.php:580
 msgid "Email (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:575
+#: includes/fields/class-acf-field-icon_picker.php:577
 msgid "Ellipsis Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:571
+#: includes/fields/class-acf-field-icon_picker.php:573
 msgid "Unordered List Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:566
+#: includes/fields/class-acf-field-icon_picker.php:568
 msgid "RTL Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:559
+#: includes/fields/class-acf-field-icon_picker.php:561
 msgid "Ordered List RTL Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:558
+#: includes/fields/class-acf-field-icon_picker.php:560
 msgid "Ordered List Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:557
+#: includes/fields/class-acf-field-icon_picker.php:559
 msgid "LTR Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:549
+#: includes/fields/class-acf-field-icon_picker.php:551
 msgid "Custom Character Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:541
+#: includes/fields/class-acf-field-icon_picker.php:543
 msgid "Edit Page Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:540
+#: includes/fields/class-acf-field-icon_picker.php:542
 msgid "Edit Large Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:538
+#: includes/fields/class-acf-field-icon_picker.php:540
 msgid "Drumstick Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:534
+#: includes/fields/class-acf-field-icon_picker.php:536
 msgid "Database View Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:533
+#: includes/fields/class-acf-field-icon_picker.php:535
 msgid "Database Remove Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:532
+#: includes/fields/class-acf-field-icon_picker.php:534
 msgid "Database Import Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:531
+#: includes/fields/class-acf-field-icon_picker.php:533
 msgid "Database Export Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:530
+#: includes/fields/class-acf-field-icon_picker.php:532
 msgid "Database Add Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:529
+#: includes/fields/class-acf-field-icon_picker.php:531
 msgid "Database Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:527
+#: includes/fields/class-acf-field-icon_picker.php:529
 msgid "Cover Image Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:526
+#: includes/fields/class-acf-field-icon_picker.php:528
 msgid "Volume On Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:525
+#: includes/fields/class-acf-field-icon_picker.php:527
 msgid "Volume Off Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:524
+#: includes/fields/class-acf-field-icon_picker.php:526
 msgid "Skip Forward Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:523
+#: includes/fields/class-acf-field-icon_picker.php:525
 msgid "Skip Back Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:522
+#: includes/fields/class-acf-field-icon_picker.php:524
 msgid "Repeat Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:521
+#: includes/fields/class-acf-field-icon_picker.php:523
 msgid "Play Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:520
+#: includes/fields/class-acf-field-icon_picker.php:522
 msgid "Pause Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:519
+#: includes/fields/class-acf-field-icon_picker.php:521
 msgid "Forward Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:518
+#: includes/fields/class-acf-field-icon_picker.php:520
 msgid "Back Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:517
+#: includes/fields/class-acf-field-icon_picker.php:519
 msgid "Columns Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:516
+#: includes/fields/class-acf-field-icon_picker.php:518
 msgid "Color Picker Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:515
+#: includes/fields/class-acf-field-icon_picker.php:517
 msgid "Coffee Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:514
+#: includes/fields/class-acf-field-icon_picker.php:516
 msgid "Code Standards Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:513
+#: includes/fields/class-acf-field-icon_picker.php:515
 msgid "Cloud Upload Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:512
+#: includes/fields/class-acf-field-icon_picker.php:514
 msgid "Cloud Saved Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:501
+#: includes/fields/class-acf-field-icon_picker.php:503
 msgid "Car Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:500
+#: includes/fields/class-acf-field-icon_picker.php:502
 msgid "Camera (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:496
+#: includes/fields/class-acf-field-icon_picker.php:498
 msgid "Calculator Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:495
+#: includes/fields/class-acf-field-icon_picker.php:497
 msgid "Button Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:493
+#: includes/fields/class-acf-field-icon_picker.php:495
 msgid "Businessperson Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:490
+#: includes/fields/class-acf-field-icon_picker.php:492
 msgid "Tracking Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:489
+#: includes/fields/class-acf-field-icon_picker.php:491
 msgid "Topics Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:488
+#: includes/fields/class-acf-field-icon_picker.php:490
 msgid "Replies Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:487
+#: includes/fields/class-acf-field-icon_picker.php:489
 msgid "PM Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:485
+#: includes/fields/class-acf-field-icon_picker.php:487
 msgid "Friends Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:483
+#: includes/fields/class-acf-field-icon_picker.php:485
 msgid "Community Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:482
+#: includes/fields/class-acf-field-icon_picker.php:484
 msgid "BuddyPress Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:481
+#: includes/fields/class-acf-field-icon_picker.php:483
 msgid "bbPress Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:480
+#: includes/fields/class-acf-field-icon_picker.php:482
 msgid "Activity Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:479
+#: includes/fields/class-acf-field-icon_picker.php:481
 msgid "Book (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:477
+#: includes/fields/class-acf-field-icon_picker.php:479
 msgid "Block Default Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:476
+#: includes/fields/class-acf-field-icon_picker.php:478
 msgid "Bell Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:475
+#: includes/fields/class-acf-field-icon_picker.php:477
 msgid "Beer Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:474
+#: includes/fields/class-acf-field-icon_picker.php:476
 msgid "Bank Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:470
+#: includes/fields/class-acf-field-icon_picker.php:472
 msgid "Arrow Up (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:469
+#: includes/fields/class-acf-field-icon_picker.php:471
 msgid "Arrow Up (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:467
+#: includes/fields/class-acf-field-icon_picker.php:469
 msgid "Arrow Right (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:466
+#: includes/fields/class-acf-field-icon_picker.php:468
 msgid "Arrow Right (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:464
+#: includes/fields/class-acf-field-icon_picker.php:466
 msgid "Arrow Left (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:463
+#: includes/fields/class-acf-field-icon_picker.php:465
 msgid "Arrow Left (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:461
+#: includes/fields/class-acf-field-icon_picker.php:463
 msgid "Arrow Down (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:460
+#: includes/fields/class-acf-field-icon_picker.php:462
 msgid "Arrow Down (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:456
+#: includes/fields/class-acf-field-icon_picker.php:458
 msgid "Amazon Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:455
+#: includes/fields/class-acf-field-icon_picker.php:457
 msgid "Align Wide Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:453
+#: includes/fields/class-acf-field-icon_picker.php:455
 msgid "Align Pull Right Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:452
+#: includes/fields/class-acf-field-icon_picker.php:454
 msgid "Align Pull Left Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:449
+#: includes/fields/class-acf-field-icon_picker.php:451
 msgid "Align Full Width Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:446
+#: includes/fields/class-acf-field-icon_picker.php:448
 msgid "Airplane Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:443
+#: includes/fields/class-acf-field-icon_picker.php:445
 msgid "Site (alt3) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:442
+#: includes/fields/class-acf-field-icon_picker.php:444
 msgid "Site (alt2) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:441
+#: includes/fields/class-acf-field-icon_picker.php:443
 msgid "Site (alt) Icon"
 msgstr ""
 
@@ -944,15 +1697,18 @@ msgstr ""
 msgid "Invalid request args."
 msgstr ""
 
-#: includes/ajax/class-acf-ajax-check-screen.php:46
+#: includes/ajax/class-acf-ajax-check-screen.php:39
 #: includes/ajax/class-acf-ajax-local-json-diff.php:46
 #: includes/ajax/class-acf-ajax-query-users.php:42
 #: includes/ajax/class-acf-ajax-upgrade.php:33
+#: includes/ajax/class-acf-ajax-upgrade.php:40
 #: includes/ajax/class-acf-ajax-user-setting.php:47
+#: src/AI/GEO/FieldSettings.php:82 src/Settings_Page/Settings_Page.php:342
+#: src/Settings_Page/Settings_Page.php:386
 msgid "Sorry, you do not have permission to do that."
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:734
+#: src/Site_Health/Site_Health.php:876
 msgid "Blocks Using Post Meta"
 msgstr ""
 
@@ -967,711 +1723,711 @@ msgid "ACF PRO Logo"
 msgstr ""
 
 #. translators: %s - field/param name
-#: includes/fields/class-acf-field-icon_picker.php:829
+#: includes/fields/class-acf-field-icon_picker.php:831
 msgid "%s requires a valid attachment ID when type is set to media_library."
 msgstr ""
 
 #. translators: %s - field name
-#: includes/fields/class-acf-field-icon_picker.php:813
+#: includes/fields/class-acf-field-icon_picker.php:815
 msgid "%s is a required property of acf."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:789
+#: includes/fields/class-acf-field-icon_picker.php:791
 msgid "The value of icon to save."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:783
+#: includes/fields/class-acf-field-icon_picker.php:785
 msgid "The type of icon to save."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:761
+#: includes/fields/class-acf-field-icon_picker.php:763
 msgid "Yes Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:758
+#: includes/fields/class-acf-field-icon_picker.php:760
 msgid "WordPress Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:750
+#: includes/fields/class-acf-field-icon_picker.php:752
 msgid "Warning Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:749
+#: includes/fields/class-acf-field-icon_picker.php:751
 msgid "Visibility Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:745
+#: includes/fields/class-acf-field-icon_picker.php:747
 msgid "Vault Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:744
+#: includes/fields/class-acf-field-icon_picker.php:746
 msgid "Upload Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:742
+#: includes/fields/class-acf-field-icon_picker.php:744
 msgid "Update Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:741
+#: includes/fields/class-acf-field-icon_picker.php:743
 msgid "Unlock Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:739
+#: includes/fields/class-acf-field-icon_picker.php:741
 msgid "Universal Access Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:738
+#: includes/fields/class-acf-field-icon_picker.php:740
 msgid "Undo Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:736
+#: includes/fields/class-acf-field-icon_picker.php:738
 msgid "Twitter Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:734
+#: includes/fields/class-acf-field-icon_picker.php:736
 msgid "Trash Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:733
+#: includes/fields/class-acf-field-icon_picker.php:735
 msgid "Translation Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:730
+#: includes/fields/class-acf-field-icon_picker.php:732
 msgid "Tickets Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:729
+#: includes/fields/class-acf-field-icon_picker.php:731
 msgid "Thumbs Up Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:728
+#: includes/fields/class-acf-field-icon_picker.php:730
 msgid "Thumbs Down Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:649
-#: includes/fields/class-acf-field-icon_picker.php:726
+#: includes/fields/class-acf-field-icon_picker.php:651
+#: includes/fields/class-acf-field-icon_picker.php:728
 msgid "Text Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:725
+#: includes/fields/class-acf-field-icon_picker.php:727
 msgid "Testimonial Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:724
+#: includes/fields/class-acf-field-icon_picker.php:726
 msgid "Tagcloud Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:723
+#: includes/fields/class-acf-field-icon_picker.php:725
 msgid "Tag Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:722
+#: includes/fields/class-acf-field-icon_picker.php:724
 msgid "Tablet Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:713
+#: includes/fields/class-acf-field-icon_picker.php:715
 msgid "Store Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:712
+#: includes/fields/class-acf-field-icon_picker.php:714
 msgid "Sticky Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:711
+#: includes/fields/class-acf-field-icon_picker.php:713
 msgid "Star Half Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:710
+#: includes/fields/class-acf-field-icon_picker.php:712
 msgid "Star Filled Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:709
+#: includes/fields/class-acf-field-icon_picker.php:711
 msgid "Star Empty Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:707
+#: includes/fields/class-acf-field-icon_picker.php:709
 msgid "Sos Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:706
+#: includes/fields/class-acf-field-icon_picker.php:708
 msgid "Sort Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:705
+#: includes/fields/class-acf-field-icon_picker.php:707
 msgid "Smiley Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:704
+#: includes/fields/class-acf-field-icon_picker.php:706
 msgid "Smartphone Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:703
+#: includes/fields/class-acf-field-icon_picker.php:705
 msgid "Slides Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:700
+#: includes/fields/class-acf-field-icon_picker.php:702
 msgid "Shield Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:697
+#: includes/fields/class-acf-field-icon_picker.php:699
 msgid "Share Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:696
+#: includes/fields/class-acf-field-icon_picker.php:698
 msgid "Search Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:695
+#: includes/fields/class-acf-field-icon_picker.php:697
 msgid "Screen Options Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:694
+#: includes/fields/class-acf-field-icon_picker.php:696
 msgid "Schedule Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:689
+#: includes/fields/class-acf-field-icon_picker.php:691
 msgid "Redo Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:687
+#: includes/fields/class-acf-field-icon_picker.php:689
 msgid "Randomize Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:686
+#: includes/fields/class-acf-field-icon_picker.php:688
 msgid "Products Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:683
+#: includes/fields/class-acf-field-icon_picker.php:685
 msgid "Pressthis Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:682
+#: includes/fields/class-acf-field-icon_picker.php:684
 msgid "Post Status Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:681
+#: includes/fields/class-acf-field-icon_picker.php:683
 msgid "Portfolio Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:677
+#: includes/fields/class-acf-field-icon_picker.php:679
 msgid "Plus Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:675
+#: includes/fields/class-acf-field-icon_picker.php:677
 msgid "Playlist Video Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:674
+#: includes/fields/class-acf-field-icon_picker.php:676
 msgid "Playlist Audio Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:672
+#: includes/fields/class-acf-field-icon_picker.php:674
 msgid "Phone Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:670
+#: includes/fields/class-acf-field-icon_picker.php:672
 msgid "Performance Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:668
+#: includes/fields/class-acf-field-icon_picker.php:670
 msgid "Paperclip Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:664
+#: includes/fields/class-acf-field-icon_picker.php:666
 msgid "No Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:663
+#: includes/fields/class-acf-field-icon_picker.php:665
 msgid "Networking Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:662
+#: includes/fields/class-acf-field-icon_picker.php:664
 msgid "Nametag Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:661
+#: includes/fields/class-acf-field-icon_picker.php:663
 msgid "Move Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:659
+#: includes/fields/class-acf-field-icon_picker.php:661
 msgid "Money Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:658
+#: includes/fields/class-acf-field-icon_picker.php:660
 msgid "Minus Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:657
+#: includes/fields/class-acf-field-icon_picker.php:659
 msgid "Migrate Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:656
+#: includes/fields/class-acf-field-icon_picker.php:658
 msgid "Microphone Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:651
+#: includes/fields/class-acf-field-icon_picker.php:653
 msgid "Megaphone Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:641
+#: includes/fields/class-acf-field-icon_picker.php:643
 msgid "Marker Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:640
+#: includes/fields/class-acf-field-icon_picker.php:642
 msgid "Lock Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:638
+#: includes/fields/class-acf-field-icon_picker.php:640
 msgid "Location Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:637
+#: includes/fields/class-acf-field-icon_picker.php:639
 msgid "List View Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:635
+#: includes/fields/class-acf-field-icon_picker.php:637
 msgid "Lightbulb Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:634
+#: includes/fields/class-acf-field-icon_picker.php:636
 msgid "Left Right Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:633
+#: includes/fields/class-acf-field-icon_picker.php:635
 msgid "Layout Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:632
+#: includes/fields/class-acf-field-icon_picker.php:634
 msgid "Laptop Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:626
+#: includes/fields/class-acf-field-icon_picker.php:628
 msgid "Info Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:625
+#: includes/fields/class-acf-field-icon_picker.php:627
 msgid "Index Card Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:614
+#: includes/fields/class-acf-field-icon_picker.php:616
 msgid "ID Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:611
+#: includes/fields/class-acf-field-icon_picker.php:613
 msgid "Hidden Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:610
+#: includes/fields/class-acf-field-icon_picker.php:612
 msgid "Heart Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:608
+#: includes/fields/class-acf-field-icon_picker.php:610
 msgid "Hammer Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:486
-#: includes/fields/class-acf-field-icon_picker.php:607
+#: includes/fields/class-acf-field-icon_picker.php:488
+#: includes/fields/class-acf-field-icon_picker.php:609
 msgid "Groups Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:606
+#: includes/fields/class-acf-field-icon_picker.php:608
 msgid "Grid View Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:601
+#: includes/fields/class-acf-field-icon_picker.php:603
 msgid "Forms Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:591
+#: includes/fields/class-acf-field-icon_picker.php:593
 msgid "Flag Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:590
-#: includes/fields/class-acf-field-icon_picker.php:617
+#: includes/fields/class-acf-field-icon_picker.php:592
+#: includes/fields/class-acf-field-icon_picker.php:619
 msgid "Filter Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:589
+#: includes/fields/class-acf-field-icon_picker.php:591
 msgid "Feedback Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:588
+#: includes/fields/class-acf-field-icon_picker.php:590
 msgid "Facebook (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:587
+#: includes/fields/class-acf-field-icon_picker.php:589
 msgid "Facebook Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:586
+#: includes/fields/class-acf-field-icon_picker.php:588
 msgid "External Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:577
+#: includes/fields/class-acf-field-icon_picker.php:579
 msgid "Email (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:576
+#: includes/fields/class-acf-field-icon_picker.php:578
 msgid "Email Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:574
-#: includes/fields/class-acf-field-icon_picker.php:600
-#: includes/fields/class-acf-field-icon_picker.php:650
+#: includes/fields/class-acf-field-icon_picker.php:576
+#: includes/fields/class-acf-field-icon_picker.php:602
+#: includes/fields/class-acf-field-icon_picker.php:652
 msgid "Video Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:573
+#: includes/fields/class-acf-field-icon_picker.php:575
 msgid "Unlink Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:572
+#: includes/fields/class-acf-field-icon_picker.php:574
 msgid "Underline Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:570
+#: includes/fields/class-acf-field-icon_picker.php:572
 msgid "Text Color Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:569
+#: includes/fields/class-acf-field-icon_picker.php:571
 msgid "Table Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:568
+#: includes/fields/class-acf-field-icon_picker.php:570
 msgid "Strikethrough Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:567
+#: includes/fields/class-acf-field-icon_picker.php:569
 msgid "Spellcheck Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:565
+#: includes/fields/class-acf-field-icon_picker.php:567
 msgid "Remove Formatting Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:564
-#: includes/fields/class-acf-field-icon_picker.php:598
+#: includes/fields/class-acf-field-icon_picker.php:566
+#: includes/fields/class-acf-field-icon_picker.php:600
 msgid "Quote Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:563
+#: includes/fields/class-acf-field-icon_picker.php:565
 msgid "Paste Word Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:562
+#: includes/fields/class-acf-field-icon_picker.php:564
 msgid "Paste Text Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:561
+#: includes/fields/class-acf-field-icon_picker.php:563
 msgid "Paragraph Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:560
+#: includes/fields/class-acf-field-icon_picker.php:562
 msgid "Outdent Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:556
+#: includes/fields/class-acf-field-icon_picker.php:558
 msgid "Kitchen Sink Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:555
+#: includes/fields/class-acf-field-icon_picker.php:557
 msgid "Justify Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:554
+#: includes/fields/class-acf-field-icon_picker.php:556
 msgid "Italic Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:553
+#: includes/fields/class-acf-field-icon_picker.php:555
 msgid "Insert More Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:552
+#: includes/fields/class-acf-field-icon_picker.php:554
 msgid "Indent Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:551
+#: includes/fields/class-acf-field-icon_picker.php:553
 msgid "Help Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:550
+#: includes/fields/class-acf-field-icon_picker.php:552
 msgid "Expand Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:548
+#: includes/fields/class-acf-field-icon_picker.php:550
 msgid "Contract Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:547
-#: includes/fields/class-acf-field-icon_picker.php:644
+#: includes/fields/class-acf-field-icon_picker.php:549
+#: includes/fields/class-acf-field-icon_picker.php:646
 msgid "Code Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:546
+#: includes/fields/class-acf-field-icon_picker.php:548
 msgid "Break Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:545
+#: includes/fields/class-acf-field-icon_picker.php:547
 msgid "Bold Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:539
+#: includes/fields/class-acf-field-icon_picker.php:541
 msgid "Edit Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:537
+#: includes/fields/class-acf-field-icon_picker.php:539
 msgid "Download Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:536
+#: includes/fields/class-acf-field-icon_picker.php:538
 msgid "Dismiss Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:535
+#: includes/fields/class-acf-field-icon_picker.php:537
 msgid "Desktop Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:528
+#: includes/fields/class-acf-field-icon_picker.php:530
 msgid "Dashboard Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:511
+#: includes/fields/class-acf-field-icon_picker.php:513
 msgid "Cloud Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:510
+#: includes/fields/class-acf-field-icon_picker.php:512
 msgid "Clock Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:509
+#: includes/fields/class-acf-field-icon_picker.php:511
 msgid "Clipboard Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:508
+#: includes/fields/class-acf-field-icon_picker.php:510
 msgid "Chart Pie Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:507
+#: includes/fields/class-acf-field-icon_picker.php:509
 msgid "Chart Line Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:506
+#: includes/fields/class-acf-field-icon_picker.php:508
 msgid "Chart Bar Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:505
+#: includes/fields/class-acf-field-icon_picker.php:507
 msgid "Chart Area Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:504
+#: includes/fields/class-acf-field-icon_picker.php:506
 msgid "Category Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:503
+#: includes/fields/class-acf-field-icon_picker.php:505
 msgid "Cart Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:502
+#: includes/fields/class-acf-field-icon_picker.php:504
 msgid "Carrot Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:499
+#: includes/fields/class-acf-field-icon_picker.php:501
 msgid "Camera Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:498
+#: includes/fields/class-acf-field-icon_picker.php:500
 msgid "Calendar (alt) Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:497
+#: includes/fields/class-acf-field-icon_picker.php:499
 msgid "Calendar Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:494
+#: includes/fields/class-acf-field-icon_picker.php:496
 msgid "Businesswoman Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:491
+#: includes/fields/class-acf-field-icon_picker.php:493
 msgid "Building Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:478
+#: includes/fields/class-acf-field-icon_picker.php:480
 msgid "Book Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:473
+#: includes/fields/class-acf-field-icon_picker.php:475
 msgid "Backup Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:472
+#: includes/fields/class-acf-field-icon_picker.php:474
 msgid "Awards Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:471
+#: includes/fields/class-acf-field-icon_picker.php:473
 msgid "Art Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:468
+#: includes/fields/class-acf-field-icon_picker.php:470
 msgid "Arrow Up Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:465
+#: includes/fields/class-acf-field-icon_picker.php:467
 msgid "Arrow Right Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:462
+#: includes/fields/class-acf-field-icon_picker.php:464
 msgid "Arrow Left Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:459
+#: includes/fields/class-acf-field-icon_picker.php:461
 msgid "Arrow Down Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:458
-#: includes/fields/class-acf-field-icon_picker.php:642
+#: includes/fields/class-acf-field-icon_picker.php:460
+#: includes/fields/class-acf-field-icon_picker.php:644
 msgid "Archive Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:457
+#: includes/fields/class-acf-field-icon_picker.php:459
 msgid "Analytics Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:454
-#: includes/fields/class-acf-field-icon_picker.php:544
+#: includes/fields/class-acf-field-icon_picker.php:456
+#: includes/fields/class-acf-field-icon_picker.php:546
 msgid "Align Right Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:451
+#: includes/fields/class-acf-field-icon_picker.php:453
 msgid "Align None Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:450
-#: includes/fields/class-acf-field-icon_picker.php:543
+#: includes/fields/class-acf-field-icon_picker.php:452
+#: includes/fields/class-acf-field-icon_picker.php:545
 msgid "Align Left Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:448
-#: includes/fields/class-acf-field-icon_picker.php:542
+#: includes/fields/class-acf-field-icon_picker.php:450
+#: includes/fields/class-acf-field-icon_picker.php:544
 msgid "Align Center Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:447
+#: includes/fields/class-acf-field-icon_picker.php:449
 msgid "Album Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:445
+#: includes/fields/class-acf-field-icon_picker.php:447
 msgid "Users Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:444
+#: includes/fields/class-acf-field-icon_picker.php:446
 msgid "Tools Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:440
+#: includes/fields/class-acf-field-icon_picker.php:442
 msgid "Site Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:439
+#: includes/fields/class-acf-field-icon_picker.php:441
 msgid "Settings Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:438
+#: includes/fields/class-acf-field-icon_picker.php:440
 msgid "Post Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:437
+#: includes/fields/class-acf-field-icon_picker.php:439
 msgid "Plugins Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:436
+#: includes/fields/class-acf-field-icon_picker.php:438
 msgid "Page Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:435
+#: includes/fields/class-acf-field-icon_picker.php:437
 msgid "Network Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:434
+#: includes/fields/class-acf-field-icon_picker.php:436
 msgid "Multisite Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:433
+#: includes/fields/class-acf-field-icon_picker.php:435
 msgid "Media Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:432
+#: includes/fields/class-acf-field-icon_picker.php:434
 msgid "Links Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:431
+#: includes/fields/class-acf-field-icon_picker.php:433
 msgid "Home Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:429
+#: includes/fields/class-acf-field-icon_picker.php:431
 msgid "Customizer Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:428
-#: includes/fields/class-acf-field-icon_picker.php:752
+#: includes/fields/class-acf-field-icon_picker.php:430
+#: includes/fields/class-acf-field-icon_picker.php:754
 msgid "Comments Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:427
+#: includes/fields/class-acf-field-icon_picker.php:429
 msgid "Collapse Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:426
+#: includes/fields/class-acf-field-icon_picker.php:428
 msgid "Appearance Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:430
+#: includes/fields/class-acf-field-icon_picker.php:432
 msgid "Generic Icon"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:362
+#: includes/fields/class-acf-field-icon_picker.php:364
 msgid "Icon picker requires a value."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:357
+#: includes/fields/class-acf-field-icon_picker.php:359
 msgid "Icon picker requires an icon type."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:321
+#: includes/fields/class-acf-field-icon_picker.php:323
 msgid ""
 "The available icons matching your search query have been updated in the icon "
 "picker below."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:320
+#: includes/fields/class-acf-field-icon_picker.php:322
 msgid "No results found for that search term"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:302
+#: includes/fields/class-acf-field-icon_picker.php:304
 msgid "Array"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:301
+#: includes/fields/class-acf-field-icon_picker.php:303
 msgid "String"
 msgstr ""
 
 #. translators: %s - link to documentation
-#: includes/fields/class-acf-field-icon_picker.php:289
+#: includes/fields/class-acf-field-icon_picker.php:291
 msgid "Specify the return format for the icon. %s"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:274
+#: includes/fields/class-acf-field-icon_picker.php:276
 msgid "Select where content editors can choose the icon from."
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:246
+#: includes/fields/class-acf-field-icon_picker.php:248
 msgid "The URL to the icon you'd like to use, or svg as Data URI"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:229
+#: includes/fields/class-acf-field-icon_picker.php:231
 msgid "Browse Media Library"
 msgstr ""
 
-#: includes/fields/class-acf-field-icon_picker.php:220
+#: includes/fields/class-acf-field-icon_picker.php:222
 msgid "The currently selected image preview"
 msgstr ""
 
@@ -1701,183 +2457,183 @@ msgstr ""
 msgid "Icon Picker"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:800
+#: src/Site_Health/Site_Health.php:942
 msgid "JSON Load Paths"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:794
+#: src/Site_Health/Site_Health.php:936
 msgid "JSON Save Paths"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:785
+#: src/Site_Health/Site_Health.php:927
 msgid "Registered ACF Forms"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:779
+#: src/Site_Health/Site_Health.php:921
 msgid "Shortcode Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:771
+#: src/Site_Health/Site_Health.php:913
 msgid "Field Settings Tabs Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:763
+#: src/Site_Health/Site_Health.php:905
 msgid "Field Type Modal Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:755
+#: src/Site_Health/Site_Health.php:897
 msgid "Admin UI Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:746
+#: src/Site_Health/Site_Health.php:888
 msgid "Block Preloading Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:729
+#: src/Site_Health/Site_Health.php:871
 msgid "Blocks Per ACF Block Version"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:724
+#: src/Site_Health/Site_Health.php:866
 msgid "Blocks Per API Version"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:692
+#: src/Site_Health/Site_Health.php:830
 msgid "Registered ACF Blocks"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:686
+#: src/Settings_Page/Settings_Page.php:655 src/Site_Health/Site_Health.php:819
 msgid "Light"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:686
+#: src/Settings_Page/Settings_Page.php:660 src/Site_Health/Site_Health.php:819
 msgid "Standard"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:685
+#: src/Settings_Page/Settings_Page.php:651 src/Site_Health/Site_Health.php:818
 msgid "REST API Format"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:677
+#: src/Site_Health/Site_Health.php:810
 msgid "Registered Options Pages (PHP)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:663
+#: src/Site_Health/Site_Health.php:796
 msgid "Registered Options Pages (JSON)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:658
+#: src/Site_Health/Site_Health.php:791
 msgid "Registered Options Pages (UI)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:628
+#: src/Site_Health/Site_Health.php:761
 msgid "Options Pages UI Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:620
+#: src/Site_Health/Site_Health.php:753
 msgid "Registered Taxonomies (JSON)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:608
+#: src/Site_Health/Site_Health.php:741
 msgid "Registered Taxonomies (UI)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:596
+#: src/Site_Health/Site_Health.php:729
 msgid "Registered Post Types (JSON)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:584
+#: src/Site_Health/Site_Health.php:717
 msgid "Registered Post Types (UI)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:571
+#: src/Site_Health/Site_Health.php:704
 msgid "Post Types and Taxonomies Enabled"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:564
+#: src/Site_Health/Site_Health.php:697
 msgid "Number of Third Party Fields by Field Type"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:559
+#: src/Site_Health/Site_Health.php:692
 msgid "Number of Fields by Field Type"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:452
+#: src/Site_Health/Site_Health.php:565
 msgid "Field Groups Enabled for GraphQL"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:439
+#: src/Site_Health/Site_Health.php:552
 msgid "Field Groups Enabled for REST API"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:427
+#: src/Site_Health/Site_Health.php:540
 msgid "Registered Field Groups (JSON)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:415
+#: src/Site_Health/Site_Health.php:528
 msgid "Registered Field Groups (PHP)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:403
+#: src/Site_Health/Site_Health.php:516
 msgid "Registered Field Groups (UI)"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:391
+#: src/Site_Health/Site_Health.php:504
 msgid "Active Plugins"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:365
+#: src/Site_Health/Site_Health.php:478
 msgid "Parent Theme"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:354
+#: src/Site_Health/Site_Health.php:467
 msgid "Active Theme"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:345
+#: src/Site_Health/Site_Health.php:458
 msgid "Is Multisite"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:340
+#: src/Site_Health/Site_Health.php:453
 msgid "MySQL Version"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:335
+#: src/Site_Health/Site_Health.php:448
 msgid "WordPress Version"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:328
+#: src/Site_Health/Site_Health.php:441
 msgid "Subscription Expiry Date"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:320
+#: src/Site_Health/Site_Health.php:433
 msgid "License Status"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:315
+#: src/Site_Health/Site_Health.php:428
 msgid "License Type"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:310
+#: src/Site_Health/Site_Health.php:423
 msgid "Licensed URL"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:304
+#: src/Site_Health/Site_Health.php:417
 msgid "License Activated"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:293
+#: src/Site_Health/Site_Health.php:406
 msgid "Free"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:292
+#: src/Site_Health/Site_Health.php:405
 msgid "Plugin Type"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:287
+#: src/Site_Health/Site_Health.php:400
 msgid "Plugin Version"
 msgstr ""
 
-#: src/Site_Health/Site_Health.php:258
+#: src/Site_Health/Site_Health.php:369
 msgid ""
 "This section contains debug information about your ACF configuration which "
 "can be useful to provide to support."
@@ -1900,7 +2656,7 @@ msgstr ""
 msgid "Dismiss permanently"
 msgstr ""
 
-#: includes/admin/views/acf-field-group/field.php:230
+#: includes/admin/views/acf-field-group/field.php:232
 msgid "Instructions for content editors. Shown when submitting data."
 msgstr ""
 
@@ -2026,7 +2782,7 @@ msgstr ""
 
 #: src/Blocks/Bindings.php:41
 msgctxt "The core ACF block binding source name for fields on the current page"
-msgid "ACF Fields"
+msgid "Custom Fields"
 msgstr ""
 
 #: includes/admin/views/browse-fields-modal.php:24
@@ -2099,7 +2855,7 @@ msgstr ""
 msgid "%1$s (%2$s) - rendered via %3$s"
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:239
+#: includes/admin/views/global/navigation.php:243
 msgid "Renew ACF PRO License"
 msgstr "Uusi ACF PRO -lisenssi"
 
@@ -2134,15 +2890,15 @@ msgstr ""
 msgid "Add Options Page"
 msgstr "Lisää Asetukset-sivu"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:717
+#: includes/admin/views/acf-post-type/advanced-settings.php:728
 msgid "In the editor used as the placeholder of the title."
 msgstr "Käytetään editorissa otsikon paikanvaraajana."
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:716
+#: includes/admin/views/acf-post-type/advanced-settings.php:727
 msgid "Title Placeholder"
 msgstr "Otsikon paikanvaraaja"
 
-#: includes/admin/views/global/navigation.php:107
+#: includes/admin/views/global/navigation.php:110
 msgid "4 Months Free"
 msgstr "4 kuukautta maksutta"
 
@@ -2187,31 +2943,31 @@ msgstr "Lisää kenttiä"
 msgid "This Field"
 msgstr "Tämä kenttä"
 
-#: includes/admin/admin.php:394
+#: includes/admin/admin.php:405
 msgid "ACF PRO"
 msgstr "ACF PRO"
 
-#: includes/admin/admin.php:392
+#: includes/admin/admin.php:403
 msgid "Feedback"
 msgstr "Palaute"
 
-#: includes/admin/admin.php:390
+#: includes/admin/admin.php:401
 msgid "Support"
 msgstr "Tuki"
 
 #. translators: This text is prepended by a link to ACF's website, and appended
 #. by a link to WP Engine's website.
-#: includes/admin/admin.php:365
+#: includes/admin/admin.php:376
 msgid "is developed and maintained by"
 msgstr "kehittää ja ylläpitää"
 
 #. translators: %s - either "post type" or "taxonomy"
-#: includes/admin/admin-internal-post-type.php:313
+#: includes/admin/admin-internal-post-type.php:314
 msgid "Add this %s to the location rules of the selected field groups."
 msgstr "Aseta tämä %s valittujen kenttäryhmien sijaintiasetuksiin."
 
 #. translators: %s the URL to ACF's bidirectional relationship documentation
-#: includes/acf-bidirectional-functions.php:276
+#: includes/acf-bidirectional-functions.php:405
 msgid ""
 "Enabling the bidirectional setting allows you to update a value in the "
 "target fields for each value selected for this field, adding or removing the "
@@ -2224,7 +2980,7 @@ msgstr ""
 "päivitettävän artikkelin, taksonomian tai käyttäjän ID tunnisteen. Tarkemmat "
 "tiedot luettavissa <a href=\"%s\" target=\"_blank\">dokumentaatiossa</a>."
 
-#: includes/acf-bidirectional-functions.php:252
+#: includes/acf-bidirectional-functions.php:381
 msgid ""
 "Select field(s) to store the reference back to the item being updated. You "
 "may select this field. Target fields must be compatible with where this "
@@ -2236,32 +2992,32 @@ msgstr ""
 "kentän esityspaikan kanssa. Esimerkiksi jos tämä kenttä esitetään "
 "taksonomian yhteydessä, kentän tulee olla taksonomia-tyyppiä"
 
-#: includes/acf-bidirectional-functions.php:251
+#: includes/acf-bidirectional-functions.php:380
 msgid "Target Field"
 msgstr "Kohdekenttä"
 
-#: includes/acf-bidirectional-functions.php:225
+#: includes/acf-bidirectional-functions.php:354
 msgid "Update a field on the selected values, referencing back to this ID"
 msgstr ""
 "Päivitä valittujen arvojen kenttä viittaamalla takaisin tähän tunnisteeseen"
 
-#: includes/acf-bidirectional-functions.php:224
+#: includes/acf-bidirectional-functions.php:353
 msgid "Bidirectional"
 msgstr "Kaksisuuntainen"
 
 #. translators: %s A field type name, such as "Relationship"
-#: includes/acf-bidirectional-functions.php:197
+#: includes/acf-bidirectional-functions.php:326
 msgid "%s Field"
 msgstr "%s kenttä"
 
-#: includes/fields/class-acf-field-page_link.php:505
-#: includes/fields/class-acf-field-post_object.php:418
+#: includes/fields/class-acf-field-page_link.php:517
+#: includes/fields/class-acf-field-post_object.php:433
 #: includes/fields/class-acf-field-select.php:387
 #: includes/fields/class-acf-field-user.php:120
 msgid "Select Multiple"
 msgstr "Valitse useita"
 
-#: includes/admin/views/global/navigation.php:251
+#: includes/admin/views/global/navigation.php:255
 msgid "WP Engine logo"
 msgstr "WP Engine logo"
 
@@ -2302,7 +3058,7 @@ msgstr "Käyttöoikeuden nimi taksonomian termien hallinnoimiseksi."
 msgid "Manage Terms Capability"
 msgstr "Hallitse termin käyttöoikeutta"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:938
+#: includes/admin/views/acf-post-type/advanced-settings.php:949
 msgid ""
 "Sets whether posts should be excluded from search results and taxonomy "
 "archive pages."
@@ -2325,7 +3081,7 @@ msgstr "Näytä hinnoittelu & päivitä"
 
 #: includes/admin/views/acf-field-group/pro-features.php:13
 #: includes/admin/views/options-page-preview.php:39
-#: includes/fields/class-acf-field-icon_picker.php:284
+#: includes/fields/class-acf-field-icon_picker.php:286
 msgid "Learn More"
 msgstr "Lue lisää"
 
@@ -2379,13 +3135,13 @@ msgstr "Ei kenttiä"
 msgid "No description"
 msgstr "Ei kuvausta"
 
-#: includes/fields/class-acf-field-page_link.php:472
-#: includes/fields/class-acf-field-post_object.php:381
-#: includes/fields/class-acf-field-relationship.php:610
+#: includes/fields/class-acf-field-page_link.php:484
+#: includes/fields/class-acf-field-post_object.php:396
+#: includes/fields/class-acf-field-relationship.php:622
 msgid "Any post status"
 msgstr "Mikä tahansa artikkelin tila"
 
-#: includes/post-types/class-acf-taxonomy.php:297
+#: includes/post-types/class-acf-taxonomy.php:299
 msgid ""
 "This taxonomy key is already in use by another taxonomy registered outside "
 "of ACF and cannot be used."
@@ -2393,7 +3149,7 @@ msgstr ""
 "Tämän taksonomian avain on jo käytössä toisella taksonomialla ACF:n "
 "ulkopuolella, eikä sitä voida käyttää."
 
-#: includes/post-types/class-acf-taxonomy.php:293
+#: includes/post-types/class-acf-taxonomy.php:295
 msgid ""
 "This taxonomy key is already in use by another taxonomy in ACF and cannot be "
 "used."
@@ -2401,7 +3157,7 @@ msgstr ""
 "Tämän taksonomian avain on jo käytössä toisella taksonomialla ACF:ssä, eikä "
 "sitä voida käyttää."
 
-#: includes/post-types/class-acf-taxonomy.php:265
+#: includes/post-types/class-acf-taxonomy.php:267
 msgid ""
 "The taxonomy key must only contain lower case alphanumeric characters, "
 "underscores or dashes."
@@ -2409,7 +3165,7 @@ msgstr ""
 "Taksonomian avaimen tulee sisältää ainoastaan pieniä kirjaimia, numeroita, "
 "alaviivoja tai väliviivoja."
 
-#: includes/post-types/class-acf-taxonomy.php:260
+#: includes/post-types/class-acf-taxonomy.php:262
 msgid "The taxonomy key must be under 32 characters."
 msgstr "Taksonomian avaimen tulee olla alle 20 merkkiä pitkä."
 
@@ -2469,7 +3225,7 @@ msgstr "Muokkaa sisältötyyppiä"
 msgid "Add New Post Type"
 msgstr "Lisää uusi sisältötyyppi"
 
-#: includes/post-types/class-acf-post-type.php:375
+#: includes/post-types/class-acf-post-type.php:377
 msgid ""
 "This post type key is already in use by another post type registered outside "
 "of ACF and cannot be used."
@@ -2477,7 +3233,7 @@ msgstr ""
 "Tämä sisältötyyppi on jo käytössä sisältötyypillä joka on rekisteröity ACF "
 "ulkopuolella, eikä sitä voida käyttää."
 
-#: includes/post-types/class-acf-post-type.php:370
+#: includes/post-types/class-acf-post-type.php:372
 msgid ""
 "This post type key is already in use by another post type in ACF and cannot "
 "be used."
@@ -2486,8 +3242,8 @@ msgstr ""
 "käyttää."
 
 #. translators: %s a link to WordPress.org's Reserved Terms page
-#: includes/post-types/class-acf-post-type.php:348
-#: includes/post-types/class-acf-taxonomy.php:271
+#: includes/post-types/class-acf-post-type.php:350
+#: includes/post-types/class-acf-taxonomy.php:273
 msgid ""
 "This field must not be a WordPress <a href=\"%s\" target=\"_blank\">reserved "
 "term</a>."
@@ -2495,7 +3251,7 @@ msgstr ""
 "Tämän kentän ei tule olla WordPressin <a href=\"%s\" "
 "target=\"_blank\">varattu termi</a>."
 
-#: includes/post-types/class-acf-post-type.php:342
+#: includes/post-types/class-acf-post-type.php:344
 msgid ""
 "The post type key must only contain lower case alphanumeric characters, "
 "underscores or dashes."
@@ -2503,7 +3259,7 @@ msgstr ""
 "Sisältötyypin avaimen tulee sisältää vain pieniä kirjaimia, numeroita, "
 "alaviivoja ja väliviivoja."
 
-#: includes/post-types/class-acf-post-type.php:337
+#: includes/post-types/class-acf-post-type.php:339
 msgid "The post type key must be under 20 characters."
 msgstr "Sisältötyypin avaimen tulee olla alle 20 merkkiä pitkä."
 
@@ -2624,9 +3380,9 @@ msgstr ""
 msgid "An input for providing a password using a masked field."
 msgstr "Kenttä salasanan antamiseen peitetyn kentän avulla."
 
-#: includes/fields/class-acf-field-page_link.php:464
-#: includes/fields/class-acf-field-post_object.php:373
-#: includes/fields/class-acf-field-relationship.php:602
+#: includes/fields/class-acf-field-page_link.php:476
+#: includes/fields/class-acf-field-post_object.php:388
+#: includes/fields/class-acf-field-relationship.php:614
 msgid "Filter by Post Status"
 msgstr "Suodata artikkelin tilan mukaan"
 
@@ -2782,8 +3538,8 @@ msgctxt "noun"
 msgid "Clone"
 msgstr "Klooni"
 
-#: includes/admin/views/global/navigation.php:96 includes/fields.php:341
-#: src/Site_Health/Site_Health.php:293
+#: includes/admin/views/global/navigation.php:99 includes/fields.php:341
+#: src/Settings_Page/Settings_Page.php:525 src/Site_Health/Site_Health.php:406
 msgid "PRO"
 msgstr ""
 
@@ -2807,7 +3563,7 @@ msgstr ""
 msgid "Invalid post type selected for review."
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:202
+#: includes/admin/views/global/navigation.php:206
 msgid "More"
 msgstr ""
 
@@ -3484,601 +4240,601 @@ msgstr ""
 msgid "Plural Label"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1322
+#: includes/admin/views/acf-post-type/advanced-settings.php:1333
 msgid ""
 "Optional custom controller to use instead of `WP_REST_Posts_Controller`."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1321
+#: includes/admin/views/acf-post-type/advanced-settings.php:1332
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1239
 msgid "Controller Class"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1303
+#: includes/admin/views/acf-post-type/advanced-settings.php:1314
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1220
 msgid "The namespace part of the REST API URL."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1302
+#: includes/admin/views/acf-post-type/advanced-settings.php:1313
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1219
 msgid "Namespace Route"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1284
+#: includes/admin/views/acf-post-type/advanced-settings.php:1295
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1201
 msgid "The base URL for the post type REST API URLs."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1283
+#: includes/admin/views/acf-post-type/advanced-settings.php:1294
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1200
 msgid "Base URL"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1269
+#: includes/admin/views/acf-post-type/advanced-settings.php:1280
 msgid ""
 "Exposes this post type in the REST API. Required to use the block editor."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1268
+#: includes/admin/views/acf-post-type/advanced-settings.php:1279
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1183
 msgid "Show In REST API"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1247
+#: includes/admin/views/acf-post-type/advanced-settings.php:1258
 msgid "Customize the query variable name."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1246
+#: includes/admin/views/acf-post-type/advanced-settings.php:1257
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1083
 msgid "Query Variable"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1224
+#: includes/admin/views/acf-post-type/advanced-settings.php:1235
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1061
 msgid "No Query Variable Support"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1223
+#: includes/admin/views/acf-post-type/advanced-settings.php:1234
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1060
 msgid "Custom Query Variable"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1220
+#: includes/admin/views/acf-post-type/advanced-settings.php:1231
 msgid ""
 "Items can be accessed using the non-pretty permalink, eg. {post_type}"
 "={post_slug}."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1219
+#: includes/admin/views/acf-post-type/advanced-settings.php:1230
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1056
 msgid "Query Variable Support"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1194
+#: includes/admin/views/acf-post-type/advanced-settings.php:1205
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1032
 msgid "URLs for an item and items can be accessed with a query string."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1193
+#: includes/admin/views/acf-post-type/advanced-settings.php:1204
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:1031
 msgid "Publicly Queryable"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1172
+#: includes/admin/views/acf-post-type/advanced-settings.php:1183
 msgid "Custom slug for the Archive URL."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1171
+#: includes/admin/views/acf-post-type/advanced-settings.php:1182
 msgid "Archive Slug"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1158
+#: includes/admin/views/acf-post-type/advanced-settings.php:1169
 msgid ""
 "Has an item archive that can be customized with an archive template file in "
 "your theme."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1157
+#: includes/admin/views/acf-post-type/advanced-settings.php:1168
 msgid "Archive"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1137
+#: includes/admin/views/acf-post-type/advanced-settings.php:1148
 msgid "Pagination support for the items URLs such as the archives."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1136
+#: includes/admin/views/acf-post-type/advanced-settings.php:1147
 msgid "Pagination"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1119
+#: includes/admin/views/acf-post-type/advanced-settings.php:1130
 msgid "RSS feed URL for the post type items."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1118
+#: includes/admin/views/acf-post-type/advanced-settings.php:1129
 msgid "Feed URL"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1100
+#: includes/admin/views/acf-post-type/advanced-settings.php:1111
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:990
 msgid ""
 "Alters the permalink structure to add the `WP_Rewrite::$front` prefix to "
 "URLs."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1099
+#: includes/admin/views/acf-post-type/advanced-settings.php:1110
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:989
 msgid "Front URL Prefix"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1080
+#: includes/admin/views/acf-post-type/advanced-settings.php:1091
 msgid "Customize the slug used in the URL."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1079
+#: includes/admin/views/acf-post-type/advanced-settings.php:1090
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:969
 msgid "URL Slug"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1063
+#: includes/admin/views/acf-post-type/advanced-settings.php:1074
 msgid "Permalinks for this post type are disabled."
 msgstr ""
 
 #. translators: this string will be appended with the new permalink structure.
-#: includes/admin/views/acf-post-type/advanced-settings.php:1062
+#: includes/admin/views/acf-post-type/advanced-settings.php:1073
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:952
 msgid ""
 "Rewrite the URL using a custom slug defined in the input below. Your "
 "permalink structure will be"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1054
+#: includes/admin/views/acf-post-type/advanced-settings.php:1065
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:944
 msgid "No Permalink (prevent URL rewriting)"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1053
+#: includes/admin/views/acf-post-type/advanced-settings.php:1064
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:943
 msgid "Custom Permalink"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1052
-#: includes/admin/views/acf-post-type/advanced-settings.php:1222
+#: includes/admin/views/acf-post-type/advanced-settings.php:1063
+#: includes/admin/views/acf-post-type/advanced-settings.php:1233
 #: includes/admin/views/acf-post-type/basic-settings.php:66
 msgid "Post Type Key"
 msgstr ""
 
 #. translators: this string will be appended with the new permalink structure.
-#: includes/admin/views/acf-post-type/advanced-settings.php:1050
-#: includes/admin/views/acf-post-type/advanced-settings.php:1060
+#: includes/admin/views/acf-post-type/advanced-settings.php:1061
+#: includes/admin/views/acf-post-type/advanced-settings.php:1071
 msgid ""
 "Rewrite the URL using the post type key as the slug. Your permalink "
 "structure will be"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1048
+#: includes/admin/views/acf-post-type/advanced-settings.php:1059
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:939
 msgid "Permalink Rewrite"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1034
+#: includes/admin/views/acf-post-type/advanced-settings.php:1045
 msgid "Delete items by a user when that user is deleted."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1033
+#: includes/admin/views/acf-post-type/advanced-settings.php:1044
 msgid "Delete With User"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1019
+#: includes/admin/views/acf-post-type/advanced-settings.php:1030
 msgid "Allow the post type to be exported from 'Tools' > 'Export'."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:1018
+#: includes/admin/views/acf-post-type/advanced-settings.php:1029
 msgid "Can Export"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:987
+#: includes/admin/views/acf-post-type/advanced-settings.php:998
 msgid "Optionally provide a plural to be used in capabilities."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:986
+#: includes/admin/views/acf-post-type/advanced-settings.php:997
 msgid "Plural Capability Name"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:968
+#: includes/admin/views/acf-post-type/advanced-settings.php:979
 msgid "Choose another post type to base the capabilities for this post type."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:967
+#: includes/admin/views/acf-post-type/advanced-settings.php:978
 msgid "Singular Capability Name"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:953
+#: includes/admin/views/acf-post-type/advanced-settings.php:964
 msgid ""
 "By default the capabilities of the post type will inherit the 'Post' "
 "capability names, eg. edit_post, delete_posts. Enable to use post type "
 "specific capabilities, eg. edit_{singular}, delete_{plural}."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:952
+#: includes/admin/views/acf-post-type/advanced-settings.php:963
 msgid "Rename Capabilities"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:937
+#: includes/admin/views/acf-post-type/advanced-settings.php:948
 msgid "Exclude From Search"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:924
+#: includes/admin/views/acf-post-type/advanced-settings.php:935
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:883
 msgid ""
 "Allow items to be added to menus in the 'Appearance' > 'Menus' screen. Must "
 "be turned on in 'Screen options'."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:923
+#: includes/admin/views/acf-post-type/advanced-settings.php:934
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:882
 msgid "Appearance Menus Support"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:905
+#: includes/admin/views/acf-post-type/advanced-settings.php:916
 msgid "Appears as an item in the 'New' menu in the admin bar."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:904
+#: includes/admin/views/acf-post-type/advanced-settings.php:915
 msgid "Show In Admin Bar"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:870
+#: includes/admin/views/acf-post-type/advanced-settings.php:881
 msgid "Custom Meta Box Callback"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:831
-#: includes/fields/class-acf-field-icon_picker.php:652
+#: includes/admin/views/acf-post-type/advanced-settings.php:842
+#: includes/fields/class-acf-field-icon_picker.php:654
 msgid "Menu Icon"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:787
+#: includes/admin/views/acf-post-type/advanced-settings.php:798
 msgid "The position in the sidebar menu in the admin dashboard."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:786
+#: includes/admin/views/acf-post-type/advanced-settings.php:797
 msgid "Menu Position"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:768
+#: includes/admin/views/acf-post-type/advanced-settings.php:779
 msgid ""
 "By default the post type will get a new top level item in the admin menu. If "
 "an existing top level item is supplied here, the post type will be added as "
 "a submenu item under it."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:767
+#: includes/admin/views/acf-post-type/advanced-settings.php:778
 msgid "Admin Menu Parent"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:748
+#: includes/admin/views/acf-post-type/advanced-settings.php:759
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:743
 msgid "Admin editor navigation in the sidebar menu."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:747
+#: includes/admin/views/acf-post-type/advanced-settings.php:758
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:742
 msgid "Show In Admin Menu"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:734
+#: includes/admin/views/acf-post-type/advanced-settings.php:745
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:728
 msgid "Items can be edited and managed in the admin dashboard."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:733
+#: includes/admin/views/acf-post-type/advanced-settings.php:744
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:727
 msgid "Show In UI"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:703
+#: includes/admin/views/acf-post-type/advanced-settings.php:714
 msgid "A link to a post."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:702
+#: includes/admin/views/acf-post-type/advanced-settings.php:713
 msgid "Description for a navigation link block variation."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:701
+#: includes/admin/views/acf-post-type/advanced-settings.php:712
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:711
 msgid "Item Link Description"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:697
+#: includes/admin/views/acf-post-type/advanced-settings.php:708
 msgid "A link to a %s."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:682
+#: includes/admin/views/acf-post-type/advanced-settings.php:693
 msgid "Post Link"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:681
+#: includes/admin/views/acf-post-type/advanced-settings.php:692
 msgid "Title for a navigation link block variation."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:680
+#: includes/admin/views/acf-post-type/advanced-settings.php:691
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:690
 msgid "Item Link"
 msgstr ""
 
 #. translators: %s Singular form of post type name
 #. translators: %s Singular form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:677
+#: includes/admin/views/acf-post-type/advanced-settings.php:688
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:687
 msgid "%s Link"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:662
+#: includes/admin/views/acf-post-type/advanced-settings.php:673
 msgid "Post updated."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:661
+#: includes/admin/views/acf-post-type/advanced-settings.php:672
 msgid "In the editor notice after an item is updated."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:660
+#: includes/admin/views/acf-post-type/advanced-settings.php:671
 msgid "Item Updated"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:657
+#: includes/admin/views/acf-post-type/advanced-settings.php:668
 msgid "%s updated."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:642
+#: includes/admin/views/acf-post-type/advanced-settings.php:653
 msgid "Post scheduled."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:641
+#: includes/admin/views/acf-post-type/advanced-settings.php:652
 msgid "In the editor notice after scheduling an item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:640
+#: includes/admin/views/acf-post-type/advanced-settings.php:651
 msgid "Item Scheduled"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:637
+#: includes/admin/views/acf-post-type/advanced-settings.php:648
 msgid "%s scheduled."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:622
+#: includes/admin/views/acf-post-type/advanced-settings.php:633
 msgid "Post reverted to draft."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:621
+#: includes/admin/views/acf-post-type/advanced-settings.php:632
 msgid "In the editor notice after reverting an item to draft."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:620
+#: includes/admin/views/acf-post-type/advanced-settings.php:631
 msgid "Item Reverted To Draft"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:617
+#: includes/admin/views/acf-post-type/advanced-settings.php:628
 msgid "%s reverted to draft."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:602
+#: includes/admin/views/acf-post-type/advanced-settings.php:613
 msgid "Post published privately."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:601
+#: includes/admin/views/acf-post-type/advanced-settings.php:612
 msgid "In the editor notice after publishing a private item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:600
+#: includes/admin/views/acf-post-type/advanced-settings.php:611
 msgid "Item Published Privately"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:597
+#: includes/admin/views/acf-post-type/advanced-settings.php:608
 msgid "%s published privately."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:582
+#: includes/admin/views/acf-post-type/advanced-settings.php:593
 msgid "Post published."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:581
+#: includes/admin/views/acf-post-type/advanced-settings.php:592
 msgid "In the editor notice after publishing an item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:580
+#: includes/admin/views/acf-post-type/advanced-settings.php:591
 msgid "Item Published"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:577
+#: includes/admin/views/acf-post-type/advanced-settings.php:588
 msgid "%s published."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:562
+#: includes/admin/views/acf-post-type/advanced-settings.php:573
 msgid "Posts list"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:561
+#: includes/admin/views/acf-post-type/advanced-settings.php:572
 msgid "Used by screen readers for the items list on the post type list screen."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:560
+#: includes/admin/views/acf-post-type/advanced-settings.php:571
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:649
 msgid "Items List"
 msgstr ""
 
 #. translators: %s Plural form of post type name
 #. translators: %s Plural form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:557
+#: includes/admin/views/acf-post-type/advanced-settings.php:568
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:646
 msgid "%s list"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:542
+#: includes/admin/views/acf-post-type/advanced-settings.php:553
 msgid "Posts list navigation"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:541
+#: includes/admin/views/acf-post-type/advanced-settings.php:552
 msgid ""
 "Used by screen readers for the filter list pagination on the post type list "
 "screen."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:540
+#: includes/admin/views/acf-post-type/advanced-settings.php:551
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:629
 msgid "Items List Navigation"
 msgstr ""
 
 #. translators: %s Plural form of post type name
 #. translators: %s Plural form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:537
+#: includes/admin/views/acf-post-type/advanced-settings.php:548
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:626
 msgid "%s list navigation"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:521
+#: includes/admin/views/acf-post-type/advanced-settings.php:532
 msgid "Filter posts by date"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:520
+#: includes/admin/views/acf-post-type/advanced-settings.php:531
 msgid ""
 "Used by screen readers for the filter by date heading on the post type list "
 "screen."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:519
+#: includes/admin/views/acf-post-type/advanced-settings.php:530
 msgid "Filter Items By Date"
 msgstr ""
 
 #. translators: %s Plural form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:515
+#: includes/admin/views/acf-post-type/advanced-settings.php:526
 msgid "Filter %s by date"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:500
+#: includes/admin/views/acf-post-type/advanced-settings.php:511
 msgid "Filter posts list"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:499
+#: includes/admin/views/acf-post-type/advanced-settings.php:510
 msgid ""
 "Used by screen readers for the filter links heading on the post type list "
 "screen."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:498
+#: includes/admin/views/acf-post-type/advanced-settings.php:509
 msgid "Filter Items List"
 msgstr ""
 
 #. translators: %s Plural form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:494
+#: includes/admin/views/acf-post-type/advanced-settings.php:505
 msgid "Filter %s list"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:478
+#: includes/admin/views/acf-post-type/advanced-settings.php:489
 msgid "In the media modal showing all media uploaded to this item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:477
+#: includes/admin/views/acf-post-type/advanced-settings.php:488
 msgid "Uploaded To This Item"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:473
+#: includes/admin/views/acf-post-type/advanced-settings.php:484
 msgid "Uploaded to this %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:458
+#: includes/admin/views/acf-post-type/advanced-settings.php:469
 msgid "Insert into post"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:457
+#: includes/admin/views/acf-post-type/advanced-settings.php:468
 msgid "As the button label when adding media to content."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:456
+#: includes/admin/views/acf-post-type/advanced-settings.php:467
 msgid "Insert Into Media Button"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:452
+#: includes/admin/views/acf-post-type/advanced-settings.php:463
 msgid "Insert into %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:437
+#: includes/admin/views/acf-post-type/advanced-settings.php:448
 msgid "Use as featured image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:436
+#: includes/admin/views/acf-post-type/advanced-settings.php:447
 msgid ""
 "As the button label for selecting to use an image as the featured image."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:435
+#: includes/admin/views/acf-post-type/advanced-settings.php:446
 msgid "Use Featured Image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:422
+#: includes/admin/views/acf-post-type/advanced-settings.php:433
 msgid "Remove featured image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:421
+#: includes/admin/views/acf-post-type/advanced-settings.php:432
 msgid "As the button label when removing the featured image."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:420
+#: includes/admin/views/acf-post-type/advanced-settings.php:431
 msgid "Remove Featured Image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:407
+#: includes/admin/views/acf-post-type/advanced-settings.php:418
 msgid "Set featured image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:406
+#: includes/admin/views/acf-post-type/advanced-settings.php:417
 msgid "As the button label when setting the featured image."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:405
+#: includes/admin/views/acf-post-type/advanced-settings.php:416
 msgid "Set Featured Image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:392
+#: includes/admin/views/acf-post-type/advanced-settings.php:403
 msgid "Featured image"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:391
+#: includes/admin/views/acf-post-type/advanced-settings.php:402
 msgid "In the editor used for the title of the featured image meta box."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:390
+#: includes/admin/views/acf-post-type/advanced-settings.php:401
 msgid "Featured Image Meta Box"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:377
+#: includes/admin/views/acf-post-type/advanced-settings.php:388
 msgid "Post Attributes"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:376
+#: includes/admin/views/acf-post-type/advanced-settings.php:387
 msgid "In the editor used for the title of the post attributes meta box."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:375
+#: includes/admin/views/acf-post-type/advanced-settings.php:386
 msgid "Attributes Meta Box"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:372
+#: includes/admin/views/acf-post-type/advanced-settings.php:383
 msgid "%s Attributes"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:357
+#: includes/admin/views/acf-post-type/advanced-settings.php:368
 msgid "Post Archives"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:356
+#: includes/admin/views/acf-post-type/advanced-settings.php:367
 msgid ""
 "Adds 'Post Type Archive' items with this label to the list of posts shown "
 "when adding items to an existing menu in a CPT with archives enabled. Only "
@@ -4086,150 +4842,150 @@ msgid ""
 "has been provided."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:355
+#: includes/admin/views/acf-post-type/advanced-settings.php:366
 msgid "Archives Nav Menu"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:352
+#: includes/admin/views/acf-post-type/advanced-settings.php:363
 msgid "%s Archives"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:337
+#: includes/admin/views/acf-post-type/advanced-settings.php:348
 msgid "No posts found in Trash"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:336
+#: includes/admin/views/acf-post-type/advanced-settings.php:347
 msgid ""
 "At the top of the post type list screen when there are no posts in the trash."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:335
+#: includes/admin/views/acf-post-type/advanced-settings.php:346
 msgid "No Items Found in Trash"
 msgstr ""
 
 #. translators: %s Plural form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:331
+#: includes/admin/views/acf-post-type/advanced-settings.php:342
 msgid "No %s found in Trash"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:316
+#: includes/admin/views/acf-post-type/advanced-settings.php:327
 msgid "No posts found"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:315
+#: includes/admin/views/acf-post-type/advanced-settings.php:326
 msgid ""
 "At the top of the post type list screen when there are no posts to display."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:314
+#: includes/admin/views/acf-post-type/advanced-settings.php:325
 msgid "No Items Found"
 msgstr ""
 
 #. translators: %s Plural form of post type name
 #. translators: %s Plural form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:310
+#: includes/admin/views/acf-post-type/advanced-settings.php:321
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:489
 msgid "No %s found"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:295
+#: includes/admin/views/acf-post-type/advanced-settings.php:306
 msgid "Search Posts"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:294
+#: includes/admin/views/acf-post-type/advanced-settings.php:305
 msgid "At the top of the items screen when searching for an item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:293
+#: includes/admin/views/acf-post-type/advanced-settings.php:304
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:354
 msgid "Search Items"
 msgstr ""
 
 #. translators: %s Singular form of post type name
 #. translators: %s Plural form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:290
+#: includes/admin/views/acf-post-type/advanced-settings.php:301
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:351
 msgid "Search %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:275
+#: includes/admin/views/acf-post-type/advanced-settings.php:286
 msgid "Parent Page:"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:274
+#: includes/admin/views/acf-post-type/advanced-settings.php:285
 msgid "For hierarchical types in the post type list screen."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:273
+#: includes/admin/views/acf-post-type/advanced-settings.php:284
 msgid "Parent Item Prefix"
 msgstr ""
 
 #. translators: %s Singular form of post type name
 #. translators: %s Singular form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:270
+#: includes/admin/views/acf-post-type/advanced-settings.php:281
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:327
 msgid "Parent %s:"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:255
+#: includes/admin/views/acf-post-type/advanced-settings.php:266
 msgid "New Post"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:253
+#: includes/admin/views/acf-post-type/advanced-settings.php:264
 msgid "New Item"
 msgstr ""
 
 #. translators: %s Singular form of post type name
-#: includes/admin/views/acf-post-type/advanced-settings.php:250
+#: includes/admin/views/acf-post-type/advanced-settings.php:261
 msgid "New %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:215
-#: includes/admin/views/acf-post-type/advanced-settings.php:235
+#: includes/admin/views/acf-post-type/advanced-settings.php:226
+#: includes/admin/views/acf-post-type/advanced-settings.php:246
 msgid "Add New Post"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:214
+#: includes/admin/views/acf-post-type/advanced-settings.php:225
 msgid "At the top of the editor screen when adding a new item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:213
+#: includes/admin/views/acf-post-type/advanced-settings.php:224
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:265
 msgid "Add New Item"
 msgstr ""
 
 #. translators: %s Singular form of post type name
 #. translators: %s Singular form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:210
-#: includes/admin/views/acf-post-type/advanced-settings.php:230
+#: includes/admin/views/acf-post-type/advanced-settings.php:221
+#: includes/admin/views/acf-post-type/advanced-settings.php:241
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:262
 msgid "Add New %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:195
+#: includes/admin/views/acf-post-type/advanced-settings.php:206
 msgid "View Posts"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:194
+#: includes/admin/views/acf-post-type/advanced-settings.php:205
 msgid ""
 "Appears in the admin bar in the 'All Posts' view, provided the post type "
 "supports archives and the home page is not an archive of that post type."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:193
+#: includes/admin/views/acf-post-type/advanced-settings.php:204
 msgid "View Items"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:175
+#: includes/admin/views/acf-post-type/advanced-settings.php:186
 msgid "View Post"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:174
+#: includes/admin/views/acf-post-type/advanced-settings.php:185
 msgid "In the admin bar to view item when editing it."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:173
+#: includes/admin/views/acf-post-type/advanced-settings.php:184
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:225
 msgid "View Item"
 msgstr ""
@@ -4237,89 +4993,89 @@ msgstr ""
 #. translators: %s Singular form of post type name
 #. translators: %s Plural form of post type name
 #. translators: %s Singular form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:170
-#: includes/admin/views/acf-post-type/advanced-settings.php:190
+#: includes/admin/views/acf-post-type/advanced-settings.php:181
+#: includes/admin/views/acf-post-type/advanced-settings.php:201
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:222
 msgid "View %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:155
+#: includes/admin/views/acf-post-type/advanced-settings.php:166
 msgid "Edit Post"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:154
+#: includes/admin/views/acf-post-type/advanced-settings.php:165
 msgid "At the top of the editor screen when editing an item."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:153
+#: includes/admin/views/acf-post-type/advanced-settings.php:164
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:205
 msgid "Edit Item"
 msgstr ""
 
 #. translators: %s Singular form of post type name
 #. translators: %s Singular form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:150
+#: includes/admin/views/acf-post-type/advanced-settings.php:161
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:202
 msgid "Edit %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:135
+#: includes/admin/views/acf-post-type/advanced-settings.php:146
 msgid "All Posts"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:134
-#: includes/admin/views/acf-post-type/advanced-settings.php:234
-#: includes/admin/views/acf-post-type/advanced-settings.php:254
+#: includes/admin/views/acf-post-type/advanced-settings.php:145
+#: includes/admin/views/acf-post-type/advanced-settings.php:245
+#: includes/admin/views/acf-post-type/advanced-settings.php:265
 msgid "In the post type submenu in the admin dashboard."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:133
+#: includes/admin/views/acf-post-type/advanced-settings.php:144
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:185
 msgid "All Items"
 msgstr ""
 
 #. translators: %s Plural form of post type name
 #. translators: %s Plural form of taxonomy name
-#: includes/admin/views/acf-post-type/advanced-settings.php:130
+#: includes/admin/views/acf-post-type/advanced-settings.php:141
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:182
 msgid "All %s"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:114
+#: includes/admin/views/acf-post-type/advanced-settings.php:125
 msgid "Admin menu name for the post type."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:113
+#: includes/admin/views/acf-post-type/advanced-settings.php:124
 msgid "Menu Name"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:99
+#: includes/admin/views/acf-post-type/advanced-settings.php:110
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:151
 msgid "Regenerate all labels using the Singular and Plural labels"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:97
+#: includes/admin/views/acf-post-type/advanced-settings.php:108
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:149
 msgid "Regenerate"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:88
+#: includes/admin/views/acf-post-type/advanced-settings.php:99
 msgid "Active post types are enabled and registered with WordPress."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:72
+#: includes/admin/views/acf-post-type/advanced-settings.php:83
 msgid "A descriptive summary of the post type."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:57
+#: includes/admin/views/acf-post-type/advanced-settings.php:68
 msgid "Add Custom"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:51
+#: includes/admin/views/acf-post-type/advanced-settings.php:61
 msgid "Enable various features in the content editor."
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:40
+#: includes/admin/views/acf-post-type/advanced-settings.php:44
 msgid "Post Formats"
 msgstr ""
 
@@ -4327,7 +5083,7 @@ msgstr ""
 msgid "Editor"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:33
+#: includes/admin/views/acf-post-type/advanced-settings.php:38
 msgid "Trackbacks"
 msgstr ""
 
@@ -4530,6 +5286,7 @@ msgstr[1] ""
 #: includes/admin/tools/class-acf-admin-tool-import.php:90
 #: includes/admin/views/acf-taxonomy/basic-settings.php:91
 #: includes/post-types/class-acf-post-type.php:100
+#: src/Settings_Page/Settings_Page.php:513
 msgid "Post Types"
 msgstr ""
 
@@ -4554,7 +5311,7 @@ msgstr ""
 msgid "Pages"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:347
+#: includes/admin/admin-internal-post-type.php:348
 msgid "Link Existing Field Groups"
 msgstr ""
 
@@ -4610,42 +5367,42 @@ msgid "Field groups linked successfully."
 msgstr ""
 
 #. translators: %s - URL to ACF tools page.
-#: includes/admin/admin.php:204
+#: includes/admin/admin.php:215
 msgid ""
 "Import Post Types and Taxonomies registered with Custom Post Type UI and "
 "manage them with ACF. <a href=\"%s\">Get Started</a>."
 msgstr ""
 
-#: includes/admin/admin.php:56 includes/admin/admin.php:394
-#: src/Site_Health/Site_Health.php:257
+#: includes/admin/admin.php:56 includes/admin/admin.php:405
+#: src/Site_Health/Site_Health.php:368
 msgid "ACF"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:314
+#: includes/admin/admin-internal-post-type.php:315
 msgid "taxonomy"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:314
+#: includes/admin/admin-internal-post-type.php:315
 msgid "post type"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:338
+#: includes/admin/admin-internal-post-type.php:339
 msgid "Done"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:324
+#: includes/admin/admin-internal-post-type.php:325
 msgid "Field Group(s)"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:323
+#: includes/admin/admin-internal-post-type.php:324
 msgid "Select one or many field groups..."
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:322
+#: includes/admin/admin-internal-post-type.php:323
 msgid "Please select the field groups to link."
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:280
+#: includes/admin/admin-internal-post-type.php:281
 msgid "Field group linked successfully."
 msgid_plural "Field groups linked successfully."
 msgstr[0] ""
@@ -4664,31 +5421,31 @@ msgid ""
 "registered by another plugin or theme."
 msgstr ""
 
+#: includes/acf-internal-post-type-functions.php:515
+#: includes/acf-internal-post-type-functions.php:544
+msgid "REST API"
+msgstr ""
+
+#: includes/acf-internal-post-type-functions.php:514
+#: includes/acf-internal-post-type-functions.php:543
+#: includes/acf-internal-post-type-functions.php:570
+msgid "Permissions"
+msgstr ""
+
 #: includes/acf-internal-post-type-functions.php:513
 #: includes/acf-internal-post-type-functions.php:542
-msgid "REST API"
+msgid "URLs"
 msgstr ""
 
 #: includes/acf-internal-post-type-functions.php:512
 #: includes/acf-internal-post-type-functions.php:541
 #: includes/acf-internal-post-type-functions.php:568
-msgid "Permissions"
+msgid "Visibility"
 msgstr ""
 
 #: includes/acf-internal-post-type-functions.php:511
 #: includes/acf-internal-post-type-functions.php:540
-msgid "URLs"
-msgstr ""
-
-#: includes/acf-internal-post-type-functions.php:510
-#: includes/acf-internal-post-type-functions.php:539
-#: includes/acf-internal-post-type-functions.php:566
-msgid "Visibility"
-msgstr ""
-
-#: includes/acf-internal-post-type-functions.php:509
-#: includes/acf-internal-post-type-functions.php:538
-#: includes/acf-internal-post-type-functions.php:567
+#: includes/acf-internal-post-type-functions.php:569
 msgid "Labels"
 msgstr ""
 
@@ -4707,8 +5464,8 @@ msgstr ""
 msgid "[ACF shortcode value disabled for preview]"
 msgstr ""
 
-#: includes/admin/admin-internal-post-type.php:290
-#: includes/admin/post-types/admin-field-group.php:572
+#: includes/admin/admin-internal-post-type.php:291
+#: includes/admin/post-types/admin-field-group.php:575
 msgid "Close Modal"
 msgstr ""
 
@@ -4757,12 +5514,12 @@ msgstr ""
 msgid "Checkbox custom values cannot be empty. Uncheck any empty values."
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:266
+#: includes/admin/views/global/navigation.php:270
 msgid "Updates"
 msgstr "Päivitykset"
 
-#: includes/admin/views/global/navigation.php:190
 #: includes/admin/views/global/navigation.php:194
+#: includes/admin/views/global/navigation.php:198
 msgid "Advanced Custom Fields logo"
 msgstr ""
 
@@ -4774,7 +5531,7 @@ msgstr ""
 msgid "Field Group Title"
 msgstr ""
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:718
+#: includes/admin/views/acf-post-type/advanced-settings.php:729
 #: includes/admin/views/global/form-top.php:13
 msgid "Add title"
 msgstr ""
@@ -4806,8 +5563,8 @@ msgstr ""
 
 #: includes/admin/admin-options-pages-preview.php:37
 #: includes/admin/views/acf-field-group/pro-features.php:68
-#: includes/admin/views/global/navigation.php:96
-#: includes/admin/views/global/navigation.php:268
+#: includes/admin/views/global/navigation.php:99
+#: includes/admin/views/global/navigation.php:272
 msgid "Options Pages"
 msgstr ""
 
@@ -4827,7 +5584,7 @@ msgstr ""
 msgid "Repeater Field"
 msgstr ""
 
-#: includes/admin/views/global/navigation.php:228
+#: includes/admin/views/global/navigation.php:232
 msgid "Unlock Extra Features with ACF PRO"
 msgstr ""
 
@@ -4886,8 +5643,8 @@ msgstr ""
 msgid "Validation"
 msgstr ""
 
-#: includes/acf-internal-post-type-functions.php:508
-#: includes/acf-internal-post-type-functions.php:537 includes/fields.php:392
+#: includes/acf-internal-post-type-functions.php:510
+#: includes/acf-internal-post-type-functions.php:539 includes/fields.php:392
 msgid "General"
 msgstr ""
 
@@ -4935,7 +5692,7 @@ msgstr ""
 msgid "Move field group to trash?"
 msgstr ""
 
-#: acf.php:571 includes/admin/admin-internal-post-type-list.php:264
+#: acf.php:586 includes/admin/admin-internal-post-type-list.php:264
 #: includes/admin/post-types/admin-field-group.php:304
 #: includes/admin/post-types/admin-post-type.php:283
 #: includes/admin/post-types/admin-taxonomy.php:285
@@ -4944,11 +5701,11 @@ msgid "Inactive"
 msgstr ""
 
 #. Author of the plugin
-#: acf.php includes/admin/views/global/navigation.php:250
+#: acf.php includes/admin/views/global/navigation.php:254
 msgid "WP Engine"
 msgstr ""
 
-#: acf.php:629
+#: acf.php:644
 msgid ""
 "Advanced Custom Fields and Advanced Custom Fields PRO should not be active "
 "at the same time. We've automatically deactivated Advanced Custom Fields PRO."
@@ -4957,7 +5714,7 @@ msgstr ""
 "olla käytössä yhtäaikaa. Suljimme Advanced Custom Fields PRO -lisäosan "
 "automaattisesti."
 
-#: acf.php:627
+#: acf.php:642
 msgid ""
 "Advanced Custom Fields and Advanced Custom Fields PRO should not be active "
 "at the same time. We've automatically deactivated Advanced Custom Fields."
@@ -4980,27 +5737,29 @@ msgstr "%1$s:lla on oltava kelvollinen käyttäjätunnus."
 msgid "Invalid request."
 msgstr "Virheellinen pyyntö."
 
-#: includes/fields/class-acf-field-select.php:698
+#: includes/fields/class-acf-field-select.php:778
 msgid "%1$s is not one of %2$s"
 msgstr "%1$s ei ole yksi näistä: %2$s"
 
-#: includes/fields/class-acf-field-post_object.php:667
+#: includes/fields/class-acf-field-post_object.php:684
 msgid "%1$s must have term %2$s."
 msgid_plural "%1$s must have one of the following terms: %2$s"
 msgstr[0] "%1$s:lla pitää olla termi %2$s."
 msgstr[1] "%1$s:lla pitää olla jokin seuraavista termeistä: %2$s"
 
-#: includes/fields/class-acf-field-post_object.php:651
+#: includes/fields/class-acf-field-post_object.php:668
 msgid "%1$s must be of post type %2$s."
 msgid_plural "%1$s must be of one of the following post types: %2$s"
 msgstr[0] "%1$s pitää olla artikkelityyppiä %2$s."
 msgstr[1] "%1$s pitää olla joku seuraavista artikkelityypeistä: %2$s"
 
-#: includes/fields/class-acf-field-post_object.php:642
+#: includes/fields/class-acf-field-post_object.php:659
 msgid "%1$s must have a valid post ID."
 msgstr "%1$s:lla on oltava kelvollinen artikkelitunnus (post ID)."
 
+#. translators: %s: field label
 #: includes/fields/class-acf-field-file.php:460
+#: includes/fields/class-acf-field-image.php:472
 msgid "%s requires a valid attachment ID."
 msgstr "%s edellyttää kelvollista liitetunnusta (ID)."
 
@@ -5083,13 +5842,14 @@ msgstr "Liitteet"
 #: includes/admin/views/acf-post-type/basic-settings.php:96
 #: includes/post-types/class-acf-taxonomy.php:99
 #: includes/post-types/class-acf-taxonomy.php:100
+#: src/Settings_Page/Settings_Page.php:514
 msgid "Taxonomies"
 msgstr "Taksonomiat"
 
 #: includes/acf-wp-functions.php:53
 #: includes/admin/post-types/admin-post-type.php:125
 #: includes/admin/post-types/admin-post-types.php:119
-#: includes/admin/views/acf-post-type/advanced-settings.php:115
+#: includes/admin/views/acf-post-type/advanced-settings.php:126
 msgid "Posts"
 msgstr "Artikkelit"
 
@@ -5152,23 +5912,23 @@ msgstr "Ladataan diff"
 msgid "Review local JSON changes"
 msgstr "Tarkista paikalliset JSON-muutokset"
 
-#: includes/admin/admin.php:179
+#: includes/admin/admin.php:190
 msgid "Visit website"
 msgstr "Siirry verkkosivuille"
 
-#: includes/admin/admin.php:178
+#: includes/admin/admin.php:189
 msgid "View details"
 msgstr "Näytä tarkemmat tiedot"
 
-#: includes/admin/admin.php:177
+#: includes/admin/admin.php:188
 msgid "Version %s"
 msgstr "Versio %s"
 
-#: includes/admin/admin.php:176
+#: includes/admin/admin.php:187
 msgid "Information"
 msgstr "Tiedot"
 
-#: includes/admin/admin.php:167
+#: includes/admin/admin.php:178
 msgid ""
 "<a href=\"%s\" target=\"_blank\">Help Desk</a>. The support professionals on "
 "our Help Desk will assist with your more in depth, technical challenges."
@@ -5176,7 +5936,7 @@ msgstr ""
 "<a href=\"%s\" target=\"_blank\">Tukipalvelu</a>. Tukipalvelumme "
 "ammattilaiset auttavat syvällisemmissä teknisissä haasteissasi."
 
-#: includes/admin/admin.php:163
+#: includes/admin/admin.php:174
 msgid ""
 "<a href=\"%s\" target=\"_blank\">Discussions</a>. We have an active and "
 "friendly community on our Community Forums who may be able to help you "
@@ -5186,7 +5946,7 @@ msgstr ""
 "aktiivinen ja ystävällinen yhteisö, joka voi ehkä auttaa sinua selvittämään "
 "ACF-maailman ihmeellisyyksiä."
 
-#: includes/admin/admin.php:159
+#: includes/admin/admin.php:170
 msgid ""
 "<a href=\"%s\" target=\"_blank\">Documentation</a>. Our extensive "
 "documentation contains references and guides for most situations you may "
@@ -5195,7 +5955,7 @@ msgstr ""
 "<a href=\"%s\" target=\"_blank\">Dokumentaatio</a>. Laaja dokumentaatiomme "
 "sisältää viittauksia ja oppaita useimpiin kohtaamiisi tilanteisiin."
 
-#: includes/admin/admin.php:156
+#: includes/admin/admin.php:167
 msgid ""
 "We are fanatical about support, and want you to get the best out of your "
 "website with ACF. If you run into any difficulties, there are several places "
@@ -5205,11 +5965,11 @@ msgstr ""
 "irti verkkosivustostasi ACF:n avulla. Jos kohtaat ongelmia, apua löytyy "
 "useista paikoista:"
 
-#: includes/admin/admin.php:153 includes/admin/admin.php:155
+#: includes/admin/admin.php:164 includes/admin/admin.php:166
 msgid "Help & Support"
 msgstr "Ohjeet & tukipalvelut"
 
-#: includes/admin/admin.php:144
+#: includes/admin/admin.php:155
 msgid ""
 "Please use the Help & Support tab to get in touch should you find yourself "
 "requiring assistance."
@@ -5217,7 +5977,7 @@ msgstr ""
 "Ota yhteyttä Ohjeet & tukipalvelut -välilehdessä, jos huomaat tarvitsevasi "
 "apua."
 
-#: includes/admin/admin.php:141
+#: includes/admin/admin.php:152
 msgid ""
 "Before creating your first Field Group, we recommend first reading our <a "
 "href=\"%s\" target=\"_blank\">Getting started</a> guide to familiarize "
@@ -5227,7 +5987,7 @@ msgstr ""
 "href=\"%s\" target=\"_blank\">aloitusoppaamme</a>, jossa tutustutaan "
 "lisäosan filosofiaan ja parhaisiin käytäntöihin."
 
-#: includes/admin/admin.php:139
+#: includes/admin/admin.php:150
 msgid ""
 "The Advanced Custom Fields plugin provides a visual form builder to "
 "customize WordPress edit screens with extra fields, and an intuitive API to "
@@ -5238,7 +5998,7 @@ msgstr ""
 "intuitiivisen API:n mukautettujen kenttäarvojen näyttämiseksi missä tahansa "
 "teeman mallitiedostossa."
 
-#: includes/admin/admin.php:136 includes/admin/admin.php:138
+#: includes/admin/admin.php:147 includes/admin/admin.php:149
 msgid "Overview"
 msgstr "Yleiskatsaus"
 
@@ -5253,7 +6013,9 @@ msgid "Class \"%s\" does not exist."
 msgstr "Luokkaa \"%s\" ei ole."
 
 #: includes/ajax/class-acf-ajax-query-users.php:52
-#: includes/ajax/class-acf-ajax.php:166
+#: includes/ajax/class-acf-ajax.php:166 src/AI/GEO/FieldSettings.php:72
+#: src/Settings_Page/Settings_Page.php:338
+#: src/Settings_Page/Settings_Page.php:382
 msgid "Invalid nonce."
 msgstr "Virheellinen nonce."
 
@@ -5261,7 +6023,7 @@ msgstr "Virheellinen nonce."
 msgid "Error loading field."
 msgstr "Virhe ladattaessa kenttää."
 
-#: includes/forms/form-user.php:337
+#: includes/forms/form-user.php:404
 msgid "<strong>Error</strong>: %s"
 msgstr "<strong>Virhe</strong>: %s"
 
@@ -5290,11 +6052,11 @@ msgid "Post Status"
 msgstr "Artikkelin tila"
 
 #: includes/acf-wp-functions.php:83
-#: includes/locations/class-acf-location-nav-menu.php:98
+#: includes/locations/class-acf-location-nav-menu.php:99
 msgid "Menus"
 msgstr "Valikot"
 
-#: includes/locations/class-acf-location-nav-menu.php:89
+#: includes/locations/class-acf-location-nav-menu.php:90
 msgid "Menu Locations"
 msgstr "Valikkosijainnit"
 
@@ -5366,7 +6128,7 @@ msgstr "Käyttäjälomake"
 msgid "Page Parent"
 msgstr "Sivun vanhempi"
 
-#: includes/locations/class-acf-location-current-user-role.php:86
+#: includes/locations/class-acf-location-current-user-role.php:87
 msgid "Super Admin"
 msgstr "Super pääkäyttäjä"
 
@@ -5387,7 +6149,7 @@ msgstr "Sivupohja"
 msgid "Post Category"
 msgstr "Artikkelin kategoria"
 
-#: includes/locations/class-acf-location-attachment.php:93
+#: includes/locations/class-acf-location-attachment.php:94
 msgid "All %s formats"
 msgstr "Kaikki %s muodot"
 
@@ -5395,7 +6157,7 @@ msgstr "Kaikki %s muodot"
 msgid "Attachment"
 msgstr "Liite"
 
-#: includes/validation.php:333
+#: includes/validation.php:335
 msgid "%s value is required"
 msgstr "%s arvo on pakollinen"
 
@@ -5499,7 +6261,7 @@ msgid "Categories"
 msgstr "Kategoriat"
 
 #: includes/admin/views/acf-field-group/options.php:195
-#: includes/admin/views/acf-post-type/advanced-settings.php:37
+#: includes/admin/views/acf-post-type/advanced-settings.php:43
 msgid "Page Attributes"
 msgstr "Sivun attribuutit"
 
@@ -5508,7 +6270,7 @@ msgid "Format"
 msgstr "Muoto"
 
 #: includes/admin/views/acf-field-group/options.php:193
-#: includes/admin/views/acf-post-type/advanced-settings.php:31
+#: includes/admin/views/acf-post-type/advanced-settings.php:37
 msgid "Author"
 msgstr "Kirjoittaja"
 
@@ -5517,13 +6279,13 @@ msgid "Slug"
 msgstr "Polkutunnus (slug)"
 
 #: includes/admin/views/acf-field-group/options.php:191
-#: includes/admin/views/acf-post-type/advanced-settings.php:36
+#: includes/admin/views/acf-post-type/advanced-settings.php:39
 msgid "Revisions"
 msgstr "Tarkastettu"
 
 #: includes/acf-wp-functions.php:75
 #: includes/admin/views/acf-field-group/options.php:190
-#: includes/admin/views/acf-post-type/advanced-settings.php:32
+#: includes/admin/views/acf-post-type/advanced-settings.php:41
 msgid "Comments"
 msgstr "Kommentit"
 
@@ -5532,7 +6294,7 @@ msgid "Discussion"
 msgstr "Keskustelu"
 
 #: includes/admin/views/acf-field-group/options.php:187
-#: includes/admin/views/acf-post-type/advanced-settings.php:35
+#: includes/admin/views/acf-post-type/advanced-settings.php:42
 msgid "Excerpt"
 msgstr "Katkelma"
 
@@ -5618,31 +6380,31 @@ msgstr "Avain"
 msgid "Order"
 msgstr "Järjestys"
 
-#: includes/admin/views/acf-field-group/field.php:331
+#: includes/admin/views/acf-field-group/field.php:336
 msgid "Close Field"
 msgstr "Sulje kenttä"
 
-#: includes/admin/views/acf-field-group/field.php:262
+#: includes/admin/views/acf-field-group/field.php:264
 msgid "id"
 msgstr "id"
 
-#: includes/admin/views/acf-field-group/field.php:246
+#: includes/admin/views/acf-field-group/field.php:248
 msgid "class"
 msgstr "class"
 
-#: includes/admin/views/acf-field-group/field.php:288
+#: includes/admin/views/acf-field-group/field.php:291
 msgid "width"
 msgstr "leveys"
 
-#: includes/admin/views/acf-field-group/field.php:282
+#: includes/admin/views/acf-field-group/field.php:285
 msgid "Wrapper Attributes"
 msgstr "Kääreen määritteet"
 
-#: includes/fields/class-acf-field.php:326
+#: includes/fields/class-acf-field.php:372
 msgid "Required"
 msgstr "Pakollinen?"
 
-#: includes/admin/views/acf-field-group/field.php:229
+#: includes/admin/views/acf-field-group/field.php:231
 msgid "Instructions"
 msgstr "Ohjeet"
 
@@ -5702,7 +6464,7 @@ msgid "Show this field group if"
 msgstr "Näytä tämä kenttäryhmä, jos"
 
 #: includes/admin/views/upgrade/upgrade.php:94
-#: includes/ajax/class-acf-ajax-upgrade.php:43
+#: includes/ajax/class-acf-ajax-upgrade.php:57
 msgid "No updates available."
 msgstr "Päivityksiä ei ole saatavilla."
 
@@ -5858,7 +6620,7 @@ msgid "Sync"
 msgstr "Synkronointi"
 
 #. translators: %s: field group title
-#: includes/admin/admin-internal-post-type-list.php:960
+#: includes/admin/admin-internal-post-type-list.php:962
 msgid "Select %s"
 msgstr "Valitse %s"
 
@@ -5872,11 +6634,11 @@ msgstr "Monista"
 msgid "Duplicate this item"
 msgstr "Monista tämä kohde"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:50
+#: includes/admin/views/acf-post-type/advanced-settings.php:60
 msgid "Supports"
 msgstr ""
 
-#: includes/admin/admin.php:388
+#: includes/admin/admin.php:399
 #: includes/admin/views/browse-fields-modal.php:112
 msgid "Documentation"
 msgstr ""
@@ -5885,7 +6647,7 @@ msgstr ""
 #: includes/admin/post-types/admin-post-types.php:115
 #: includes/admin/post-types/admin-taxonomies.php:114
 #: includes/admin/views/acf-field-group/options.php:258
-#: includes/admin/views/acf-post-type/advanced-settings.php:71
+#: includes/admin/views/acf-post-type/advanced-settings.php:82
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:123
 #: includes/admin/views/upgrade/network.php:37
 #: includes/admin/views/upgrade/network.php:48
@@ -5893,7 +6655,7 @@ msgid "Description"
 msgstr "Kuvaus"
 
 #: includes/admin/admin-internal-post-type-list.php:414
-#: includes/admin/admin-internal-post-type-list.php:832
+#: includes/admin/admin-internal-post-type-list.php:834
 msgid "Sync available"
 msgstr "Synkronointi saatavissa"
 
@@ -5929,32 +6691,32 @@ msgid "Upgrade Database"
 msgstr "Päivitä tietokanta"
 
 #: includes/admin/views/acf-field-group/options.php:188
-#: includes/admin/views/acf-post-type/advanced-settings.php:39
+#: includes/admin/views/acf-post-type/advanced-settings.php:40
 msgid "Custom Fields"
 msgstr "Lisäkentät"
 
-#: includes/admin/post-types/admin-field-group.php:609
+#: includes/admin/post-types/admin-field-group.php:612
 msgid "Move Field"
 msgstr "Siirrä kenttä"
 
-#: includes/admin/post-types/admin-field-group.php:602
-#: includes/admin/post-types/admin-field-group.php:606
+#: includes/admin/post-types/admin-field-group.php:605
+#: includes/admin/post-types/admin-field-group.php:609
 msgid "Please select the destination for this field"
 msgstr "Valitse kohde kentälle"
 
 #. translators: Confirmation message once a field has been moved to a different
 #. field group.
-#: includes/admin/post-types/admin-field-group.php:568
+#: includes/admin/post-types/admin-field-group.php:571
 msgid "The %1$s field can now be found in the %2$s field group"
 msgstr "Kenttä %1$s löytyy nyt kenttäryhmästä %2$s"
 
-#: includes/admin/post-types/admin-field-group.php:565
+#: includes/admin/post-types/admin-field-group.php:568
 msgid "Move Complete."
 msgstr "Siirto valmis."
 
 #: includes/admin/views/acf-field-group/field.php:62
 #: includes/admin/views/acf-field-group/options.php:230
-#: includes/admin/views/acf-post-type/advanced-settings.php:87
+#: includes/admin/views/acf-post-type/advanced-settings.php:98
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:139
 msgid "Active"
 msgstr "Käytössä"
@@ -5964,6 +6726,8 @@ msgid "Field Keys"
 msgstr "Kenttäavaimet"
 
 #: includes/admin/post-types/admin-field-group.php:180
+#: src/Settings_Page/Settings_Page.php:127
+#: src/Settings_Page/Settings_Page.php:515
 msgid "Settings"
 msgstr "Asetukset"
 
@@ -5976,8 +6740,8 @@ msgid "Null"
 msgstr "Tyhjä"
 
 #: includes/admin/post-types/admin-field-group.php:97
-#: includes/class-acf-internal-post-type.php:737
-#: includes/post-types/class-acf-field-group.php:355
+#: includes/class-acf-internal-post-type.php:745
+#: includes/post-types/class-acf-field-group.php:361
 msgid "copy"
 msgstr "kopio"
 
@@ -6040,7 +6804,7 @@ msgid "Field group updated."
 msgstr "Kenttäryhmä päivitetty."
 
 #: includes/admin/admin-tools.php:121
-#: includes/admin/views/global/navigation.php:264
+#: includes/admin/views/global/navigation.php:268
 #: includes/admin/views/tools/tools.php:18
 msgid "Tools"
 msgstr "Työkalut"
@@ -6087,32 +6851,32 @@ msgstr "Tuntematon"
 msgid "Field type does not exist"
 msgstr "Kenttätyyppi ei ole olemassa"
 
-#: includes/forms/form-front.php:228
+#: includes/forms/form-front.php:235
 msgid "Spam Detected"
 msgstr "Roskapostia havaittu"
 
-#: includes/forms/form-front.php:111
+#: includes/forms/form-front.php:118
 msgid "Post updated"
 msgstr "Artikkeli päivitetty"
 
-#: includes/forms/form-front.php:110
+#: includes/forms/form-front.php:117
 msgid "Update"
 msgstr "Päivitä"
 
-#: includes/forms/form-front.php:71
+#: includes/forms/form-front.php:78
 msgid "Validate Email"
 msgstr "Validoi sähköposti"
 
-#: includes/fields.php:336 includes/forms/form-front.php:63
+#: includes/fields.php:336 includes/forms/form-front.php:70
 msgid "Content"
 msgstr "Sisältö"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:30
-#: includes/forms/form-front.php:54
+#: includes/admin/views/acf-post-type/advanced-settings.php:33
+#: includes/forms/form-front.php:61
 msgid "Title"
 msgstr "Otsikko"
 
-#: includes/assets.php:385 includes/forms/form-comment.php:140
+#: includes/assets.php:385 includes/forms/form-comment.php:148
 msgid "Edit field group"
 msgstr "Muokkaa kenttäryhmää"
 
@@ -6156,7 +6920,7 @@ msgstr "Ei ole arvoa"
 msgid "Has any value"
 msgstr "On mitään arvoa"
 
-#: includes/admin/admin-internal-post-type.php:337
+#: includes/admin/admin-internal-post-type.php:338
 #: includes/admin/views/browse-fields-modal.php:82 includes/assets.php:359
 msgid "Cancel"
 msgstr "Peruuta"
@@ -6174,8 +6938,8 @@ msgstr "%d kenttää vaativat huomiota"
 msgid "1 field requires attention"
 msgstr "Yksi kenttä vaatii huomiota"
 
-#: includes/assets.php:376 includes/validation.php:267
-#: includes/validation.php:275
+#: includes/assets.php:376 includes/validation.php:269
+#: includes/validation.php:277
 msgid "Validation failed"
 msgstr "Lisäkentän validointi epäonnistui"
 
@@ -6195,7 +6959,7 @@ msgstr "Vähemmän tietoja"
 msgid "Expand Details"
 msgstr "Enemmän tietoja"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:479
+#: includes/admin/views/acf-post-type/advanced-settings.php:490
 #: includes/media.php:60
 msgid "Uploaded to this post"
 msgstr "Tähän kenttäryhmään ladatut kuvat"
@@ -6210,11 +6974,11 @@ msgctxt "verb"
 msgid "Edit"
 msgstr "Muokkaa"
 
-#: includes/assets.php:369
+#: includes/assets.php:369 src/Settings_Page/Settings_Page.php:532
 msgid "The changes you made will be lost if you navigate away from this page"
 msgstr "Tekemäsi muutokset menetetään, jos siirryt pois tältä sivulta"
 
-#: includes/api/api-helpers.php:3075
+#: includes/api/api-helpers.php:4335
 msgid "File type must be %s."
 msgstr "Tiedoston koko täytyy olla %s."
 
@@ -6223,55 +6987,55 @@ msgstr "Tiedoston koko täytyy olla %s."
 #: includes/admin/views/acf-field-group/conditional-logic.php:191
 #: includes/admin/views/acf-field-group/location-group.php:14
 #: includes/admin/views/acf-field-group/locations.php:43
-#: includes/api/api-helpers.php:3072
+#: includes/api/api-helpers.php:4332
 msgid "or"
 msgstr "tai"
 
-#: includes/api/api-helpers.php:3048
+#: includes/api/api-helpers.php:4308
 msgid "File size must not exceed %s."
 msgstr "Tiedoston koko ei saa ylittää %s."
 
-#: includes/api/api-helpers.php:3044
+#: includes/api/api-helpers.php:4304
 msgid "File size must be at least %s."
 msgstr "Tiedoston koko täytyy olla vähintään %s."
 
-#: includes/api/api-helpers.php:3031
+#: includes/api/api-helpers.php:4291
 msgid "Image height must not exceed %dpx."
 msgstr "Kuvan korkeus ei saa ylittää %dpx."
 
-#: includes/api/api-helpers.php:3027
+#: includes/api/api-helpers.php:4287
 msgid "Image height must be at least %dpx."
 msgstr "Kuvan korkeus täytyy olla vähintään %dpx."
 
-#: includes/api/api-helpers.php:3015
+#: includes/api/api-helpers.php:4275
 msgid "Image width must not exceed %dpx."
 msgstr "Kuvan leveys ei saa ylittää %dpx."
 
-#: includes/api/api-helpers.php:3011
+#: includes/api/api-helpers.php:4271
 msgid "Image width must be at least %dpx."
 msgstr "Kuvan leveys täytyy olla vähintään %dpx."
 
-#: includes/api/api-helpers.php:1445 includes/api/api-term.php:149
+#: includes/api/api-helpers.php:1787 includes/api/api-term.php:149
 msgid "(no title)"
 msgstr "(ei otsikkoa)"
 
-#: includes/api/api-helpers.php:790
+#: includes/api/api-helpers.php:893
 msgid "Full Size"
 msgstr "Täysikokoinen"
 
-#: includes/api/api-helpers.php:755
+#: includes/api/api-helpers.php:858
 msgid "Large"
 msgstr "Iso"
 
-#: includes/api/api-helpers.php:754
+#: includes/api/api-helpers.php:857
 msgid "Medium"
 msgstr "Keskikokoinen"
 
-#: includes/api/api-helpers.php:753
+#: includes/api/api-helpers.php:856
 msgid "Thumbnail"
 msgstr "Pienoiskuva"
 
-#: includes/acf-field-functions.php:868
+#: includes/acf-field-functions.php:979
 #: includes/admin/post-types/admin-field-group.php:95
 msgid "(no label)"
 msgstr "(ei nimiötä)"
@@ -6309,11 +7073,11 @@ msgstr "Lisää uusi valinta"
 msgid "Toggle All"
 msgstr "Valitse kaikki"
 
-#: includes/fields/class-acf-field-page_link.php:494
+#: includes/fields/class-acf-field-page_link.php:506
 msgid "Allow Archives URLs"
 msgstr "Salli arkistojen URL-osoitteita"
 
-#: includes/fields/class-acf-field-page_link.php:203
+#: includes/fields/class-acf-field-page_link.php:210
 msgid "Archives"
 msgstr "Arkistot"
 
@@ -6413,13 +7177,15 @@ msgctxt "No Terms"
 msgid "No %s"
 msgstr "Ei %s"
 
-#: includes/fields/class-acf-field-number.php:249
-msgid "Value must be equal to or lower than %d"
-msgstr "Arvon täytyy olla sama tai pienempi kuin %d"
+#. translators: %s: the maximum allowed value
+#: includes/fields/class-acf-field-number.php:251
+msgid "Value must be equal to or lower than %s"
+msgstr ""
 
-#: includes/fields/class-acf-field-number.php:244
-msgid "Value must be equal to or higher than %d"
-msgstr "Arvon täytyy olla sama tai suurempi kuin %d"
+#. translators: %s: the minimum allowed value
+#: includes/fields/class-acf-field-number.php:245
+msgid "Value must be equal to or higher than %s"
+msgstr ""
 
 #: includes/fields/class-acf-field-number.php:232
 msgid "Value must be a number"
@@ -6437,7 +7203,7 @@ msgstr "Tallenna 'muu'-kentän arvo kentän valinnaksi"
 msgid "Add 'other' choice to allow for custom values"
 msgstr "Lisää 'muu' vaihtoehto salliaksesi mukautettuja arvoja"
 
-#: includes/admin/views/global/navigation.php:212
+#: includes/admin/views/global/navigation.php:216
 msgid "Other"
 msgstr "Muu"
 
@@ -6652,7 +7418,7 @@ msgstr "Valitse väri"
 msgid "Default"
 msgstr "Oletus"
 
-#: includes/admin/views/acf-post-type/advanced-settings.php:98
+#: includes/admin/views/acf-post-type/advanced-settings.php:109
 #: includes/admin/views/acf-taxonomy/advanced-settings.php:150
 #: includes/fields/class-acf-field-color_picker.php:77
 msgid "Clear"
@@ -6877,8 +7643,8 @@ msgid "Button Group"
 msgstr "Painikeryhmä"
 
 #: includes/fields/class-acf-field-button-group.php:210
-#: includes/fields/class-acf-field-page_link.php:526
-#: includes/fields/class-acf-field-post_object.php:439
+#: includes/fields/class-acf-field-page_link.php:538
+#: includes/fields/class-acf-field-post_object.php:454
 #: includes/fields/class-acf-field-radio.php:243
 #: includes/fields/class-acf-field-select.php:408
 #: includes/fields/class-acf-field-taxonomy.php:726
@@ -6886,8 +7652,8 @@ msgstr "Painikeryhmä"
 msgid "Allow Null"
 msgstr "Salli tyhjä?"
 
-#: includes/fields/class-acf-field-page_link.php:280
-#: includes/fields/class-acf-field-post_object.php:261
+#: includes/fields/class-acf-field-page_link.php:289
+#: includes/fields/class-acf-field-post_object.php:273
 #: includes/fields/class-acf-field-taxonomy.php:890
 msgid "Parent"
 msgstr "Vanhempi"
@@ -6920,7 +7686,7 @@ msgstr "Vain graafinen"
 msgid "Visual & Text"
 msgstr "Graafinen ja teksti"
 
-#: includes/fields/class-acf-field-icon_picker.php:273
+#: includes/fields/class-acf-field-icon_picker.php:275
 #: includes/fields/class-acf-field-wysiwyg.php:333
 msgid "Tabs"
 msgstr "Välilehdet"
@@ -7019,95 +7785,95 @@ msgstr "Kentän oletusarvo"
 msgid "Text"
 msgstr "Teksti"
 
-#: includes/fields/class-acf-field-relationship.php:790
+#: includes/fields/class-acf-field-relationship.php:803
 msgid "%1$s requires at least %2$s selection"
 msgid_plural "%1$s requires at least %2$s selections"
 msgstr[0] "%1$s vaatii vähintään %2$s valinnan"
 msgstr[1] "%1$s vaatii vähintään %2$s valintaa"
 
-#: includes/fields/class-acf-field-post_object.php:409
-#: includes/fields/class-acf-field-relationship.php:653
+#: includes/fields/class-acf-field-post_object.php:424
+#: includes/fields/class-acf-field-relationship.php:665
 msgid "Post ID"
 msgstr "Artikkelin ID"
 
 #: includes/fields/class-acf-field-post_object.php:24
-#: includes/fields/class-acf-field-post_object.php:408
-#: includes/fields/class-acf-field-relationship.php:652
+#: includes/fields/class-acf-field-post_object.php:423
+#: includes/fields/class-acf-field-relationship.php:664
 msgid "Post Object"
 msgstr "Artikkeliolio"
 
-#: includes/fields/class-acf-field-relationship.php:685
+#: includes/fields/class-acf-field-relationship.php:697
 msgid "Maximum Posts"
 msgstr "Maksimimäärä artikkeleita"
 
-#: includes/fields/class-acf-field-relationship.php:675
+#: includes/fields/class-acf-field-relationship.php:687
 msgid "Minimum Posts"
 msgstr "Vähimmäismäärä artikkeleita"
 
 #: includes/admin/views/acf-field-group/options.php:196
-#: includes/admin/views/acf-post-type/advanced-settings.php:38
-#: includes/fields/class-acf-field-relationship.php:710
+#: includes/admin/views/acf-post-type/advanced-settings.php:36
+#: includes/fields/class-acf-field-relationship.php:722
 msgid "Featured Image"
 msgstr "Artikkelikuva"
 
-#: includes/fields/class-acf-field-relationship.php:706
+#: includes/fields/class-acf-field-relationship.php:718
 msgid "Selected elements will be displayed in each result"
 msgstr "Valitut elementit näytetään jokaisessa tuloksessa"
 
-#: includes/fields/class-acf-field-relationship.php:705
+#: includes/fields/class-acf-field-relationship.php:717
 msgid "Elements"
 msgstr "Elementit"
 
-#: includes/fields/class-acf-field-relationship.php:639
+#: includes/fields/class-acf-field-relationship.php:651
 #: includes/fields/class-acf-field-taxonomy.php:29
 #: includes/fields/class-acf-field-taxonomy.php:646
 #: includes/locations/class-acf-location-taxonomy.php:31
 msgid "Taxonomy"
 msgstr "Taksonomia"
 
-#: includes/fields/class-acf-field-relationship.php:638
+#: includes/fields/class-acf-field-relationship.php:650
 #: includes/locations/class-acf-location-post-type.php:31
 #: includes/post-types/class-acf-post-type.php:101
 msgid "Post Type"
 msgstr "Artikkelityyppi"
 
-#: includes/fields/class-acf-field-relationship.php:632
+#: includes/fields/class-acf-field-relationship.php:644
 msgid "Filters"
 msgstr "Suodattimet"
 
-#: includes/fields/class-acf-field-page_link.php:487
-#: includes/fields/class-acf-field-post_object.php:396
-#: includes/fields/class-acf-field-relationship.php:625
+#: includes/fields/class-acf-field-page_link.php:499
+#: includes/fields/class-acf-field-post_object.php:411
+#: includes/fields/class-acf-field-relationship.php:637
 msgid "All taxonomies"
 msgstr "Kaikki taksonomiat"
 
-#: includes/fields/class-acf-field-page_link.php:479
-#: includes/fields/class-acf-field-post_object.php:388
-#: includes/fields/class-acf-field-relationship.php:617
+#: includes/fields/class-acf-field-page_link.php:491
+#: includes/fields/class-acf-field-post_object.php:403
+#: includes/fields/class-acf-field-relationship.php:629
 msgid "Filter by Taxonomy"
 msgstr "Suodata taksonomian mukaan"
 
-#: includes/fields/class-acf-field-page_link.php:457
-#: includes/fields/class-acf-field-post_object.php:366
-#: includes/fields/class-acf-field-relationship.php:595
+#: includes/fields/class-acf-field-page_link.php:469
+#: includes/fields/class-acf-field-post_object.php:381
+#: includes/fields/class-acf-field-relationship.php:607
 msgid "All post types"
 msgstr "Kaikki artikkelityypit"
 
-#: includes/fields/class-acf-field-page_link.php:449
-#: includes/fields/class-acf-field-post_object.php:358
-#: includes/fields/class-acf-field-relationship.php:587
+#: includes/fields/class-acf-field-page_link.php:461
+#: includes/fields/class-acf-field-post_object.php:373
+#: includes/fields/class-acf-field-relationship.php:599
 msgid "Filter by Post Type"
 msgstr "Suodata tyypin mukaan"
 
-#: includes/fields/class-acf-field-relationship.php:487
+#: includes/fields/class-acf-field-relationship.php:499
 msgid "Search..."
 msgstr "Etsi..."
 
-#: includes/fields/class-acf-field-relationship.php:417
+#: includes/fields/class-acf-field-relationship.php:429
 msgid "Select taxonomy"
 msgstr "Valitse taksonomia"
 
-#: includes/fields/class-acf-field-relationship.php:409
+#: includes/fields/class-acf-field-relationship.php:421
 msgid "Select post type"
 msgstr "Valitse artikkelityyppi"
 
@@ -7128,48 +7894,48 @@ msgid "Relationship"
 msgstr "Suodata artikkeleita"
 
 #: includes/fields/class-acf-field-file.php:290
-#: includes/fields/class-acf-field-image.php:316
+#: includes/fields/class-acf-field-image.php:340
 msgid "Comma separated list. Leave blank for all types"
 msgstr "Erota pilkulla. Jätä tyhjäksi, jos haluat sallia kaikki tiedostyypit"
 
 #: includes/fields/class-acf-field-file.php:289
-#: includes/fields/class-acf-field-image.php:315
+#: includes/fields/class-acf-field-image.php:339
 msgid "Allowed File Types"
 msgstr "Sallitut tiedostotyypit"
 
 #: includes/fields/class-acf-field-file.php:277
-#: includes/fields/class-acf-field-image.php:279
+#: includes/fields/class-acf-field-image.php:303
 msgid "Maximum"
 msgstr "Maksimiarvo(t)"
 
 #: includes/fields/class-acf-field-file.php:153
 #: includes/fields/class-acf-field-file.php:269
 #: includes/fields/class-acf-field-file.php:281
-#: includes/fields/class-acf-field-image.php:270
-#: includes/fields/class-acf-field-image.php:306
+#: includes/fields/class-acf-field-image.php:294
+#: includes/fields/class-acf-field-image.php:330
 msgid "File size"
 msgstr "Tiedoston koko"
 
-#: includes/fields/class-acf-field-image.php:244
-#: includes/fields/class-acf-field-image.php:280
+#: includes/fields/class-acf-field-image.php:268
+#: includes/fields/class-acf-field-image.php:304
 msgid "Restrict which images can be uploaded"
 msgstr "Määritä millaisia kuvia voidaan ladata"
 
 #: includes/fields/class-acf-field-file.php:265
-#: includes/fields/class-acf-field-image.php:243
+#: includes/fields/class-acf-field-image.php:267
 msgid "Minimum"
 msgstr "Minimiarvo(t)"
 
 #: includes/fields/class-acf-field-file.php:235
-#: includes/fields/class-acf-field-image.php:209
+#: includes/fields/class-acf-field-image.php:233
 msgid "Uploaded to post"
 msgstr "Vain tähän artikkeliin ladatut"
 
 #: includes/fields/class-acf-field-file.php:234
-#: includes/fields/class-acf-field-image.php:208
-#: includes/locations/class-acf-location-attachment.php:82
+#: includes/fields/class-acf-field-image.php:232
+#: includes/locations/class-acf-location-attachment.php:83
 #: includes/locations/class-acf-location-comment.php:70
-#: includes/locations/class-acf-location-nav-menu.php:83
+#: includes/locations/class-acf-location-nav-menu.php:84
 #: includes/locations/class-acf-location-taxonomy.php:72
 #: includes/locations/class-acf-location-user-form.php:80
 #: includes/locations/class-acf-location-user-role.php:87
@@ -7178,28 +7944,28 @@ msgid "All"
 msgstr "Kaikki"
 
 #: includes/fields/class-acf-field-file.php:229
-#: includes/fields/class-acf-field-image.php:203
+#: includes/fields/class-acf-field-image.php:227
 msgid "Limit the media library choice"
 msgstr "Rajoita valintaa mediakirjastosta"
 
 #: includes/fields/class-acf-field-file.php:228
-#: includes/fields/class-acf-field-image.php:202
+#: includes/fields/class-acf-field-image.php:226
 msgid "Library"
 msgstr "Kirjasto"
 
-#: includes/fields/class-acf-field-image.php:335
+#: includes/fields/class-acf-field-image.php:359
 msgid "Preview Size"
 msgstr "Esikatselukuvan koko"
 
-#: includes/fields/class-acf-field-image.php:194
+#: includes/fields/class-acf-field-image.php:218
 msgid "Image ID"
 msgstr "Kuvan ID"
 
-#: includes/fields/class-acf-field-image.php:193
+#: includes/fields/class-acf-field-image.php:217
 msgid "Image URL"
 msgstr "Kuvan URL"
 
-#: includes/fields/class-acf-field-image.php:192
+#: includes/fields/class-acf-field-image.php:216
 msgid "Image Array"
 msgstr "Kuva"
 
@@ -7220,40 +7986,40 @@ msgstr "Määritä palautettu arvo front endiin"
 msgid "Return Value"
 msgstr "Palauta arvo"
 
-#: includes/fields/class-acf-field-image.php:164
+#: includes/fields/class-acf-field-image.php:188
 msgid "Add Image"
 msgstr "Lisää kuva"
 
-#: includes/fields/class-acf-field-image.php:164
+#: includes/fields/class-acf-field-image.php:188
 msgid "No image selected"
 msgstr "Ei kuvia valittu"
 
 #: includes/assets.php:358 includes/fields/class-acf-field-file.php:161
-#: includes/fields/class-acf-field-image.php:144
+#: includes/fields/class-acf-field-image.php:154
 #: includes/fields/class-acf-field-link.php:133
 msgid "Remove"
 msgstr "Poista"
 
 #: includes/admin/views/acf-field-group/field.php:99
 #: includes/fields/class-acf-field-file.php:159
-#: includes/fields/class-acf-field-image.php:142
+#: includes/fields/class-acf-field-image.php:152
 #: includes/fields/class-acf-field-link.php:133
 msgid "Edit"
 msgstr "Muokkaa"
 
-#: includes/fields/class-acf-field-image.php:72 includes/media.php:64
+#: includes/fields/class-acf-field-image.php:73 includes/media.php:64
 msgid "All images"
 msgstr "Kaikki kuvat"
 
-#: includes/fields/class-acf-field-image.php:71
+#: includes/fields/class-acf-field-image.php:72
 msgid "Update Image"
 msgstr "Päivitä kuva"
 
-#: includes/fields/class-acf-field-image.php:70
+#: includes/fields/class-acf-field-image.php:71
 msgid "Edit Image"
 msgstr "Muokkaa kuvaa"
 
-#: includes/fields/class-acf-field-image.php:69
+#: includes/fields/class-acf-field-image.php:70
 msgid "Select Image"
 msgstr "Valitse kuva"
 
@@ -7336,18 +8102,18 @@ msgstr "Sulje"
 msgid "Date Picker"
 msgstr "Päivämäärävalitsin"
 
-#: includes/fields/class-acf-field-image.php:247
-#: includes/fields/class-acf-field-image.php:283
-#: includes/fields/class-acf-field-oembed.php:249
+#: includes/fields/class-acf-field-image.php:271
+#: includes/fields/class-acf-field-image.php:307
+#: includes/fields/class-acf-field-oembed.php:282
 msgid "Width"
 msgstr "Leveys"
 
-#: includes/fields/class-acf-field-oembed.php:246
-#: includes/fields/class-acf-field-oembed.php:258
+#: includes/fields/class-acf-field-oembed.php:279
+#: includes/fields/class-acf-field-oembed.php:291
 msgid "Embed Size"
 msgstr "Upotuksen koko"
 
-#: includes/fields/class-acf-field-oembed.php:206
+#: includes/fields/class-acf-field-oembed.php:239
 msgid "Enter URL"
 msgstr "Syötä URL"
 
@@ -7404,13 +8170,13 @@ msgstr "Viesti"
 
 #: includes/assets.php:357 includes/fields/class-acf-field-true_false.php:88
 #: includes/fields/class-acf-field-true_false.php:184
-#: src/Site_Health/Site_Health.php:284 src/Site_Health/Site_Health.php:346
+#: src/Site_Health/Site_Health.php:395 src/Site_Health/Site_Health.php:459
 msgid "No"
 msgstr "Ei"
 
 #: includes/assets.php:356 includes/fields/class-acf-field-true_false.php:85
 #: includes/fields/class-acf-field-true_false.php:168
-#: src/Site_Health/Site_Health.php:283 src/Site_Health/Site_Health.php:346
+#: src/Site_Health/Site_Health.php:394 src/Site_Health/Site_Health.php:459
 msgid "Yes"
 msgstr "Kyllä"
 
@@ -7455,9 +8221,9 @@ msgid "Customize the map height"
 msgstr "Kartan korkeuden mukauttaminen"
 
 #: includes/fields/class-acf-field-google-map.php:230
-#: includes/fields/class-acf-field-image.php:258
-#: includes/fields/class-acf-field-image.php:294
-#: includes/fields/class-acf-field-oembed.php:261
+#: includes/fields/class-acf-field-image.php:282
+#: includes/fields/class-acf-field-image.php:318
+#: includes/fields/class-acf-field-oembed.php:294
 msgid "Height"
 msgstr "Korkeus"
 
@@ -7492,7 +8258,7 @@ msgid "Clear location"
 msgstr "Tyhjennä paikkatieto"
 
 #: includes/fields/class-acf-field-google-map.php:159
-#: includes/fields/class-acf-field-relationship.php:637
+#: includes/fields/class-acf-field-relationship.php:649
 msgid "Search"
 msgstr "Etsi"
 
@@ -7513,10 +8279,10 @@ msgstr "Sivupohjan funktioiden palauttama päivämäärän muoto"
 #: includes/fields/class-acf-field-color_picker.php:225
 #: includes/fields/class-acf-field-date_picker.php:211
 #: includes/fields/class-acf-field-date_time_picker.php:199
-#: includes/fields/class-acf-field-icon_picker.php:296
-#: includes/fields/class-acf-field-image.php:186
-#: includes/fields/class-acf-field-post_object.php:403
-#: includes/fields/class-acf-field-relationship.php:647
+#: includes/fields/class-acf-field-icon_picker.php:298
+#: includes/fields/class-acf-field-image.php:210
+#: includes/fields/class-acf-field-post_object.php:418
+#: includes/fields/class-acf-field-relationship.php:659
 #: includes/fields/class-acf-field-select.php:371
 #: includes/fields/class-acf-field-time_picker.php:130
 #: includes/fields/class-acf-field-user.php:104
@@ -7549,92 +8315,93 @@ msgid "Time Picker"
 msgstr "Kellonaikavalitsin"
 
 #. translators: counts for inactive field groups
-#: acf.php:577
+#: acf.php:592
 msgid "Inactive <span class=\"count\">(%s)</span>"
 msgid_plural "Inactive <span class=\"count\">(%s)</span>"
 msgstr[0] "Poistettu käytöstä <span class=\"count\">(%s)</span>"
 msgstr[1] "Poistettu käytöstä <span class=\"count\">(%s)</span>"
 
-#: acf.php:538
+#: acf.php:553
 msgid "No Fields found in Trash"
 msgstr "Kenttiä ei löytynyt roskakorista"
 
-#: acf.php:537
+#: acf.php:552
 msgid "No Fields found"
 msgstr "Ei löytynyt kenttiä"
 
-#: acf.php:536
+#: acf.php:551
 msgid "Search Fields"
 msgstr "Etsi kenttiä"
 
-#: acf.php:535
+#: acf.php:550
 msgid "View Field"
 msgstr "Näytä kenttä"
 
-#: acf.php:534 includes/admin/views/acf-field-group/fields.php:123
+#: acf.php:549 includes/admin/views/acf-field-group/fields.php:124
 msgid "New Field"
 msgstr "Uusi kenttä"
 
-#: acf.php:533
+#: acf.php:548
 msgid "Edit Field"
 msgstr "Muokkaa kenttää"
 
-#: acf.php:532
+#: acf.php:547
 msgid "Add New Field"
 msgstr "Lisää uusi kenttä"
 
-#: acf.php:530
+#: acf.php:545
 msgid "Field"
 msgstr "Kenttä"
 
-#: acf.php:529 includes/admin/post-types/admin-field-group.php:179
+#: acf.php:544 includes/admin/post-types/admin-field-group.php:179
 #: includes/admin/post-types/admin-field-groups.php:98
 #: includes/admin/views/acf-field-group/fields.php:42
 msgid "Fields"
 msgstr "Kentät"
 
-#: acf.php:504
+#: acf.php:519
 msgid "No Field Groups found in Trash"
 msgstr "Kenttäryhmiä ei löytynyt roskakorista"
 
-#: acf.php:503
+#: acf.php:518
 msgid "No Field Groups found"
 msgstr "Kenttäryhmiä ei löytynyt"
 
-#: acf.php:502
+#: acf.php:517
 msgid "Search Field Groups"
 msgstr "Etsi kenttäryhmiä"
 
-#: acf.php:501
+#: acf.php:516
 msgid "View Field Group"
 msgstr "Katso kenttäryhmää"
 
-#: acf.php:500
+#: acf.php:515
 msgid "New Field Group"
 msgstr "Lisää uusi kenttäryhmä"
 
-#: acf.php:499
+#: acf.php:514
 msgid "Edit Field Group"
 msgstr "Muokkaa kenttäryhmää"
 
-#: acf.php:498
+#: acf.php:513
 msgid "Add New Field Group"
 msgstr "Lisää uusi kenttäryhmä"
 
-#: acf.php:497 acf.php:531
-#: includes/admin/views/acf-post-type/advanced-settings.php:233
+#: acf.php:512 acf.php:546
+#: includes/admin/views/acf-post-type/advanced-settings.php:244
 #: includes/post-types/class-acf-post-type.php:102
 #: includes/post-types/class-acf-taxonomy.php:101
 msgid "Add New"
 msgstr "Lisää uusi"
 
-#: acf.php:496
+#: acf.php:511
 msgid "Field Group"
 msgstr "Kenttäryhmä"
 
-#: acf.php:495 includes/admin/post-types/admin-field-groups.php:61
+#: acf.php:510 includes/admin/post-types/admin-field-groups.php:61
 #: includes/admin/post-types/admin-post-types.php:118
 #: includes/admin/post-types/admin-taxonomies.php:117
+#: src/Settings_Page/Settings_Page.php:512
 msgid "Field Groups"
 msgstr "Kenttäryhmät"
 
@@ -7650,7 +8417,7 @@ msgid "https://www.advancedcustomfields.com"
 msgstr "http://www.advancedcustomfields.com"
 
 #. Plugin Name of the plugin
-#: acf.php acf.php:341
+#: acf.php acf.php:353
 msgid "Advanced Custom Fields"
 msgstr "Advanced Custom Fields"
 
@@ -7913,8 +8680,6 @@ msgid "Add New Layout"
 msgstr "Lisää uusi asettelu"
 
 #: pro/fields/class-acf-field-flexible-content.php:564
-#, fuzzy
-#| msgid "Add layout"
 msgid "Add Layout"
 msgstr "Lisää asettelu"
 
@@ -8038,22 +8803,9 @@ msgstr "Lisää loppuun"
 msgid "Prepend to the beginning"
 msgstr "Lisää alkuun"
 
-#: pro/fields/class-acf-field-repeater.php:66,
-#: pro/fields/class-acf-field-repeater.php:463
-#, fuzzy
-#| msgid "Minimum rows reached ({min} rows)"
-msgid "Minimum rows not reached ({min} rows)"
-msgstr "Pienin määrä rivejä saavutettu ({min} riviä)"
-
 #: pro/fields/class-acf-field-repeater.php:67
 msgid "Maximum rows reached ({max} rows)"
 msgstr "Suurin määrä rivejä saavutettu ({max} riviä)"
-
-#: pro/fields/class-acf-field-repeater.php:68
-#, fuzzy
-#| msgid "Error loading field."
-msgid "Error loading page"
-msgstr "Virhe ladattaessa kenttää."
 
 #: pro/fields/class-acf-field-repeater.php:69
 msgid "Order will be assigned upon save"
@@ -8062,18 +8814,6 @@ msgstr ""
 #: pro/fields/class-acf-field-repeater.php:196
 msgid "Useful for fields with a large number of rows."
 msgstr ""
-
-#: pro/fields/class-acf-field-repeater.php:207
-#, fuzzy
-#| msgid "Posts Page"
-msgid "Rows Per Page"
-msgstr "Artikkelit -sivu"
-
-#: pro/fields/class-acf-field-repeater.php:208
-#, fuzzy
-#| msgid "Select the taxonomy to be displayed"
-msgid "Set the number of rows to be displayed on a page."
-msgstr "Valitse taksonomia, joka näytetään"
 
 #: pro/fields/class-acf-field-repeater.php:240
 msgid "Minimum Rows"
@@ -8091,21 +8831,9 @@ msgstr "Piilotettu"
 msgid "Select a sub field to show when row is collapsed"
 msgstr "Valitse alakenttä, joka näytetään, kun rivi on piilotettu"
 
-#: pro/fields/class-acf-field-repeater.php:1060
-#, fuzzy
-#| msgid "Invalid field group ID."
-msgid "Invalid field key or name."
-msgstr "Virheellinen kenttäryhmän tunnus."
-
 #: pro/fields/class-acf-field-repeater.php:1069
 msgid "There was an error retrieving the field."
 msgstr ""
-
-#: pro/fields/class-acf-repeater-table.php:369
-#, fuzzy
-#| msgid "Drag to reorder"
-msgid "Click to reorder"
-msgstr "Muuta järjestystä vetämällä ja pudottamalla"
 
 #: pro/fields/class-acf-repeater-table.php:402
 msgid "Add row"
@@ -8118,50 +8846,6 @@ msgstr "Monista rivi"
 #: pro/fields/class-acf-repeater-table.php:404
 msgid "Remove row"
 msgstr "Poista rivi"
-
-#: pro/fields/class-acf-repeater-table.php:448,
-#: pro/fields/class-acf-repeater-table.php:465,
-#: pro/fields/class-acf-repeater-table.php:466
-#, fuzzy
-#| msgid "Current User"
-msgid "Current Page"
-msgstr "Nykyinen käyttäjä"
-
-#: pro/fields/class-acf-repeater-table.php:456,
-#: pro/fields/class-acf-repeater-table.php:457
-#, fuzzy
-#| msgid "Front Page"
-msgid "First Page"
-msgstr "Etusivu"
-
-#: pro/fields/class-acf-repeater-table.php:460,
-#: pro/fields/class-acf-repeater-table.php:461
-#, fuzzy
-#| msgid "Posts Page"
-msgid "Previous Page"
-msgstr "Artikkelit -sivu"
-
-#. translators: 1: Current page, 2: Total pages.
-#: pro/fields/class-acf-repeater-table.php:470
-#, fuzzy
-#| msgid "%1$s is not one of %2$s"
-msgctxt "paging"
-msgid "%1$s of %2$s"
-msgstr "%1$s ei ole yksi näistä: %2$s"
-
-#: pro/fields/class-acf-repeater-table.php:477,
-#: pro/fields/class-acf-repeater-table.php:478
-#, fuzzy
-#| msgid "Front Page"
-msgid "Next Page"
-msgstr "Etusivu"
-
-#: pro/fields/class-acf-repeater-table.php:481,
-#: pro/fields/class-acf-repeater-table.php:482
-#, fuzzy
-#| msgid "Posts Page"
-msgid "Last Page"
-msgstr "Artikkelit -sivu"
 
 #: pro/locations/class-acf-location-block.php:71
 msgid "No block types exist"
@@ -8230,8 +8914,6 @@ msgid "Check For Updates"
 msgstr ""
 
 #: pro/admin/views/html-settings-updates.php:121
-#, fuzzy
-#| msgid "Please enter your license key above to unlock updates"
 msgid "Enter your license key to unlock updates"
 msgstr "Syötä lisenssiavain saadaksesi päivityksiä"
 

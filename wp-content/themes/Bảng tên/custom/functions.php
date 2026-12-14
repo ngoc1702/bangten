@@ -4,70 +4,72 @@
 add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption' ) );
 
 // Thêm ACF Trang chủ Configuration
+include('section-order.php');
 include('acf-trangchu.php');
 include('acf-lien-he.php');
-include('acf-hoi-dap.php');
+include('acf-ve-chung-toi.php');
 include('acf-tin-tuc.php');
 include('acf-san-pham.php');
 include('product-page.php');
 include('product-category-page.php');
 include('product-catalog.php');
+include('footer-widgets.php');
 
-// Use the full content area and a 16-product page on the shop archive.
-add_filter( 'genesis_site_layout', 'electrolux_shop_layout', 99 );
-function electrolux_shop_layout( $layout ) {
-	return function_exists( 'is_shop' ) && is_shop() ? 'full-width-content' : $layout;
+/**
+ * Site scripts: shared behaviour everywhere, slick only where the homepage sliders live.
+ * Both load in the footer so they never block rendering.
+ */
+add_action( 'wp_enqueue_scripts', 'caia_enqueue_site_scripts' );
+function caia_enqueue_site_scripts() {
+	$dir  = get_stylesheet_directory();
+	$url  = get_stylesheet_directory_uri();
+	$deps = array( 'jquery' );
+
+	if ( is_page_template( 'page-trangchu.php' ) || is_page_template( 'page-ve-chung-toi.php' ) ) {
+		wp_enqueue_script( 'caia-slick', $url . '/custom/js/slick.js', array( 'jquery' ), filemtime( $dir . '/custom/js/slick.js' ), true );
+		$deps[] = 'caia-slick';
+	}
+
+	wp_enqueue_script( 'caia-site', $url . '/assets/js/site.js', $deps, filemtime( $dir . '/assets/js/site.js' ), true );
 }
 
-add_filter( 'loop_shop_per_page', 'electrolux_shop_per_page', 99 );
-function electrolux_shop_per_page( $per_page ) {
-	return is_shop() ? 16 : $per_page;
+/** Re-register the child stylesheet with a file-time version so edits bust the cache. */
+add_action( 'wp_enqueue_scripts', 'caia_enqueue_child_style', 100 );
+function caia_enqueue_child_style() {
+	$path = get_stylesheet_directory() . '/style.css';
+	wp_dequeue_style( 'caia' );
+	wp_deregister_style( 'caia' );
+	wp_enqueue_style( 'caia', get_stylesheet_uri(), array(), filemtime( $path ) );
 }
 
-add_action( 'wp', 'electrolux_configure_shop_archive' );
-function electrolux_configure_shop_archive() {
-	if ( ! function_exists( 'is_shop' ) || ! is_shop() ) {
+/**
+ * The site has no cart or checkout: drop WooCommerce's cart scripts and block styles,
+ * and keep its stylesheets only on WooCommerce pages. Hover zoom is disabled, so skip its script too.
+ */
+// Runs at print time because WooCommerce enqueues some of these after wp_enqueue_scripts.
+add_action( 'wp_print_styles', 'caia_trim_woocommerce_assets', 100 );
+add_action( 'wp_print_scripts', 'caia_trim_woocommerce_assets', 100 );
+add_action( 'wp_print_footer_scripts', 'caia_trim_woocommerce_assets', 1 );
+function caia_trim_woocommerce_assets() {
+	if ( is_admin() || ! function_exists( 'is_woocommerce' ) ) {
 		return;
 	}
 
-	remove_action( 'woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10 );
-	add_filter( 'body_class', function ( $classes ) {
-		$classes[] = 'electrolux-shop';
-		return $classes;
-	} );
-}
+	// Handles cover both older names and the wc- prefixed ones used since WooCommerce 9.
+	$scripts = array( 'wc-add-to-cart', 'wc-cart-fragments', 'zoom', 'wc-zoom' );
+	$styles  = array( 'wc-blocks-style' );
 
+	if ( ! ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) ) {
+		$scripts = array_merge( $scripts, array( 'woocommerce', 'jquery-blockui', 'wc-jquery-blockui', 'js-cookie', 'wc-js-cookie', 'sourcebuster-js', 'wc-order-attribution' ) );
+		$styles  = array_merge( $styles, array( 'woocommerce-general', 'woocommerce-layout', 'woocommerce-smallscreen', 'woocommerce-inline' ) );
+	}
 
-// Thêm caiajs
-include('js/caiajs.php');
-
-// Thêm jquery
-add_action('wp_enqueue_scripts', 'caia_add_scripts_homes');
-function caia_add_scripts_homes(){
-	wp_enqueue_script('caia-slick', CHILD_URL.'/custom/js/slick.js', array('jquery'));
-}
-
-function add_swiper_webcomponent_script() {
-    echo '<script type="module">
-      import "https://cdn.jsdelivr.net/npm/swiper@11/swiper-element-bundle.min.js";
-    </script>';
-}
-add_action('wp_footer', 'add_swiper_webcomponent_script');
-
-
-add_action('wp_enqueue_scripts', 'custom_override_style', 100);
-function custom_override_style() {
-    // Đảm bảo đúng với theme con
-    $style_path = get_stylesheet_directory() . '/style.css';
-    $version = file_exists($style_path) ? filemtime($style_path) : time();
-
-    // Handle thực tế (cập nhật lại nếu bạn tìm thấy tên khác sau bước kiểm tra)
-    $handle = 'caia';
-
-    // Gỡ bỏ và thêm lại
-    wp_dequeue_style($handle);
-    wp_deregister_style($handle);
-    wp_enqueue_style($handle, get_stylesheet_uri(), array(), $version);
+	foreach ( $scripts as $handle ) {
+		wp_dequeue_script( $handle );
+	}
+	foreach ( $styles as $handle ) {
+		wp_dequeue_style( $handle );
+	}
 }
 
 add_action( 'wp_enqueue_scripts', 'caia_enqueue_home_page_style', 120 );
@@ -87,36 +89,20 @@ function caia_enqueue_mobile_styles() {
 }
 
 /** Uploaded banner shared by the FAQ, news and contact templates. */
+function caia_home_icon_html() {
+	return '<img class="breadcrumb-home" src="' . esc_url( get_stylesheet_directory_uri() . '/images/home.svg' ) . '" width="20" height="20" alt="Trang chủ">';
+}
+
+/** Breadcrumb đơn giản (icon nhà » tên trang), dùng thay banner cho các template Tin tức, Liên hệ... */
 function caia_render_page_banner( $title, $image_id = 0 ) {
 	?>
-	<header class="page-banner">
-		<?php if ( $image_id ) : ?><?php echo wp_get_attachment_image( $image_id, 'full', false, array( 'class' => 'page-banner__image', 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'eager' ) ); ?><?php endif; ?>
-		<div class="page-banner__inner">
-			<h1><?php echo esc_html( $title ); ?></h1>
-			<nav class="page-banner__breadcrumb" aria-label="Đường dẫn"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a><span aria-hidden="true">»</span><span aria-current="page"><?php echo esc_html( $title ); ?></span></nav>
-		</div>
-	</header>
+	<div class="breadcrumb">
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Trang chủ"><?php echo caia_home_icon_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<span class="label" aria-hidden="true">»</span>
+		<span class="breadcrumb-current" aria-current="page"><?php echo esc_html( $title ); ?></span>
+	</div>
 	<?php
 }
-
-add_action( 'wp_enqueue_scripts', 'caia_enqueue_quotation_assets', 120 );
-function caia_enqueue_quotation_assets() {
-	if ( ! is_page_template( 'page-bao-gia.php' ) ) {
-		return;
-	}
-
-	$css_path = get_stylesheet_directory() . '/assets/css/bao-gia.css';
-
-	if ( file_exists( $css_path ) ) {
-		wp_enqueue_style(
-			'caia-bao-gia',
-			get_stylesheet_directory_uri() . '/assets/css/bao-gia.css',
-			array( 'caia' ),
-			filemtime( $css_path )
-		);
-	}
-}
-
 
 add_action( 'wp_enqueue_scripts', 'caia_enqueue_scroll_reveal_assets', 140 );
 /**
@@ -152,6 +138,7 @@ function caia_enqueue_scroll_reveal_assets() {
 add_filter('upload_mimes', 'caia_mime_types', 1, 1);
 function caia_mime_types($mime_types){  
 	$mime_types['svg'] = 'image/svg+xml';
+	$mime_types['json'] = 'application/json';
 	$mime_types['webp'] = 'image/webp';
 	return $mime_types;
 }
@@ -214,15 +201,16 @@ function caia_add_html_widget_title( $title ) {
 	return $title;
 }
 
-// Thêm font
-add_action('wp_head','caia_add_font_website');
-function caia_add_font_website(){
+
+/** Geist is the only web font used (one variable-font request); FontAwesome solid is preloaded because icons appear above the fold. */
+add_action( 'wp_head', 'caia_add_font_website', 1 );
+function caia_add_font_website() {
 	?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+	<link rel="preload" href="<?php echo esc_url( CHILD_URL . '/assets/fontawesome/webfonts/fa-solid-900.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 	<?php
 }
 
@@ -232,17 +220,6 @@ genesis_register_sidebar(
 		'name'			=> 'Toàn bộ - Thanh trên header',
 	)
 );
-
-add_action( 'widgets_init', 'caia_register_header_main_widget_area' );
-function caia_register_header_main_widget_area() {
-	genesis_register_widget_area(
-		array(
-			'id'          => 'header-main',
-			'name'        => __( 'Header Main', 'genesis' ),
-			'description' => __( 'The main header menu widget area.', 'genesis' ),
-		)
-	);
-}
 
 add_action( 'widgets_init', 'caia_order_header_widget_areas', 100 );
 function caia_order_header_widget_areas() {
@@ -254,7 +231,7 @@ function caia_order_header_widget_areas() {
 
 	$ordered_sidebars = array();
 
-	foreach ( array( 'header-menusub', 'header-right', 'header-main' ) as $sidebar_id ) {
+	foreach ( array( 'header-menusub', 'header-right' ) as $sidebar_id ) {
 		if ( isset( $wp_registered_sidebars[ $sidebar_id ] ) ) {
 			$ordered_sidebars[ $sidebar_id ] = $wp_registered_sidebars[ $sidebar_id ];
 		}
@@ -269,10 +246,6 @@ function caia_has_header_menusub() {
 
 add_filter( 'body_class', function( $classes ) {
 	$classes[] = 'caia-header-layout';
-	if ( is_active_sidebar( 'header-main' ) ) {
-		$classes[] = 'has-header-main';
-	}
-
 	if ( caia_has_header_menusub() ) {
 		$classes[] = 'has-header-menusub';
 	}
@@ -298,18 +271,16 @@ function caia_render_three_row_header() {
 		get_search_form();
 	}
 	echo '</div></div>';
-
-	if ( is_active_sidebar( 'header-main' ) ) {
-		echo '<nav class="header-main-widget-area" aria-label="Danh mục sản phẩm">';
-		dynamic_sidebar( 'header-main' );
-		echo '</nav>';
-	}
 }
 
 // Make the hotline saved in the Text widget callable without changing its content.
 add_filter( 'widget_text_content', 'caia_header_hotline_link', 20, 3 );
 function caia_header_hotline_link( $text, $instance, $widget ) {
 	$sidebars = wp_get_sidebars_widgets();
+	if ( in_array( $widget->id, $sidebars['header-menusub'] ?? array(), true ) && ! preg_match( '~<a\b~i', $text ) && preg_match( '~<p\b[^>]*>\s*(\+?\d[\d\s.()-]{7,}\d)\s*</p>~u', $text, $matches ) ) {
+		$phone = preg_replace( '/[^\d+]/', '', $matches[1] );
+		return '<a class="header-hotline" href="' . esc_url( 'tel:' . $phone ) . '">' . $text . '</a>';
+	}
 	if ( ! in_array( $widget->id, $sidebars['header-right'] ?? array(), true ) ) {
 		return $text;
 	}
@@ -326,58 +297,39 @@ function caia_header_hotline_link( $text, $instance, $widget ) {
 
 add_action( 'wp_enqueue_scripts', 'caia_enqueue_header_assets', 160 );
 function caia_enqueue_header_assets() {
-	foreach ( array( 'css/header.css', 'js/header.js' ) as $asset ) {
-		$path = get_stylesheet_directory() . '/assets/' . $asset;
-		$url  = get_stylesheet_directory_uri() . '/assets/' . $asset;
-		if ( substr( $asset, -4 ) === '.css' ) {
-			wp_enqueue_style( 'caia-header', $url, array( 'caia' ), filemtime( $path ) );
-		} else {
-			wp_enqueue_script( 'caia-header', $url, array( 'jquery' ), filemtime( $path ), true );
-		}
-	}
+	$path = get_stylesheet_directory() . '/assets/js/header.js';
+	wp_enqueue_script( 'caia-header', get_stylesheet_directory_uri() . '/assets/js/header.js', array(), filemtime( $path ), true );
 }
 
-genesis_register_sidebar( 
-	array(
-		'id'			=> 'nhantuvan',
-		'name'			=> 'Toàn bộ - Nhận tư vấn',
-		'description' => 'Thêm widget Văn bản (tiêu đề và mô tả) trước, Fluent Forms Widget sau. Form gồm Họ tên và Số điện thoại trong một container 2 cột, Địa chỉ ở hàng tiếp theo và nút Nhận tư vấn.',
-	)
-);
+// Measure the real header height as soon as it is parsed, so the first paint does not
+// use the 172px CSS fallback (footer header.js runs too late and caused a visible gap).
+add_action( 'genesis_after_header', 'caia_inline_header_height', 99 );
+function caia_inline_header_height() {
+	?>
+	<script>(function(){var h=document.querySelector('.site-header'),t=document.querySelector('.header-menusub-widget-area');if(!h)return;var s=document.documentElement.style;s.setProperty('--caia-header-height',Math.ceil(h.getBoundingClientRect().height+(t?t.getBoundingClientRect().height:0))+'px');s.setProperty('--caia-topbar-height',(t?t.offsetHeight:0)+'px');})();</script>
+	<?php
+}
 
-
-genesis_register_sidebar( 
+genesis_register_sidebar(
 	array(
 		'id'			=> 'content-bfooter',
-		'description'	=> 'Dùng 3 widget Văn bản theo thứ tự: (1) Logo và thông tin Bửu Liên, (2) Liên kết, (3) Mạng xã hội và nút liên hệ. Có thể chèn ảnh để thay icon trong từng widget.',
 		'name'			=> 'Toàn bộ - Nội dung trước chân trang',
 	)
 );
 
-genesis_register_sidebar( 
+genesis_register_sidebar(
 	array(
 		'id'			=> 'content-footer',
-		'description' => 'Liên kết cuối trang và thông tin bản quyền. Sửa trực tiếp trong widget Văn bản.',
 		'name'			=> 'Toàn bộ - Nội dung chân trang',
 	)
 );
 
-genesis_register_sidebar( 
+genesis_register_sidebar(
 	array(
 		'id'			=> 'content-fix',
 		'name'			=> 'Toàn bộ - Nội dung cố định',
 	)
 );
-
-add_action('genesis_before_footer','caia_add_contactus', 7);
-function caia_add_contactus(){
-	if( is_active_sidebar( 'nhantuvan' ) ){
-		echo '<div class="nhantuvan section"><div class="wrap">';
-			dynamic_sidebar( 'nhantuvan' );
-		echo '</div></div>';
-	}
-}
-
 
 remove_action('genesis_footer','genesis_do_footer');
 add_action('genesis_footer','caia_add_content_footer');
@@ -387,38 +339,7 @@ function caia_add_content_footer(){
 	}
 }
 
-add_action('genesis_before_footer','caia_add_content_after_footer',8);
-function caia_add_content_after_footer(){
-	echo '<div data-reveal="fade-up" class="content-contact section"><div class="wrap">';
-		dynamic_sidebar( 'Toàn bộ - Liên hệ tư vấn' );
-	echo '</div></div>';
-}
-
-add_action('genesis_before_footer','caia_add_content_cta',9);
-function caia_add_content_cta(){
-	if( is_active_sidebar( 'content-cta' ) ){
-		echo '<div class="content-cta section"><div class="wrap">';
-			dynamic_sidebar( 'content-cta' );
-		echo '</div></div>';
-	}
-}
-
 add_action('genesis_before_footer','caia_add_content_after_footer2');
-// Emphasize contact labels in footer Text widgets without changing their saved content.
-add_filter( 'widget_text_content', 'caia_footer_contact_labels', 20, 3 );
-function caia_footer_contact_labels( $text, $instance, $widget ) {
-	$sidebars = wp_get_sidebars_widgets();
-	if ( ! in_array( $widget->id, $sidebars['content-bfooter'] ?? array(), true ) ) {
-		return $text;
-	}
-
-	return preg_replace(
-		'/(<p\b[^>]*>\s*)(Trụ sở:|Email:|Hotline:|Các trạm bảo hành[^<:]*:)/u',
-		'$1<strong>$2</strong>',
-		$text
-	);
-}
-
 function caia_add_content_after_footer2(){
 	if( is_active_sidebar( 'content-bfooter' ) ){
 		echo '<div class="before_footer section"><div class="wrap"><div class="wrap-section">';
@@ -430,8 +351,11 @@ function caia_add_content_after_footer2(){
 add_action('genesis_after_footer','caia_add_content_fix');
 function caia_add_content_fix(){
 	if( is_active_sidebar( 'content-fix' ) ){
+		// The fixed contact stack includes its own always-visible back-to-top button.
+		remove_action( 'genesis_after_footer', 'caia_show_back_to_top' );
 		echo '<div class="content-fix">';
-			dynamic_sidebar( 'Toàn bộ - Nội dung cố định' );		
+			dynamic_sidebar( 'content-fix' );
+			echo '<button type="button" class="content-fix__top" aria-label="Lên đầu trang" title="Lên đầu trang"><span aria-hidden="true"></span></button>';
 		echo '</div>';
 	}
 }
@@ -498,7 +422,7 @@ add_filter( 'body_class', 'caia_breadcrumb_body_class' );
 
 /** Remove the default "You are here:" text from Genesis breadcrumbs. */
 function caia_breadcrumb_args( $args ) {
-	$args['home'] = 'Trang chủ';
+	$args['home'] = caia_home_icon_html();
 
 	if ( isset( $args['labels'] ) && is_array( $args['labels'] ) ) {
 		$args['labels']['prefix'] = '';
@@ -617,10 +541,10 @@ function additional_fields (){
 
 // Lưu nội dung comment 
 add_action( 'comment_post', 'save_comment_meta_data' );
-function save_comment_meta_data( $comment_id ){
-	if ( ( isset( $_POST['phone'] ) ) && ( $_POST['phone'] != '') )
-	$phone = wp_filter_nohtml_kses($_POST['phone']);
-	add_comment_meta( $comment_id, 'phone', $phone );
+function save_comment_meta_data( $comment_id ) {
+	if ( ! empty( $_POST['phone'] ) ) {
+		add_comment_meta( $comment_id, 'phone', wp_filter_nohtml_kses( wp_unslash( $_POST['phone'] ) ) );
+	}
 }
 
 // Add the filter to check if the comment meta data has been filled or not
@@ -665,7 +589,7 @@ function myplugin_comment_columns( $columns ){
 	) );
 }
 
-add_filter( 'manage_comments_custom_column', 'myplugin_comment_column', 10, 2 );
+add_filter( 'manage_comments_custom_column', 'myplugin_comment_column', 10, 2 ); 
 function myplugin_comment_column( $column, $comment_ID ){
 	switch ( $column ) {
 		case 'phone':
@@ -678,35 +602,18 @@ function myplugin_comment_column( $column, $comment_ID ){
 	}
 }
 
-add_action('admin_head', 'my_column_width');
+add_action( 'admin_head', 'my_column_width' );
 function my_column_width() {
-    echo '<style type="text/css">';
-    echo 'th#phone {width: 15%;}';
-    echo '</style>';
+	echo '<style>th#phone{width:15%}</style>';
 }
 
-
-
-
-
-
-
-// Mobile
-if (wp_is_mobile() ){
-	// remove_action( 'genesis_meta', 'genesis_load_stylesheet' );
-	// wp_enqueue_style( 'style-mobile', CHILD_URL.'/style-mobile.css' );
-
-}
-
-
+add_action( 'wp_enqueue_scripts', 'add_fontawesome_to_theme' );
 function add_fontawesome_to_theme() {
-    wp_enqueue_style(
-        'font-awesome', 
-        CHILD_URL . '/assets/fontawesome/css/all.min.css',
-        array(), 
-        '6.5.0'
-    );
+	wp_enqueue_style( 'font-awesome', CHILD_URL . '/assets/fontawesome/css/all.min.css', array(), '6.5.0' );
 }
-add_action('wp_enqueue_scripts', 'add_fontawesome_to_theme');
 
-
+/** Heading ornament URL with a file-time version so a replaced image is never served from browser cache. */
+function caia_ornament_url() {
+	$file = get_stylesheet_directory() . '/images/img-heading.png';
+	return add_query_arg( 'v', file_exists( $file ) ? filemtime( $file ) : 1, get_stylesheet_directory_uri() . '/images/img-heading.png' );
+}

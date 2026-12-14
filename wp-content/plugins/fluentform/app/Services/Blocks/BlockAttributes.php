@@ -4,6 +4,7 @@ namespace FluentForm\App\Services\Blocks;
 
 /**
  * BlockAttributes class for defining Gutenberg block attributes
+ *
  * @since 1.0.0
  */
 class BlockAttributes
@@ -29,6 +30,8 @@ class BlockAttributes
     public static function getFormAttributes()
     {
         return [
+            // Kept as 'string': Gutenberg replaces a type mismatch with the default rather
+            // than coercing, so 'number' would reset every existing post's formId to 0.
             'formId' => [
                 'type' => 'string',
                 'default' => '',
@@ -53,7 +56,7 @@ class BlockAttributes
             'customCss' => [
                 'type' => 'string',
                 'default' => '',
-            ]
+            ],
         ];
     }
 

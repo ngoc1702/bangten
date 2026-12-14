@@ -2,7 +2,7 @@
 
 namespace FluentForm\App\Modules\Ai;
 
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 use Exception;
 use FluentForm\App\Helpers\Helper;
@@ -13,6 +13,7 @@ use FluentForm\App\Modules\Form\FormFieldsParser;
 use FluentForm\App\Modules\Payments\PaymentHelper;
 use FluentForm\App\Services\FluentConversational\Classes\Converter\Converter;
 use FluentForm\App\Services\Form\FormService;
+use FluentForm\App\Services\FormBuilder\Components;
 use FluentForm\Framework\Helpers\ArrayHelper as Arr;
 use FluentForm\Framework\Support\Sanitizer;
 
@@ -47,6 +48,8 @@ class AiFormBuilder extends FormService
     }
 
     /**
+     * Map the AI-generated field list into a persisted form.
+     *
      * @param array $form
      * @return Form|\FluentForm\Framework\Database\Query\Builder
      * @throws Exception
@@ -88,6 +91,8 @@ class AiFormBuilder extends FormService
     }
 
     /**
+     * Send the prompt to the AI service and return the decoded form fields.
+     *
      * @param array $args
      * @return array response form fields
      * @throws Exception
@@ -106,9 +111,11 @@ class AiFormBuilder extends FormService
             'user_prompt'    => $this->getUserPrompt($args),
             'site_url'       => site_url(),
             'site_title'     => get_bloginfo('name'),
+            'site_locale'    => determine_locale(),
             'has_pro'        => Helper::hasPro(),
-            'has_payment'    => $paymentSetting['status'] == 'yes',
-            'request_id'     => uniqid('ff_ai_')
+            'has_payment'    => 'yes' == $paymentSetting['status'],
+            'request_id'     => uniqid('ff_ai_'),
+            'save_usage'     => apply_filters('fluentform/ai_save_usage', true),
         ];
 
         $result = (new FluentFormAIAPI())->makeRequest($queryArgs);
@@ -116,9 +123,12 @@ class AiFormBuilder extends FormService
         if (is_wp_error($result)) {
             throw new Exception(esc_html($result->get_error_message()));
         }
-       
+
         $response = trim(Arr::get($result, 'response', ''), '"');
-        if (false !== preg_match('/```json(.*?)```/s', $response, $matches)) {
+        // preg_match() returns 0 when there is no fence and false only on error,
+        // so this must test for an actual match — otherwise an unfenced (and
+        // perfectly valid) JSON reply is replaced with an empty string.
+        if (1 === preg_match('/```json(.*?)```/s', $response, $matches)) {
             $response = trim($matches[1]);
         }
 
@@ -126,18 +136,16 @@ class AiFormBuilder extends FormService
         if (json_last_error() !== JSON_ERROR_NONE || empty($decoded) || empty($decoded['fields'])) {
             throw new Exception(esc_html__('Invalid response: Please try again!', 'fluentform'));
         }
-        return $decoded;
+        return $this->applyPromptHints($decoded, $args);
     }
-    
+
     protected function getDefaultFields()
     {
         if ($this->allDefaultFields) {
             return $this->allDefaultFields;
         }
-        /**
-         * @var \FluentForm\App\Services\FormBuilder\Components
-         */
-        $components = $this->app->make('components');
+        // Fresh set, not the shared singleton: sort() renumbers its palette keys, and element names aren't unique.
+        $components = new Components(fluentformLoadFile('Services/FormBuilder/DefaultElements.php'));
         $this->app->doAction('fluentform/editor_init', $components);
         $editorComponents = $components->toArray();
         $general = Arr::get($editorComponents, 'general', []);
@@ -162,7 +170,31 @@ class AiFormBuilder extends FormService
         $this->allDefaultFields = array_merge($general, $payments, $advanced, ['container' => $container]);
         return $this->allDefaultFields;
     }
-    
+
+    /**
+     * Restore any default dict-shaped settings key (e.g. validation_rules,
+     * phone_country_list) the AI/MCP reply only partially supplied. A shallow
+     * merge wholesale-replaces such a key, dropping sibling defaults the
+     * editor still depends on. List-shaped defaults (e.g. advanced_options)
+     * are left on the existing replace behavior so a shorter caller-supplied
+     * list isn't padded back out with phantom default entries.
+     *
+     * @param array $defaults The matched element/sub-field's own settings.
+     * @param array $merged   The already shallow-merged settings, by reference.
+     */
+    protected function backfillDictDefaults($defaults, &$merged)
+    {
+        foreach ($defaults as $key => $defaultValue) {
+            if (!is_array($defaultValue) || !Arr::isAssoc($defaultValue)) {
+                continue;
+            }
+            if (!isset($merged[$key]) || !is_array($merged[$key]) || !Arr::isAssoc($merged[$key])) {
+                continue;
+            }
+            Arr::mergeMissing($defaultValue, $merged[$key]);
+        }
+    }
+
     protected function processField($element, $field, $allFields)
     {
         if ('container' == $element) {
@@ -182,12 +214,13 @@ class AiFormBuilder extends FormService
                 }
             }
             $formatField['settings'] = wp_parse_args($settings, $matchedField['settings']);
+            $this->backfillDictDefaults($matchedField['settings'], $formatField['settings']);
         }
         if ($attributes = Arr::get($field, 'attributes')) {
             $formatField['attributes'] = wp_parse_args($attributes, $matchedField['attributes']);
         }
 
-        $formatField['uniqElKey'] = "el_" . uniqid();
+        $formatField['uniqElKey'] = 'el_' . uniqid();
 
         if ('form_step' === $element) {
             return $formatField;
@@ -221,15 +254,34 @@ class AiFormBuilder extends FormService
                     $field['attributes'] = wp_parse_args($targetAttributes, $field['attributes']);
                 }
                 if ($targetSettings = Arr::get($fields, "$name.settings")) {
-                    $field['settings'] = wp_parse_args($targetSettings, $field['settings']);
+                    $defaultSubSettings = $field['settings'];
+                    $field['settings'] = wp_parse_args($targetSettings, $defaultSubSettings);
+                    $this->backfillDictDefaults($defaultSubSettings, $field['settings']);
                 }
             }
         }
-        
+
         return $formatField;
     }
-    
+
     protected function resolveInput($field)
+    {
+        $element = $this->matchElement($field);
+
+        if ('select' === $element && $this->wantsMultipleValues($field)) {
+            return 'multi_select';
+        }
+
+        return $element;
+    }
+
+    private function wantsMultipleValues(array $field)
+    {
+        return filter_var(Arr::get($field, 'attributes.multiple'), FILTER_VALIDATE_BOOLEAN)
+            || in_array(Arr::get($field, 'type'), ['multiselect', 'multi_select'], true);
+    }
+
+    private function matchElement($field)
     {
         if (!is_array($field)) {
             return false;
@@ -262,7 +314,7 @@ class AiFormBuilder extends FormService
         }
         return false;
     }
-    
+
     protected function getOptions($options = [])
     {
         $formattedOptions = [];
@@ -290,10 +342,10 @@ class AiFormBuilder extends FormService
                 'value' => $value,
             ];
         }
-        
+
         return $formattedOptions;
     }
-    
+
     protected function getBlankFormConfig()
     {
         $attributes = ['type' => 'form', 'predefined' => 'blank_form'];
@@ -303,16 +355,16 @@ class AiFormBuilder extends FormService
         $customForm['form_fields'] = json_encode($customForm['form_fields']);
         return $customForm;
     }
-    
+
     protected function saveForm($formattedInputs, $title, $isStepForm = false, $isConversational = false, $customCss = '')
     {
         $customForm = $this->prepareCustomForm($formattedInputs, $isStepForm);
         $data = Form::prepare($customForm);
 
         $form = $this->model->create($data);
-        $form->title = $title ?: $form->title . ' (ChatGPT#' . $form->id . ')';
+        $form->title = $title ? $title : $form->title . ' (ChatGPT#' . $form->id . ')';
 
-        $formData = (object)$form->toArray();
+        $formData = (object) $form->toArray();
         if (FormFieldsParser::hasPaymentFields($formData)) {
             $form->has_payment = 1;
         }
@@ -332,7 +384,7 @@ class AiFormBuilder extends FormService
         if ($customCss = fluentformSanitizeCSS($customCss)) {
             Helper::setFormMeta($form->id, '_custom_form_css', $customCss);
         }
-        
+
         do_action('fluentform/inserted_new_form', $form->id, $data);
         return $form;
     }
@@ -372,7 +424,7 @@ class AiFormBuilder extends FormService
             $fields = Arr::get($column, 'fields', []);
             $columnWidth = Arr::get($column, 'width', $columnWidth);
             foreach ($fields as $colField) {
-                $element = Arr::get($colField, 'element');
+                $element = $this->resolveInput($colField);
                 if ($columnField = $this->processField($element, $colField, $allFields)) {
                     $formatedFields[] = $columnField;
                 }
@@ -387,6 +439,8 @@ class AiFormBuilder extends FormService
     }
 
     /**
+     * Build the step-wrapper skeleton used to wrap a multi-step form.
+     *
      * @return array
      */
     protected function getStepWrapper()
@@ -407,7 +461,7 @@ class AiFormBuilder extends FormService
                     'enable_step_page_resume'      => 'no',
                 ],
                 'editor_options' => [
-                    'title' => 'Start Paging'
+                    'title' => 'Start Paging',
                 ],
             ],
             'stepEnd'   => [
@@ -420,40 +474,342 @@ class AiFormBuilder extends FormService
                     'prev_btn' => [
                         'type'    => 'default',
                         'text'    => 'Previous',
-                        'img_url' => ''
-                    ]
+                        'img_url' => '',
+                    ],
                 ],
                 'editor_options' => [
-                    'title' => 'End Paging'
+                    'title' => 'End Paging',
                 ],
-            ]
+            ],
         ];
     }
-    
+
     private function getUserPrompt($args)
     {
-        $startingQuery = "Create a form for ";
+        $startingQuery = 'Create a form for ';
         $query = Sanitizer::sanitizeTextField(Arr::get($args, 'query'));
         if (empty($query)) {
             throw new Exception(esc_html__('Query is empty!', 'fluentform'));
         }
-        
-        // Validate query length to prevent abuse (max 2000 characters)
-        if (strlen($query) > 2000) {
-            throw new Exception(esc_html__('Query is too long. Please limit your prompt to 2000 characters.', 'fluentform'));
+
+        // Validate query length to prevent abuse (filterable; default 12000 characters)
+        $maxQueryLength = (int) apply_filters('fluentform/ai_query_max_length', 12000);
+        if (mb_strlen($query) > $maxQueryLength) {
+            throw new Exception(esc_html(sprintf(
+                /* translators: %d is the maximum allowed number of characters */
+                __('Query is too long. Please limit your prompt to %d characters.', 'fluentform'),
+                $maxQueryLength
+            )));
         }
-        
+
         $additionalQuery = Sanitizer::sanitizeTextField(Arr::get($args, 'additional_query'));
-        
-        // Validate additional query length (max 1000 characters)
-        if ($additionalQuery && strlen($additionalQuery) > 1000) {
-            throw new Exception(esc_html__('Additional query is too long. Please limit to 1000 characters.', 'fluentform'));
+
+        // Validate additional query length (filterable; default 6000 characters)
+        $maxAdditionalQueryLength = (int) apply_filters('fluentform/ai_additional_query_max_length', 6000);
+        if ($additionalQuery && mb_strlen($additionalQuery) > $maxAdditionalQueryLength) {
+            throw new Exception(esc_html(sprintf(
+                /* translators: %d is the maximum allowed number of characters */
+                __('Additional query is too long. Please limit to %d characters.', 'fluentform'),
+                $maxAdditionalQueryLength
+            )));
         }
-        
+
         if ($additionalQuery) {
-            $query .= "\n including questions for information like  " . $additionalQuery . ".";
+            $query .= "\n including questions for information like  " . $additionalQuery . '.';
         }
-        return $startingQuery . $query;
+        return $startingQuery . $query . $this->getPromptContractInstructions();
     }
-    
+
+    private function getPromptContractInstructions()
+    {
+        return "\n\nReturn strict JSON only. The user's instructions may be written in any language. "
+            . "Preserve labels and help text in the user's original language, but always return machine-readable field settings. "
+            . 'For every field, explicitly set whether it is required in settings.validation_rules.required.value when the prompt marks it as required or optional. '
+            . 'If the prompt lists allowed upload extensions, map them into settings.validation_rules.allowed_file_types.value. '
+            . 'If the prompt asks for a multi-step form with sections, include form_step elements between sections.';
+    }
+
+    private function applyPromptHints(array $form, array $args)
+    {
+        $query = (string) Arr::get($args, 'query', '');
+        $additionalQuery = (string) Arr::get($args, 'additional_query', '');
+        $hints = $this->extractPromptFieldHints(trim($query . "\n" . $additionalQuery));
+
+        if (!$hints) {
+            return $form;
+        }
+
+        $hintIndex = 0;
+        $form['fields'] = $this->applyHintsToFields(Arr::get($form, 'fields', []), $hints, $hintIndex);
+
+        return $form;
+    }
+
+    private function applyHintsToFields(array $fields, array $hints, &$hintIndex)
+    {
+        foreach ($fields as &$field) {
+            if (!is_array($field)) {
+                continue;
+            }
+
+            if (count($field) === 1) {
+                $field = reset($field);
+            }
+
+            $element = Arr::get($field, 'element');
+
+            if ('container' === $element) {
+                $columns = Arr::get($field, 'columns', []);
+                foreach ($columns as &$column) {
+                    $column['fields'] = $this->applyHintsToFields(Arr::get($column, 'fields', []), $hints, $hintIndex);
+                }
+                $field['columns'] = $columns;
+                continue;
+            }
+
+            if (in_array($element, ['form_step', 'section_break'])) {
+                continue;
+            }
+
+            $hint = Arr::get($hints, $hintIndex);
+            ++$hintIndex;
+
+            if (!$hint) {
+                continue;
+            }
+
+            $field = $this->mergeFieldHint($field, $hint);
+        }
+
+        return $fields;
+    }
+
+    private function mergeFieldHint(array $field, array $hint)
+    {
+        if (array_key_exists('required', $hint)) {
+            Arr::set($field, 'settings.validation_rules.required.value', (bool) $hint['required']);
+        }
+
+        if (!empty($hint['help_message'])) {
+            Arr::set($field, 'settings.help_message', $hint['help_message']);
+        }
+
+        if (!empty($hint['allowed_file_types']) && in_array(Arr::get($field, 'element'), ['input_file', 'input_image'])) {
+            Arr::set($field, 'settings.validation_rules.allowed_file_types.value', array_values(array_unique($hint['allowed_file_types'])));
+        }
+
+        return $field;
+    }
+
+    private function extractPromptFieldHints($prompt)
+    {
+        if (!$prompt) {
+            return [];
+        }
+
+        $lines = preg_split('/\R/u', $prompt);
+        $hints = [];
+
+        foreach ($lines as $line) {
+            $line = trim(wp_strip_all_tags($line));
+            $line = preg_replace('/^[\-\*\d\.\)\s]+/u', '', $line);
+
+            if (!$line || !$this->looksLikeFieldLine($line)) {
+                continue;
+            }
+
+            $attributesText = '';
+            if (preg_match('/\(([^()]*)\)/u', $line, $matches)) {
+                $attributesText = trim($matches[1]);
+            }
+
+            $hint = [];
+            $normalizedLine = function_exists('mb_strtolower') ? mb_strtolower($line, 'UTF-8') : strtolower($line);
+
+            if ($this->containsAnyPhrase($normalizedLine, $this->getRequiredKeywords())) {
+                $hint['required'] = true;
+            } elseif ($this->containsAnyPhrase($normalizedLine, $this->getOptionalKeywords())) {
+                $hint['required'] = false;
+            }
+
+            $helpMessage = $this->extractHelpMessage($attributesText);
+            if ($helpMessage) {
+                $hint['help_message'] = $helpMessage;
+            }
+
+            if ($this->containsAnyPhrase($normalizedLine, $this->getFileUploadKeywords())) {
+                $allowedTypes = $this->extractAllowedFileTypes($line);
+                if ($allowedTypes) {
+                    $hint['allowed_file_types'] = $allowedTypes;
+                }
+            }
+
+            $hints[] = $hint;
+        }
+
+        return $hints;
+    }
+
+    private function looksLikeFieldLine($line)
+    {
+        if (preg_match('/^(create|erstelle|crée|crear|criar|crea|maak|utw[oó]rz|oluştur|创建|作成)\b/ui', $line)) {
+            return false;
+        }
+
+        if (preg_match('/^(section|abschnitt|secci[oó]n|sectione|seção|sectie|sekcja|b[oö]l[uü]m|章节|セクション)\b/ui', $line)) {
+            return false;
+        }
+
+        if (false === strpos($line, '(')) {
+            return false;
+        }
+
+        preg_match('/\(([^()]*)\)/u', $line, $matches);
+        $attributesText = isset($matches[1]) ? $matches[1] : '';
+
+        return $this->containsAnyPhrase(
+            function_exists('mb_strtolower') ? mb_strtolower($attributesText, 'UTF-8') : strtolower($attributesText),
+            $this->getFieldDescriptorKeywords()
+        );
+    }
+
+    private function extractHelpMessage($attributesText)
+    {
+        if (!$attributesText) {
+            return '';
+        }
+
+        if (preg_match('/(?:note|hint|hinweis|remarque|nota|nota bene|opmerking|uwaga|not|说明|備考)\s*:\s*["“]?(.+?)["”]?$/ui', $attributesText, $matches)) {
+            return trim($matches[1], " \t\n\r\0\x0B\"'“”");
+        }
+
+        return '';
+    }
+
+    private function extractAllowedFileTypes($line)
+    {
+        preg_match_all('/\b(jpe?g|gif|png|tiff?|bmp|webp|svg|pdf|docx?|xlsx?|xls|csv|zip|rar|txt)\b/ui', $line, $matches);
+
+        if (empty($matches[1])) {
+            return [];
+        }
+
+        $types = array_map(function ($type) {
+            $type = strtolower($type);
+
+            if ('jpeg' === $type) {
+                return 'jpg';
+            }
+
+            if ('tif' === $type) {
+                return 'tiff';
+            }
+
+            return $type;
+        }, $matches[1]);
+
+        return array_values(array_unique($types));
+    }
+
+    private function containsAnyPhrase($text, array $phrases)
+    {
+        foreach ($phrases as $phrase) {
+            if (false !== strpos($text, $phrase)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function getRequiredKeywords()
+    {
+        return [
+            'required',
+            'mandatory',
+            'pflichtfeld',
+            'erforderlich',
+            'obligatoire',
+            'requis',
+            'obligatorio',
+            'obrigatório',
+            'obbligatorio',
+            'verplicht',
+            'wymagane',
+            'zorunlu',
+            '必填',
+            '必須',
+        ];
+    }
+
+    private function getOptionalKeywords()
+    {
+        return [
+            'optional',
+            'facultatif',
+            'facoltativo',
+            'opcjonalne',
+            'isteğe bağlı',
+            'opcional',
+            'opcionales',
+            '选填',
+            '任意',
+        ];
+    }
+
+    private function getFileUploadKeywords()
+    {
+        return [
+            'file upload',
+            'upload',
+            'datei',
+            'datei upload',
+            'foto upload',
+            'image upload',
+            'upload de fichier',
+            'carga de archivo',
+            'subida de archivo',
+            'carregamento de arquivo',
+            'caricamento file',
+            'bestandsupload',
+            'yükleme',
+            '上传',
+        ];
+    }
+
+    private function getFieldDescriptorKeywords()
+    {
+        return [
+            'text',
+            'textarea',
+            'email',
+            'date',
+            'file',
+            'upload',
+            'phone',
+            'number',
+            'radio',
+            'checkbox',
+            'select',
+            'dropdown',
+            'image',
+            'foto',
+            'bild',
+            'datei',
+            'telefon',
+            'mobil',
+            'correo',
+            'texte',
+            'texto',
+            'testo',
+            'fecha',
+            'fichier',
+            'archivo',
+            'caricamento',
+            'ficheiro',
+            'bestand',
+            'yükleme',
+            '上传',
+        ];
+    }
 }

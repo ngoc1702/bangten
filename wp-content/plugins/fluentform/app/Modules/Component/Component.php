@@ -8,6 +8,7 @@ use FluentForm\App\Helpers\Helper;
 use FluentForm\App\Modules\Acl\Acl;
 use FluentForm\App\Modules\Form\FormDataParser;
 use FluentForm\App\Services\FormBuilder\EditorShortcodeParser;
+use FluentForm\App\Services\FormBuilder\ShortCodeParser;
 use FluentForm\App\Services\FormBuilder\Notifications\EmailNotificationActions;
 use FluentForm\Framework\Foundation\Application;
 use FluentForm\Framework\Helpers\ArrayHelper;
@@ -399,6 +400,13 @@ class Component
                 'image'       => '',
                 'video'       => 'https://www.youtube.com/embed/RaY2VcPWk6I',
             ];
+            $disabled['input_ranking'] = [
+                'disabled'    => true,
+                'title'       => __('Ranking Field', 'fluentform'),
+                'description' => __('Ranking Field is not available with the free version. Please upgrade to pro to get all the advanced features.', 'fluentform'),
+                'image'       => '',
+                'video'       => '',
+            ];
             $disabled['color-picker'] = [
                 'disabled'    => true,
                 'title'       => __('Color Picker', 'fluentform'),
@@ -636,6 +644,7 @@ class Component
             'ajaxUrl'                       => admin_url('admin-ajax.php'),
             'forms'                         => [],
             'step_text'                     => $stepText,
+            'step_completed_text'          => __('Completed', 'fluentform'),
             'is_rtl'                        => is_rtl(),
             'date_i18n'                     => self::getDatei18n(),
             'pro_version'                   => (defined('FLUENTFORMPRO_VERSION')) ? FLUENTFORMPRO_VERSION : false,
@@ -736,6 +745,12 @@ class Component
             $form_vars['conditionals'] = $conditionals;
         }
 
+        $form_vars['file_upload_settings'] = apply_filters(
+            'fluentform/file_upload_settings_for_js',
+            [],
+            $form
+        );
+
         $form_vars = apply_filters('fluentform/form_vars_for_JS', $form_vars, $form);
 
         if ($form->has_payment) {
@@ -822,8 +837,8 @@ class Component
      */
     public function replaceEditorSmartCodes($output, $form)
     {
-        // Return early if output is null or empty
-        if ($output === null || $output === '') {
+        // Return early if output is null or empty, or not text: a checkbox default can be an array.
+        if (!is_string($output) || $output === '') {
             return $output;
         }
 
@@ -872,8 +887,97 @@ class Component
             $attrDefaultValues['{payment_total}'] = '<span class="ff_order_total"></span>';
         }
 
-        // Finally, replace the patterns with the replacements and return the output HTML.
-        return str_replace(array_keys($attrDefaultValues), array_values($attrDefaultValues), $output);
+        // Replace in a single pass. str_replace() with arrays re-scans text an earlier key inserted,
+        // so ?a=javascript{get.b}&b=:alert(1) would assemble a script URL from two escaped values.
+        $replacements = [];
+        foreach ($attrDefaultValues as $pattern => $replacement) {
+            // strtr() returns false on an empty key before PHP 8.
+            if ('' === (string) $pattern || !(is_scalar($replacement) || null === $replacement)) {
+                continue;
+            }
+
+            // Unknown brace text comes back as it was, e.g. CSS in Custom HTML; it is the author's.
+            if ((string) $replacement === (string) $pattern) {
+                continue;
+            }
+
+            // A resolved value ({get.x}, {cookie.x}) must not carry shortcode brackets.
+            $replacements[(string) $pattern] = Helper::encodeShortcodeBrackets($replacement);
+        }
+
+        if (!$replacements) {
+            return $output;
+        }
+
+        // Mark each value's spot first, so the attribute check knows which text a visitor supplied.
+        $marker = 'ffdv' . bin2hex(random_bytes(8));
+        $markers = [];
+        $values = [];
+        foreach ($replacements as $pattern => $replacement) {
+            $markerText = $marker . count($markers) . 'e';
+            $markers[$pattern] = $markerText;
+            $values[$markerText] = $replacement;
+        }
+
+        $markedOutput = strtr($output, $markers);
+        $checkedOutput = $this->dropUnsafeValueAttributes($markedOutput, $marker, $values);
+
+        return strtr($checkedOutput, $values);
+    }
+
+    /**
+     * Remove attributes where a resolved SmartCode value would act as code instead of data.
+     *
+     * Each value's scheme is checked on its own, but two values or author text plus a value can
+     * still join into a script URL, e.g. src="{get.a}{get.b}" with a=javascript and b=:alert(1).
+     *
+     * @param string $html   Form HTML with each SmartCode replaced by its marker.
+     * @param string $marker Marker prefix.
+     * @param array  $values Escaped values keyed by marker text.
+     * @return string
+     */
+    protected function dropUnsafeValueAttributes($html, $marker, $values)
+    {
+        if (false === strpos($html, '<') || !class_exists('WP_HTML_Tag_Processor')) {
+            return $html;
+        }
+
+        $plainValues = array_map(function ($value) {
+            $textValue = wp_strip_all_tags((string) $value);
+
+            return ShortCodeParser::decodeEntitiesFully($textValue);
+        }, $values);
+
+        $processor = new \WP_HTML_Tag_Processor($html);
+        while ($processor->next_tag()) {
+            foreach ((array) $processor->get_attribute_names_with_prefix('') as $name) {
+                // A value in an attribute name could write any attribute, e.g. an event handler.
+                if (false !== strpos($name, $marker)) {
+                    $processor->remove_attribute($name);
+                    continue;
+                }
+
+                $template = $processor->get_attribute($name);
+                if (!is_string($template) || false === strpos($template, $marker)) {
+                    continue;
+                }
+
+                // The browser decodes entities here, then runs the text as script or HTML.
+                $lowerName = strtolower($name);
+                if (0 === strpos($lowerName, 'on') || 'srcdoc' === $lowerName) {
+                    $processor->remove_attribute($name);
+                    continue;
+                }
+
+                $authorPart = substr($template, 0, strpos($template, $marker));
+                $url = strtr($template, $plainValues);
+                if (!ShortCodeParser::isSafeComposedUrl($name, $url, $authorPart)) {
+                    $processor->remove_attribute($name);
+                }
+            }
+        }
+
+        return $processor->get_updated_html();
     }
 
     /**
@@ -954,6 +1058,13 @@ class Component
     public function addIsRenderableFilter()
     {
         $this->app->addFilter('fluentform/is_form_renderable', function ($isRenderable, $form) {
+            if (
+                $this->app->request->get('design_mode')
+                && Acl::hasAnyFormPermission()
+            ) {
+                return $isRenderable;
+            }
+
             $checkables = ['limitNumberOfEntries', 'scheduleForm', 'requireLogin'];
 
             // Ensure settings is an array
@@ -994,7 +1105,7 @@ class Component
     private function limitNumberOfEntries($restrictions, $form, &$isRenderable)
     {
 
-        if (!$restrictions['enabled'] || !isset($restrictions['period']) || !isset($restrictions['numberOfEntries'])) {
+        if (!Arr::isTrue($restrictions, 'enabled') || !isset($restrictions['period']) || !isset($restrictions['numberOfEntries'])) {
             return true;
         }
 
@@ -1056,7 +1167,7 @@ class Component
      */
     private function scheduleForm($restrictions, $form, &$isRenderable)
     {
-        if (!$restrictions['enabled']) {
+        if (!Arr::isTrue($restrictions, 'enabled')) {
             return true;
         }
 
@@ -1095,7 +1206,7 @@ class Component
      */
     private function requireLogin($restrictions, $form, &$isRenderable)
     {
-        if (!$restrictions['enabled']) {
+        if (!Arr::isTrue($restrictions, 'enabled')) {
             return true;
         }
 
@@ -1356,14 +1467,14 @@ class Component
                 } else {
                     $dateFormat = get_option('date_format') . ' ' . get_option('time_format');
                 }
-                return date($dateFormat, strtotime($form->created_at));
+                return esc_html(date($dateFormat, strtotime($form->created_at)));
             } elseif ('updated_at' == $atts['info']) {
                 if ($atts['date_format']) {
                     $dateFormat = $atts['date_format'];
                 } else {
                     $dateFormat = get_option('date_format') . ' ' . get_option('time_format');
                 }
-                return date($dateFormat, strtotime($form->updated_at));
+                return esc_html(date($dateFormat, strtotime($form->updated_at)));
             } elseif ('payment_total' == $atts['info']) {
                 if (!defined('FLUENTFORMPRO')) {
                     return '';
@@ -1428,15 +1539,19 @@ class Component
                 'param' => '',
             ], $atts);
             
+            if ('' === $atts['param']) {
+                return '';
+            }
+
             $value = $this->app->request->get($atts['param']);
 
-            if ($atts['param'] && $value) {
-                if (is_array($value)) {
-                    return implode(', ', $value);
-                }
-                return esc_html($value);
+            if (null === $value || '' === $value) {
+                return '';
             }
-            return '';
+
+            $escaped = esc_html(Helper::flattenRequestValue($value));
+
+            return Helper::encodeShortcodeBrackets($escaped);
         });
 
         $this->app->addShortcode('ff_entry',function($atts){
@@ -1460,8 +1575,28 @@ class Component
                 return __('Form not found.', 'fluentform');
             }
             $isHtml = $atts['is_html'] === 'true' ? true : false;
-            $submission = (new \FluentForm\App\Services\Submission\SubmissionService())->findBySerialID($formId, $atts['serial_number'],$isHtml);
-            if (!$submission) {
+
+            // Any post author can place this shortcode, so only the form's entry viewers or the submitter may read the entry.
+            if (!Acl::hasPermission('fluentform_entries_viewer', $formId)) {
+                $entryOwnerId = (int) wpFluent()->table('fluentform_submissions')
+                    ->where('form_id', $formId)
+                    ->where('serial_number', $atts['serial_number'])
+                    ->value('user_id');
+
+                if (!$entryOwnerId || $entryOwnerId !== get_current_user_id()) {
+                    ob_end_clean();
+                    return __('No entry found.', 'fluentform');
+                }
+            }
+
+            try {
+                $submission = (new \FluentForm\App\Services\Submission\SubmissionService())->findByParams([
+                    'formId'       => $formId,
+                    'serialNumber' => $atts['serial_number'],
+                    'isHtml'       => $isHtml,
+                ]);
+            } catch (\Exception $e) {
+                ob_end_clean();
                 return __('No entry found.', 'fluentform');
             }
     
@@ -1470,7 +1605,10 @@ class Component
             $fieldVal = ArrayHelper::get($input, $field, '');
     
             $response = FormDataParser::formatValue($fieldVal);
-            echo $atts['is_html'] ? wp_kses_post($response) : esc_html($response);
+            $safeResponse = $atts['is_html'] ? wp_kses_post($response) : esc_html($response);
+
+            // The value is a visitor's submission, and page builders may run do_shortcode() on this output.
+            echo Helper::encodeShortcodeBrackets($safeResponse); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped on the line above.
     
             return ob_get_clean();
         });

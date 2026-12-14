@@ -1,10 +1,10 @@
 === Fluent Forms – Customizable Contact Forms, Survey, Quiz, & Conversational Form Builder ===
 Contributors: techjewel,adreastrian,heera,wpmanageninja
 Tags: contact form, wp forms, forms, form builder, custom form
-Requires at least: 6.4
-Tested up to: 6.9
+Requires at least: 6.5
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 6.2.2
+Stable tag: 6.2.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -188,6 +188,8 @@ Fluent Forms Pro offers advanced conversational forms. Users can navigate questi
 
 == AI Form Builder ==
 Say hello to Free AI Form Builder! Fluent Forms AI Form Builder simplifies and speeds up form creation. Just describe your needs to generate effective forms with all necessary fields.
+
+**Data & Privacy:** The AI Form Builder relies on a hosted external service (ai.fluentforms.com) to generate your form. When you use this feature, the form description you enter along with your site URL and site title are sent to that service to build the form structure. Anonymous, aggregated usage data — such as the resulting form type and the field types generated — may be retained to help us improve the feature. Your visitors' form submissions are never sent. By using the AI Form Builder you consent to this data transfer. Learn more in our [Privacy Policy](https://fluentforms.com/privacy-policy/).
 
 == Accept Payments with Stripe ==
 Fluent Forms 6.0 now offers payment fields to free users, allowing Stripe payments for events, donations, or sales with a 1.9% transaction fee. Recurring payments are also included via the Subscription field. Pro removes the 1.9% fee, leaving only Stripe's charges.
@@ -437,6 +439,191 @@ You can get support from our official support thread at <a href="https://wpmanag
 12. Asset Loading Comparison with Other Plugins
 
 == Changelog ==
+
+= 6.2.18 (Date: December 02, 2026) =
+- Adds a `fluentform_form_submitted` DOM event for conversion tracking
+- Fixes a subscription plan with both a trial and a signup fee charging the fee; the trial now wins, as in the editor
+- Improves migrator security so entries import only into the migrated form, for users with entry access
+- Improves entry security when changing an entry's user
+- Improves {embed_post.*} SmartCode security for revisions, internal post types and password-protected pages
+- Adds FluentHub MCP access for Fluent Forms managers, limited to the tools they may use
+- Adds a FluentHub connection card to the MCP settings screen
+- Improves MCP connection names so one AI app can connect to several sites
+- Improves Install FluentHub to say why an automatic install failed
+- Improves entry navigation security
+- Improves form block security
+- Improves receipt-link security
+- Improves payment & subscription security
+- Improves SmartCode security in confirmation messages, links and attributes
+- Improves {user.*}, {embed_post.*} and {cookie.*} SmartCode security
+- Improves security of submitted values in shortcodes, redirects and email recipients
+- Improves entry-view security for rich text submissions
+- Fixes Stripe manual-capture payments running success actions before capture
+- Fixes site-cloning tools failing on the dashboard stats cache
+- Fixes bulk resend using the first entry's page for every entry
+- Fixes AI-generated fields missing default settings
+
+= 6.2.17 (Date: November 02, 2026) =
+- Fixes Turnstile sometimes not rendering
+- Fixes Slack and Discord sometimes missing field data on multi-integration submissions
+- Fixes Slack dropping a field answered with "0"
+- Improves security of Mailchimp API key validation
+- Fixes form re-import overwriting forms a manager can't access
+- Fixes the dashboard widget showing stats from restricted forms
+- Improves manager-permission security so access stays within their assigned forms
+- Improves form-settings security so protected options can't be saved through the generic settings endpoint
+- Improves global-settings security to keep internal data private
+- Improves entry-view security so external images show as a link instead of loading
+- Improves security of file matching during entry cleanup, avoiding unrelated files with similar names
+- Improves email-attachment security so only files from their own entry are used
+- Improves entry-deletion security to protect files still used by other entries
+- Fixes the payment-success email not sending for some free orders
+- Improves Range Slider security so product quantities accept only whole numbers within range
+- Improves subscription security so fixed-amount coupon discounts always add up correctly
+- Improves checkout security so the order total stays accurate if a paid item is removed
+- Improves payment security so an amount rounding to zero can't be accepted
+
+= 6.2.16 (Date: October 16, 2026) =
+- Adds "Add my past orders" to claim guest orders by email
+- Adds a smart code picker to the Custom HTML field
+- Adds MCP tools to the WordPress Abilities REST API
+- Fixes missing emails on payment forms without a Payment Method field
+- Fixes a fatal error in the [ff_entry] shortcode
+- Fixes entry export including all fields when none are selected
+- Fixes a redundant aria-label on field labels
+- Fixes wrong field types for Dropdown and Simple Text from AI and MCP
+- Restricts [ff_entry] to entry viewers and the submitter
+- Links guest orders only after email confirmation
+- Rejects invalid payment amounts, quantities, and checkbox values
+- Tightens permission checks on theme settings in shortcodes and blocks
+- Stops form import from granting a higher user role than the importer has
+
+= 6.2.15 (Date: September 30, 2026) =
+- Adds a Stripe Payment Element option to the inline Stripe field, with Apple Pay and Google Pay
+- Adds an Autocomplete setting on form fields so browsers can fill in details like name, email, and address
+- Adds a Duplicate option for integration feeds
+- Adds an Export option to the Entries page
+- Adds an optional per-form AI Agents (WebMCP) setting that describes your form to AI-powered browsers, turned off by default
+- Fixes the fluentform_info shortcode output so it is escaped safely
+- Fixes Stripe 3D Secure payments not completing on conversational forms
+- Fixes CleanTalk checking the same submission more than once
+- Fixes the default report date range missing today's entries on sites ahead of UTC
+- Fixes conversational forms that could not be edited after their fields were updated through MCP
+- Hardens input sanitization and permission checks across field settings, blocks, and entries
+- Fixes payment forms accepting a zero, negative, or unlisted payment value that could skip payment
+- Sends the Payment Success email only for paid orders, free choices, and fully discounted coupon orders
+
+= 6.2.14 (Date: September 15, 2026) =
+- Improves Stripe payment confirmation when updates arrive after checkout
+- Improves payment retries and checkout confirmation messages
+- Improves subscription trial, installment, and custom amount processing
+- Improves refund and completed payment consistency
+- Refines payment totals for conditional quantities and inventory-controlled items
+- Improves notification delivery for valid zero-value orders
+- Refines manager search and admin data handling
+- Improves form import reliability
+- Improves Save & Resume, entry status, and payment receipt handling
+- Improves compatibility for advanced Date field configuration
+
+= 6.2.13 (Date: August 22, 2026) =
+- Adds minimum and maximum selection limits for checkbox and multi-select fields
+- Improves the Other option (checkable inputs) so a preselected value shows its text input on page load
+- Improves accessibility of the required Other input with proper validation state
+- Fixes the empty Other marker showing in stored entries, email, and PDF output
+- Fixes file type validation so extensions are matched case-insensitively on upload and import
+- Fixes Global Inventory mappings being lost through Bulk Edit and save
+- Fixes target="_blank" being stripped from Confirmation Message links
+- Fixes the captcha notice showing when no captcha type is selected
+- Fixes geolocation falling back to the next provider when the ipinfo token fails
+
+= 6.2.12 (Date: August 10, 2026) =
+- Adds an optional MCP server that lets AI assistants work with your forms, entries, and reports, turned off by default
+- Adds a Spam option to the entry status filter on the entries list
+- Adds a notice when global captcha auto load is enabled but the keys are missing
+- Improves the Steps progress indicator so you can click it to move between steps, like Tabs
+- Improves how cookie smartcode values are handled and displayed
+- Fixes a fatal error during Stripe checkout when pushing metadata
+- Fixes Keyword-Based Restriction not blocking keywords in other alphabets, such as Cyrillic
+- Fixes http:// being added to smartcode URLs in the email editor
+- Fixes captcha fields not being added back to the form
+- Fixes the bulk action bar showing when no entries are selected
+- Fixes pagination alignment on the forms, entries, and payments lists
+- Hardens output escaping and authorization across entries, reports, integrations, and payments
+- Restricts payment bulk actions to the Manage Payments permission and revenue and payment type reports to the View Payments permission
+- Restricts Slack integration requests to Slack hosts
+
+= 6.2.11 (Date: August 03, 2026) =
+- Added safeguards for outdated Fluent Forms Pro installations.
+
+= 6.2.9 (Date: July 28, 2026) =
+- Hardens output escaping in the ff_get shortcode
+- Strengthens payment transaction reference generation for improved privacy
+- On block themes, loads public form styles only on pages that contain a form
+
+= 6.2.8 (Date: July 23, 2026) =
+- Fixes a stored XSS vulnerability in form submission handling
+
+= 6.2.7 (Date: July 16, 2026) =
+- Fixes date field restrictions configurations
+- Improves Advanced Date Configuration to support more restriction patterns: comparison operators, combined conditions, month/day/year rules, and fixed calendar dates
+- Improve Stripe API keys encryption to prevent being unusable after the site WordPress security salts change
+- Hardens the date field's inline script output against script-context injection
+
+= 6.2.6 (Date: July 10, 2026) =
+- Improves the Other option in conversational forms to be keyboard-activatable
+- Fixes a manager privilege escalation via a delegated WordPress role
+- Fixes a payment permission bypass letting form managers update transactions and cancel subscriptions
+- Fixes an oEmbed JSONP path-traversal XSS vulnerability
+- Fixes checkbox and radio Other option values not saving the translated label on multilingual sites
+- Fixes the Other option requiring a double-click to select in conversational radio and checkbox questions
+
+= 6.2.5 (Date: June 09, 2026) =
+- Improved the authorization scope for entry deletion so bulk and single deletes stay within the authorized request
+- Adds missing integrations to the addons list and global search
+- Fixes a conditional logic for empty fields could evaluate incorrectly restoring the v6.2.2 behavior
+- Fixes quiz question scores being lost on save when the settings start empty
+- Fixes a fatal error when opening the editor for a deleted form
+- Fixes duplicate field keys and broken drag-and-drop reorder in the editor advanced options
+- Fixes coupon not clearing when conditional logic hides the coupon field
+- Fixes overly long entry export URLs
+- Fixes full-URL smartcodes being double-encoded by the shortcode parser
+- Fixes submission and payment smartcodes not resolving on email/notification resend
+- Fixes scheduler temporary-file cleanup to honor the temp_file_delete_time filter
+
+= 6.2.4 (Date: May 25, 2026) =
+- Fixes conversational form pretty URLs rendering
+- Fixes Pretty URL toggle not persisting when disabled
+- Fixes multi-step form submit visibility and step-skip logic
+- Adds a notice when the Fluent Forms REST endpoints are unreachable so the empty form and entry lists after an upgrade are easier to diagnose
+
+= 6.2.3 (Date: May 21, 2026) =
+- Adds option group support for Dropdown and Multi-select fields
+- Adds pinned column support in the entries table
+- Adds new icon presets, SVG icon support, and active/inactive color options for the Ratings field
+- Adds search to the form switcher in entries
+- Improves keyboard navigation in the entries table
+- Improves accessibility for fixed columns and action buttons in entries
+- Fixes conditional logic settings not showing for custom fields in the editor
+- Fixes conditional logic not-equal check when the target field has no value
+- Fixes Name field layout when a sub-field has no label
+- Fixes text and list formatting differences between the editor and preview
+- Fixes AI form builder losing field hints for non-English prompts
+- Fixes missing submission date in Excel exports
+- Fixes garbled export filenames for forms with non-Latin titles
+- Fixes form import breaking confirmation and notification settings
+- Fixes the Find feature missing forms inside page builder popups
+- Fixes entries not sorting by actual submission date
+- Fixes form import corrupting custom CSS and JavaScript code
+- Fixes visual artifacts in the collapsed form settings sidebar
+- Fixes Global Settings sidebar collapse toggle not working on desktop
+- Fixes the Excel export option incorrectly labeled as xlsv
+- Fixes entry Next and Previous navigation breaking on sites that use a custom database table prefix
+- Fixes fatal error when a Textarea field receives an array value during submission processing
+- Fixes multi-word Google Fonts not loading in conversational forms
+- Fixes textdomain_just_in_time notice on WordPress 6.7 and later, including WP Staging staging environments
+- Fixes several strings that could not be translated on non-English admin sites
+- Fixes the Entries page label showing garbled text on German-language sites
+- Fixes confirmation redirect URL losing query-string values with encoded characters
 
 = 6.2.2 (Date: April 23, 2026) =
 - Adds subscription field support in payment calculations

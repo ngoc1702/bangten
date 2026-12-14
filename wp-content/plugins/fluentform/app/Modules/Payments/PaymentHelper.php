@@ -27,12 +27,12 @@ class PaymentHelper
         $position = $currencySettings['currency_sign_position'];
         $decimalSeparator = '.';
         $thousandSeparator = ',';
-        if ($currencySettings['currency_separator'] != 'dot_comma') {
+        if ('dot_comma' != $currencySettings['currency_separator']) {
             $decimalSeparator = ',';
             $thousandSeparator = '.';
         }
         $decimalPoints = 2;
-        if ((int) round($amountInCents) % 100 == 0 && $currencySettings['decimal_points'] == 0) {
+        if (0 == (int) round($amountInCents) % 100 && 0 == $currencySettings['decimal_points']) {
             $decimalPoints = 0;
         }
 
@@ -52,11 +52,12 @@ class PaymentHelper
 
     /**
      * Check payment settings available or not
+     *
      * @return bool
      */
     public static function hasPaymentSettings()
     {
-        return !!get_option('__fluentform_payment_module_settings');
+        return (bool) get_option('__fluentform_payment_module_settings');
     }
 
     public static function getFormSettings($formId, $scope = 'public')
@@ -66,32 +67,31 @@ class PaymentHelper
         if (isset($cachedSettings[$scope . '_' . $formId])) {
             return $cachedSettings[$scope . '_' . $formId];
         }
-    
-    
+
         $defaults = [
             'currency'                       => '',
             'push_meta_to_stripe'            => 'no',
-            'receipt_email'                  => self::getFormInput($formId,'input_email'),
-            'customer_name'                  => self::getFormInput($formId,'input_name'),
-            'customer_address'               => self::getFormInput($formId,'address'),
+            'receipt_email'                  => self::getFormInput($formId, 'input_email'),
+            'customer_name'                  => self::getFormInput($formId, 'input_name'),
+            'customer_address'               => self::getFormInput($formId, 'address'),
             'transaction_type'               => 'product',
             'stripe_checkout_methods'        => ['card'],
             'stripe_meta_data'               => [
                 [
                     'item_value' => '',
-                    'label'      => ''
-                ]
+                    'label'      => '',
+                ],
             ],
             'stripe_account_type'            => 'global',
             'disable_stripe_payment_receipt' => 'no',
             'stripe_custom_config'           => [
                 'payment_mode'    => 'live',
                 'publishable_key' => '',
-                'secret_key'      => ''
+                'secret_key'      => '',
             ],
             'custom_paypal_id'               => '',
             'custom_paypal_mode'             => 'live',
-            'paypal_account_type'            => 'global'
+            'paypal_account_type'            => 'global',
         ];
         $settings = Helper::getFormMeta($formId, '_payment_settings', []);
         $settings = wp_parse_args($settings, $defaults);
@@ -107,22 +107,20 @@ class PaymentHelper
         if (empty($settings['customer_address'])) {
             $settings['customer_address'] = self::getFormInput($formId, 'address');
         }
-        
+
         $globalSettings = self::getPaymentSettings();
 
         if (!$settings['currency']) {
             $settings['currency'] = $globalSettings['currency'];
         }
 
-        if ($scope == 'public') {
+        if ('public' == $scope) {
             $settings = wp_parse_args($settings, $globalSettings);
         }
-
 
         $cachedSettings[$scope . '_' . $formId] = $settings;
 
         return $settings;
-
     }
 
     public static function getCurrencyConfig($formId = false, $currency = false)
@@ -156,14 +154,14 @@ class PaymentHelper
             'currency'                     => 'USD',
             'currency_sign_position'       => 'left',
             'currency_separator'           => 'dot_comma',
-            'decimal_points'               => "2",
+            'decimal_points'               => '2',
             'business_name'                => '',
             'business_logo'                => '',
             'business_address'             => '',
             'debug_log'                    => 'no',
             'all_payments_page_id'         => '',
             'receipt_page_id'              => '',
-            'user_can_manage_subscription' => 'yes'
+            'user_can_manage_subscription' => 'yes',
         ];
 
         $paymentSettings = wp_parse_args($paymentSettings, $defaults);
@@ -181,7 +179,7 @@ class PaymentHelper
     }
 
     /**
-     * https://support.stripe.com/questions/which-currencies-does-stripe-support
+     * Supported currencies, per https://support.stripe.com/questions/which-currencies-does-stripe-support
      */
     public static function getCurrencies()
     {
@@ -192,7 +190,7 @@ class PaymentHelper
             'AMD' => __('Armenian Dram', 'fluentform'),
             'ANG' => __('Netherlands Antillean Gulden', 'fluentform'),
             'AOA' => __('Angolan Kwanza', 'fluentform'),
-            'ARS' => __('Argentine Peso','fluentform'), // non amex
+            'ARS' => __('Argentine Peso', 'fluentform'), // non amex
             'AUD' => __('Australian Dollar', 'fluentform'),
             'AWG' => __('Aruban Florin', 'fluentform'),
             'AZN' => __('Azerbaijani Manat', 'fluentform'),
@@ -321,13 +319,13 @@ class PaymentHelper
             'XPF' => __('Cfp Franc', 'fluentform'),
             'YER' => __('Yemeni Rial', 'fluentform'),
             'ZAR' => __('South African Rand', 'fluentform'),
-            'ZMW' => __('Zambian Kwacha', 'fluentform')
+            'ZMW' => __('Zambian Kwacha', 'fluentform'),
         ];
-    
+
         $currencies = apply_filters_deprecated(
             'fluentform_accepted_currencies',
             [
-                $currencies
+                $currencies,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/accepted_currencies',
@@ -340,7 +338,7 @@ class PaymentHelper
     /**
      * Get a specific currency symbol
      *
-     * https://support.stripe.com/questions/which-currencies-does-stripe-support
+     * See https://support.stripe.com/questions/which-currencies-does-stripe-support
      */
     public static function getCurrencySymbol($currency = '')
     {
@@ -352,12 +350,12 @@ class PaymentHelper
 
         $symbols = self::getCurrencySymbols();
         $currency_symbol = isset($symbols[$currency]) ? $symbols[$currency] : '';
-    
+
         $currency_symbol = apply_filters_deprecated(
             'fluentform_currency_symbol',
             [
                 $currency_symbol,
-                $currency
+                $currency,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/currency_symbol',
@@ -536,7 +534,7 @@ class PaymentHelper
         $symbols = apply_filters_deprecated(
             'fluentform_currency_symbols',
             [
-                $symbols
+                $symbols,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/currencies_symbols',
@@ -569,7 +567,7 @@ class PaymentHelper
         $zeroDecimalCurrencies = apply_filters_deprecated(
             'fluentform_zero_decimal_currencies',
             [
-                $zeroDecimalCurrencies
+                $zeroDecimalCurrencies,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/zero_decimal_currencies',
@@ -595,13 +593,13 @@ class PaymentHelper
             'failed'             => __('Failed', 'fluentform'),
             'refunded'           => __('Refunded', 'fluentform'),
             'partially-refunded' => __('Partial Refunded', 'fluentform'),
-            'cancelled'          => __('Cancelled', 'fluentform')
+            'cancelled'          => __('Cancelled', 'fluentform'),
         ];
 
         $paymentStatuses = apply_filters_deprecated(
             'fluentform_available_payment_statuses',
             [
-                $paymentStatuses
+                $paymentStatuses,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/available_payment_statuses',
@@ -611,15 +609,54 @@ class PaymentHelper
         return apply_filters('fluentform/available_payment_statuses', $paymentStatuses);
     }
 
+    public static function reversedPaymentStatuses()
+    {
+        return apply_filters('fluentform/reversed_payment_statuses', [
+            'refunded', 'partially-refunded', 'cancelled',
+        ]);
+    }
+
+    public static function isReversedPaymentStatus($status)
+    {
+        $status = is_null($status) ? '' : (string) $status;
+
+        if ('' === $status) {
+            return false;
+        }
+
+        return in_array($status, static::reversedPaymentStatuses(), true);
+    }
+
+    /**
+     * Gateways switched on site-wide, keyed by method slug; read as the classic renderer reads it.
+     *
+     * @return array
+     */
+    public static function getSiteActivePaymentMethods()
+    {
+        $methods = apply_filters_deprecated(
+            'fluentformpro_available_payment_methods',
+            [[]],
+            FLUENTFORM_FRAMEWORK_UPGRADE,
+            'fluentform/available_payment_methods',
+            'Use fluentform/available_payment_methods instead of fluentformpro_available_payment_methods.'
+        );
+
+        return apply_filters('fluentform/available_payment_methods', $methods);
+    }
+
     public static function getFormPaymentMethods($formId)
     {
         $inputs = FormFieldsParser::getInputs($formId, ['element', 'settings']);
         foreach ($inputs as $field) {
-            if ($field['element'] == 'payment_method') {
-                $methods = ArrayHelper::get($field, 'settings.payment_methods') ?:  ArrayHelper::get($field, 'raw.settings.payment_methods');
+            if ('payment_method' == $field['element']) {
+                $methods = ArrayHelper::get($field, 'settings.payment_methods');
+                if (!$methods) {
+                    $methods = ArrayHelper::get($field, 'raw.settings.payment_methods');
+                }
                 if (is_array($methods)) {
                     return array_filter($methods, function ($method) {
-                        return $method['enabled'] == 'yes';
+                        return 'yes' == $method['enabled'];
                     });
                 }
             }
@@ -630,7 +667,7 @@ class PaymentHelper
     public static function getCustomerEmail($submission, $form = false)
     {
 
-        $formSettings = PaymentHelper::getFormSettings($submission->form_id, 'admin');
+        $formSettings = self::getFormSettings($submission->form_id, 'admin');
         $customerEmailField = ArrayHelper::get($formSettings, 'receipt_email');
 
         if ($customerEmailField) {
@@ -660,10 +697,9 @@ class PaymentHelper
         }
 
         return '';
-
     }
 
-    static function getCustomerPhoneNumber($submission, $form) {
+    public static function getCustomerPhoneNumber($submission, $form) {
         $phoneFields = FormFieldsParser::getInputsByElementTypes($form, ['phone'], ['attributes']);
 
         foreach ($phoneFields as $field) {
@@ -713,10 +749,8 @@ class PaymentHelper
             if (mb_strlen($string) > $limit) {
                 $string = mb_strimwidth($string, 0, $str_limit) . '...';
             }
-        } else {
-            if (strlen($string) > $limit) {
+        } elseif (strlen($string) > $limit) {
                 $string = substr($string, 0, $str_limit) . '...';
-            }
         }
         return $string;
     }
@@ -734,6 +768,19 @@ class PaymentHelper
         return $string;
     }
 
+    public static function planHasTrial($plan)
+    {
+        return 'yes' === ArrayHelper::get($plan, 'has_trial_days') && (int) ArrayHelper::get($plan, 'trial_days') > 0;
+    }
+
+    // The editor allows a trial or a fee, never both; imported plans can carry both, so the trial wins.
+    public static function planHasSignupFee($plan)
+    {
+        return 'yes' === ArrayHelper::get($plan, 'has_signup_fee')
+            && ArrayHelper::get($plan, 'signup_fee')
+            && !self::planHasTrial($plan);
+    }
+
     public static function convertToCents($amount)
     {
         if (!$amount) {
@@ -745,9 +792,48 @@ class PaymentHelper
         return intval(round($amount * 100));
     }
 
+    // Sane default per-line quantity cap, filterable per store.
+    const MAX_QUANTITY = 1000000;
+
+    public static function maxQuantity()
+    {
+        $max = apply_filters('fluentform/payment/max_quantity', self::MAX_QUANTITY);
+        return (is_int($max) && $max >= 1) ? $max : self::MAX_QUANTITY;
+    }
+
+    // The largest amount (major units) whose cents, times the maximum quantity, still fit a signed
+    // integer. Bounding each amount here means item_price(cents) * quantity can never overflow the
+    // line_total column -- which non-strict MySQL would otherwise store wrapped toward 0 (a free order).
+    public static function maxAmount()
+    {
+        return (float) PHP_INT_MAX / 100 / self::maxQuantity();
+    }
+
+    // A payable amount must be a finite, positive number below maxAmount(), so INF (1e400), an
+    // overflowing exponential (1e308), and any value that would overflow line_total are all rejected.
+    public static function isValidPaymentAmount($value)
+    {
+        return is_numeric($value)
+            && is_finite((float) $value)
+            && (float) $value > 0
+            && (float) $value < self::maxAmount();
+    }
+
+    // A quantity must be a whole number within [1, maxQuantity]. Zero is handled separately by the
+    // caller (an optional/omitted item). Compared as a float so an out-of-range value never relies on
+    // platform-dependent (int) truncation. INF/overflow and fractional values are rejected.
+    public static function isValidQuantity($value)
+    {
+        if (!is_numeric($value) || !is_finite((float) $value)) {
+            return false;
+        }
+        $number = (float) $value;
+        return floor($number) == $number && 1 <= $number && (float) self::maxQuantity() >= $number;
+    }
+
     public static function getCustomerName($submission, $form = false)
     {
-        $formSettings = PaymentHelper::getFormSettings($submission->form_id, 'admin');
+        $formSettings = self::getFormSettings($submission->form_id, 'admin');
         $customerNameCode = ArrayHelper::get($formSettings, 'customer_name');
         if ($customerNameCode) {
             $customerName = ShortCodeParser::parse($customerNameCode, $submission->id, $submission->response);
@@ -776,7 +862,7 @@ class PaymentHelper
 
         $fieldName = false;
         foreach ($nameFields as $field) {
-            if ($field['element'] === 'input_name') {
+            if ('input_name' === $field['element']) {
                 $fieldName = $field['attributes']['name'];
                 break;
             }
@@ -800,19 +886,43 @@ class PaymentHelper
         $stripe = ArrayHelper::get($methods, 'stripe');
         $stripeInlineStyles = ArrayHelper::get(Helper::getFormMeta($formId, '_ff_form_styles', []), 'stripe_inline_element_style', false);
         if ($stripe) {
-            return apply_filters(
-                'fluentform/stripe_inline_config',
-                [
-                    'is_inline'     => ArrayHelper::get($stripe, 'settings.embedded_checkout.value') == 'yes',
-                    'inline_styles' => $stripeInlineStyles,
-                    'verifyZip'     => ArrayHelper::get($methods['stripe'], 'settings.verify_zip_code.value') === 'yes',
-                    'disable_link'  => false
-                ],
-                $formId
-            );
+            $config = [
+                'is_inline'              => ArrayHelper::get($stripe, 'settings.embedded_checkout.value') == 'yes',
+                'inline_styles'          => $stripeInlineStyles,
+                'verifyZip'              => ArrayHelper::get($methods['stripe'], 'settings.verify_zip_code.value') === 'yes',
+                'disable_link'           => false,
+                'enable_payment_element' => static::isStripePaymentElement($stripe),
+                'is_zero_decimal'        => static::isZeroDecimal(static::getFormCurrency($formId)),
+            ];
+
+            // Classic and conversational forms both create the Payment Element with these options
+            if ($config['enable_payment_element']) {
+                $config['payment_element_options'] = apply_filters(
+                    'fluentform/stripe_payment_element_options',
+                    [
+                        'layout'  => 'tabs',
+                        'wallets' => ['applePay' => 'auto', 'googlePay' => 'auto', 'link' => 'never'],
+                        'fields'  => ['billingDetails' => ['address' => $config['verifyZip'] ? 'auto' : 'if_required']],
+                        'appearance' => [],
+                    ],
+                    $formId
+                );
+            }
+
+            return apply_filters('fluentform/stripe_inline_config', $config, $formId);
         }
 
         return [];
+    }
+
+    /**
+     * Stripe's Payment Element (card plus Apple Pay / Google Pay) replaces the Card Element on the embedded field,
+     * so it only applies with Embedded Checkout on.
+     */
+    public static function isStripePaymentElement($stripeMethod)
+    {
+        return ArrayHelper::get($stripeMethod, 'settings.embedded_checkout.value') === 'yes'
+            && ArrayHelper::get($stripeMethod, 'settings.enable_payment_element.value') === 'yes';
     }
 
     public static function log($data, $submission = false, $forceInsert = false)
@@ -823,7 +933,7 @@ class PaymentHelper
                 $paymentSettings = self::getPaymentSettings();
             }
 
-            if (!isset($paymentSettings['debug_log']) || $paymentSettings['debug_log'] != 'yes') {
+            if (!isset($paymentSettings['debug_log']) || 'yes' != $paymentSettings['debug_log']) {
                 return false;
             }
         }
@@ -831,7 +941,7 @@ class PaymentHelper
         $defaults = [
             'component'  => 'Payment',
             'status'     => 'info',
-            'created_at' => current_time('mysql')
+            'created_at' => current_time('mysql'),
         ];
 
         if ($submission) {
@@ -845,7 +955,6 @@ class PaymentHelper
         $data = wp_parse_args($data, $defaults);
 
         return \FluentForm\App\Models\Log::create($data)->id;
-
     }
 
     public static function maybeFireSubmissionActionHok($submission)
@@ -855,6 +964,10 @@ class PaymentHelper
         }
 
         $form = \FluentForm\App\Models\Form::find($submission->form_id);
+
+        if (!apply_filters('fluentform/should_process_submission_actions', true, $submission, $form)) {
+            return false;
+        }
 
         $formData = $submission->response;
         if (!is_array($formData)) {
@@ -872,14 +985,14 @@ class PaymentHelper
     {
         // normalize the filename
         $fileName = str_replace(array('../', './'), '', $fileName);
-    
+
         $basePath = FLUENTFORM_DIR_PATH . 'app/Views/receipt/';
         $basePath = apply_filters_deprecated(
             'fluentform_payment_receipt_template_base_path',
             [
                 $basePath,
                 $fileName,
-                $data
+                $data,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/payment_receipt_template_base_path',
@@ -900,7 +1013,7 @@ class PaymentHelper
         \FluentForm\App\Models\Subscription::where('id', $subscription->id)
             ->update([
                 'status'     => 'cancelled',
-                'updated_at' => current_time('mysql')
+                'updated_at' => current_time('mysql'),
             ]);
 
         $subscription = \FluentForm\App\Models\Subscription::find($subscription->id);
@@ -914,7 +1027,7 @@ class PaymentHelper
             'component'        => 'Payment',
             'status'           => 'info',
             'title'            => __('Subscription has been cancelled', 'fluentform'),
-            'description'      => __('Subscription has been cancelled from ', 'fluentform') . $submission->payment_method
+            'description'      => __('Subscription has been cancelled from ', 'fluentform') . $submission->payment_method,
         ];
 
         $logs = wp_parse_args($logData, $logDefaults);
@@ -926,7 +1039,7 @@ class PaymentHelper
             [
                 $subscription,
                 $submission,
-                $vendorData
+                $vendorData,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/subscription_payment_canceled',
@@ -940,7 +1053,7 @@ class PaymentHelper
             [
                 $subscription,
                 $submission,
-                $vendorData
+                $vendorData,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/subscription_payment_canceled_' . $submission->payment_method,
@@ -957,7 +1070,7 @@ class PaymentHelper
             'onetime_only'   => __('One time payment of {first_interval_total}', 'fluentform'),
             'normal'         => __('{subscription_amount} for each {billing_interval}', 'fluentform'),
             'bill_times'     => __(', for {bill_times} installments', 'fluentform'),
-            'single_trial'   => __('Free for {trial_days} days then {subscription_amount} one time', 'fluentform')
+            'single_trial'   => __('Free for {trial_days} days then {subscription_amount} one time', 'fluentform'),
         ];
 
         $paymentSummaryText = apply_filters_deprecated(
@@ -965,7 +1078,7 @@ class PaymentHelper
             [
                 $paymentSummaryText,
                 $plan,
-                $formId
+                $formId,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/recurring_payment_summary_texts',
@@ -974,45 +1087,44 @@ class PaymentHelper
 
         $cases = apply_filters('fluentform/recurring_payment_summary_texts', $paymentSummaryText, $plan, $formId);
 
-        // if is trial
-        $hasTrial = ArrayHelper::get($plan, 'has_trial_days') == 'yes' && ArrayHelper::get($plan, 'trial_days');
-        if ($hasTrial) {
-            $plan['signup_fee'] = 0;
-        }
+        $hasTrial = self::planHasTrial($plan);
 
         $signupFee = 0;
-        $hasSignupFee = ArrayHelper::get($plan, 'has_signup_fee') == 'yes' && ArrayHelper::get($plan, 'signup_fee');
+        $hasSignupFee = self::planHasSignupFee($plan);
         if ($hasSignupFee) {
             $plan['trial_days'] = 0;
             $signupFee = ArrayHelper::get($plan, 'signup_fee');
         }
 
-        $firstIntervalTotal = PaymentHelper::formatMoney(
-            PaymentHelper::convertToCents($signupFee + ArrayHelper::get($plan, 'subscription_amount')),
+        $firstIntervalTotal = self::formatMoney(
+            self::convertToCents($signupFee + ArrayHelper::get($plan, 'subscription_amount')),
             $currency
         );
 
         if ($signupFee) {
-            $signupFee = PaymentHelper::formatMoney(
-                PaymentHelper::convertToCents($signupFee),
+            $signupFee = self::formatMoney(
+                self::convertToCents($signupFee),
                 $currency
             );
         }
 
-        $subscriptionAmount = PaymentHelper::formatMoney(
-            PaymentHelper::convertToCents(ArrayHelper::get($plan, 'subscription_amount')),
+        $subscriptionAmount = self::formatMoney(
+            self::convertToCents(ArrayHelper::get($plan, 'subscription_amount')),
             $currency
         );
 
         $billingInterval = $plan['billing_interval'];
         $billingInterval = ArrayHelper::get(self::getBillingIntervals(), $billingInterval, $billingInterval);
+        $billingInterval = esc_html($billingInterval);
+        $trialDays = esc_html(ArrayHelper::get($plan, 'trial_days'));
+        $billTimes = esc_html(ArrayHelper::get($plan, 'bill_times'));
         $replaces = array(
             '{signup_fee}'           => '<span class="ff_bs ffbs_signup_fee">' . $signupFee . '</span>',
             '{first_interval_total}' => '<span class="ff_bs ffbs_first_interval_total">' . $firstIntervalTotal . '</span>',
             '{subscription_amount}'  => '<span class="ff_bs ffbs_subscription_amount">' . $subscriptionAmount . '</span>',
             '{billing_interval}'     => '<span class="ff_bs ffbs_billing_interval">' . $billingInterval . '</span>',
-            '{trial_days}'           => '<span class="ff_bs ffbs_trial_days">' . $plan['trial_days'] . '</span>',
-            '{bill_times}'           => '<span class="ff_bs ffbs_bill_times">' . ArrayHelper::get($plan, 'bill_times') . '</span>'
+            '{trial_days}'           => '<span class="ff_bs ffbs_trial_days">' . $trialDays . '</span>',
+            '{bill_times}'           => '<span class="ff_bs ffbs_bill_times">' . $billTimes . '</span>',
         );
 
         if (ArrayHelper::get($plan, 'user_input') == 'yes') {
@@ -1024,15 +1136,17 @@ class PaymentHelper
         }
 
         $customText = '';
-        if ($hasSignupFee) {
+        if ($hasSignupFee && isset($plan['bill_times']) && 1 == $plan['bill_times']) {
+            $customText = $cases['onetime_only'];
+        } elseif ($hasSignupFee) {
             $customText = $cases['has_signup_fee'];
-        } else if ($hasTrial) {
+        } elseif ($hasTrial) {
             if (ArrayHelper::get($plan, 'bill_times') == 1) {
                 $customText = $cases['single_trial'];
             } else {
                 $customText = $cases['has_trial'];
             }
-        } else if (isset($plan['bill_times']) && $plan['bill_times'] == 1) {
+        } elseif (isset($plan['bill_times']) && 1 == $plan['bill_times']) {
             $customText = $cases['onetime_only'];
         } else {
             $customText = $cases['normal'];
@@ -1041,24 +1155,24 @@ class PaymentHelper
         if (isset($plan['bill_times']) && $plan['bill_times'] > 1) {
             $customText .= $cases['bill_times'];
         }
-        if($withMarkup) {
-            $class = $plan['is_default'] === 'yes' ? '' : 'hidden_field';
-            return '<div class="ff_summary_container ff_summary_container_' . $plan['index'] . ' ' . $class . '">' . $customText . '</div>';
+        if ($withMarkup) {
+            $class = 'yes' === $plan['is_default'] ? '' : 'hidden_field';
+            return '<div class="ff_summary_container ff_summary_container_' . esc_attr($plan['index']) . ' ' . $class . '">' . $customText . '</div>';
         }
         return $customText;
     }
 
-	public static function getCustomerAddress($submission)
-	{
-		$formSettings = PaymentHelper::getFormSettings($submission->form_id, 'admin');
-		$customerAddressField = ArrayHelper::get($formSettings, 'customer_address');
+    public static function getCustomerAddress($submission)
+    {
+        $formSettings = self::getFormSettings($submission->form_id, 'admin');
+        $customerAddressField = ArrayHelper::get($formSettings, 'customer_address');
 
-		if ($customerAddressField) {
+        if ($customerAddressField) {
             return ArrayHelper::get($submission->response, $customerAddressField);
-		}
+        }
 
-		return null;
-	}
+        return null;
+    }
 
     public static function getBillingIntervals()
     {
@@ -1066,7 +1180,7 @@ class PaymentHelper
             'day'   => __('day', 'fluentform'),
             'week'  => __('week', 'fluentform'),
             'month' => __('month', 'fluentform'),
-            'year'  => __('year', 'fluentform')
+            'year'  => __('year', 'fluentform'),
         ];
     }
 
@@ -1076,10 +1190,10 @@ class PaymentHelper
             'active'    => __('active', 'fluentform'),
             'trialling' => __('trialling', 'fluentform'),
             'failing'   => __('failing', 'fluentform'),
-            'cancelled' => __('cancelled', 'fluentform')
+            'cancelled' => __('cancelled', 'fluentform'),
         ];
     }
-    
+
     public static function getFormInput($formId,$inputType)
     {
         $form = fluentFormApi()->form($formId);
@@ -1091,9 +1205,37 @@ class PaymentHelper
         return '';
     }
 
+    /**
+     * Stable encryption key, decoupled from WordPress salts (which some hosts and
+     * security plugins rotate, silently breaking salt-encrypted payment keys).
+     *
+     * For stronger at-rest protection, define FLUENTFORM_ENCRYPTION_KEY in
+     * wp-config.php so the key lives on the filesystem, not the database next to
+     * the ciphertext. Set it BEFORE saving keys — defining it after keys are
+     * stored makes existing values unreadable and requires re-entering them.
+     *
+     * @return string
+     */
+    public static function getEncryptionKey()
+    {
+        if (defined('FLUENTFORM_ENCRYPTION_KEY') && FLUENTFORM_ENCRYPTION_KEY) {
+            return FLUENTFORM_ENCRYPTION_KEY;
+        }
+
+        $key = get_option('_fluentform_encryption_key');
+        if (!$key) {
+            $key = base64_encode(openssl_random_pseudo_bytes(32)); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+            if (!add_option('_fluentform_encryption_key', $key, '', 'no')) {
+                $key = get_option('_fluentform_encryption_key');
+            }
+        }
+
+        return $key;
+    }
+
     public static function encryptKey($value)
     {
-        if(!$value) {
+        if (!$value) {
             return $value;
         }
 
@@ -1101,24 +1243,71 @@ class PaymentHelper
             return $value;
         }
 
-        $salt = (defined( 'LOGGED_IN_SALT' ) && '' !== LOGGED_IN_SALT) ? LOGGED_IN_SALT : 'this-is-a-fallback-salt-but-not-secure';
-        $key = ( defined( 'LOGGED_IN_KEY' ) && '' !== LOGGED_IN_KEY ) ? LOGGED_IN_KEY : 'this-is-a-fallback-key-but-not-secure';
-
+        $key    = self::getEncryptionKey();
         $method = 'aes-256-ctr';
         $ivlen  = openssl_cipher_iv_length( $method );
         $iv     = openssl_random_pseudo_bytes( $ivlen );
 
-        $raw_value = openssl_encrypt( $value . $salt, $method, $key, 0, $iv );
-        if ( ! $raw_value ) {
+        $ciphertext = openssl_encrypt( $value, $method, $key, OPENSSL_RAW_DATA, $iv );
+        if ( false === $ciphertext ) {
             return false;
         }
 
-        return base64_encode( $iv . $raw_value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+        $hmac = hash_hmac( 'sha256', $iv . $ciphertext, $key, true );
+
+        return 'v2:' . base64_encode( $iv . $hmac . $ciphertext ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
     }
 
     public static function decryptKey( $raw_value ) {
 
-        if(!$raw_value) {
+        if (!$raw_value) {
+            return $raw_value;
+        }
+
+        if ( strpos( $raw_value, 'v2:' ) !== 0 ) {
+            return self::legacyDecryptKey( $raw_value );
+        }
+
+        // A v2 blob is unrecoverable without openssl, so fail loud instead of
+        // handing the ciphertext back as if it were the key.
+        if ( ! extension_loaded( 'openssl' ) ) {
+            return false;
+        }
+
+        $key     = self::getEncryptionKey();
+        $decoded = base64_decode( substr( $raw_value, 3 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+        $method  = 'aes-256-ctr';
+        $ivlen   = openssl_cipher_iv_length( $method );
+        $sha2len = 32;
+
+        if ( false === $decoded || strlen( $decoded ) < $ivlen + $sha2len ) {
+            return false;
+        }
+
+        $iv         = substr( $decoded, 0, $ivlen );
+        $hmac       = substr( $decoded, $ivlen, $sha2len );
+        $ciphertext = substr( $decoded, $ivlen + $sha2len );
+
+        // Encrypt-then-MAC: verify integrity (constant time) before decrypting.
+        $calcmac = hash_hmac( 'sha256', $iv . $ciphertext, $key, true );
+        if ( ! hash_equals( $hmac, $calcmac ) ) {
+            return false;
+        }
+
+        $value = openssl_decrypt( $ciphertext, $method, $key, OPENSSL_RAW_DATA, $iv );
+
+        return false !== $value ? $value : false;
+    }
+
+    /**
+     * Reads keys encrypted before v2, i.e. tied to LOGGED_IN_KEY / LOGGED_IN_SALT.
+     *
+     * @param string $raw_value
+     * @return string|bool
+     */
+    public static function legacyDecryptKey( $raw_value ) {
+
+        if (!$raw_value) {
             return $raw_value;
         }
 

@@ -3,6 +3,9 @@
     <?php if($error): ?>
     <p style="color: red;" class="connection_info_error"><?php esc_html_e('Connection Error: ', 'fluent-smtp') ?><?php echo wp_kses_post($error); ?></p>
     <?php endif; ?>
+    <?php if(!empty($notice)): ?>
+    <p class="connection_info_notice"><?php echo esc_html($notice); ?></p>
+    <?php endif; ?>
 
     <table class="wp-list-table widefat striped">
         <tr>
@@ -29,7 +32,7 @@
         <?php endif; ?>
         <tr>
             <th><?php esc_html_e('Sender Email', 'fluent-smtp') ?></th>
-            <td><?php echo $connection['sender_email']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+            <td><?php echo esc_html($connection['sender_email']); ?></td>
         </tr>
         <tr>
             <th><?php esc_html_e('Sender Name', 'fluent-smtp') ?></th>
@@ -51,7 +54,7 @@
         </tr>
     </table>
 
-    <?php if(!$error && empty($stats['Max24HourSend'])): ?>
+    <?php if(!$error && empty($notice) && empty($stats['Max24HourSend'])): ?>
         <p style="color: red;" class="connection_info_error">
             <?php esc_html_e('Looks like you are in sandbox mode. Please apply to Amazon AWS to approve your account. ', 'fluent-smtp') ?><a href="https://fluentcrm.com/set-up-amazon-ses-with-fluentcrm/#4-moving-out-of-sandbox-mode" target="_blank" rel="nofollow"><?php esc_html_e('Read More here.', 'fluent-smtp') ?></a>
         </p>

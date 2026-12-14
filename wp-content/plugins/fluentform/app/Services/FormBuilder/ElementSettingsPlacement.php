@@ -23,7 +23,18 @@ return [
         'advanced' => [
             'container_class',
             'name',
+            'autocomplete',
             'conditional_logics',
+        ],
+        'advancedExtras' => [
+            'autocomplete' => [
+                'template'   => 'select',
+                'label'      => __('Autocomplete', 'fluentform'),
+                'filterable' => false,
+                'creatable'  => false,
+                'help_text'  => __('Applies to every input in this field. "Automatic" gives each one the autofill value that matches it, "off" disables browser autofill for the whole field, and "None" adds no attribute at all.', 'fluentform'),
+                'options'    => \FluentForm\App\Services\FormBuilder\AutocompleteTokens::baseEditorOptions(),
+            ],
         ],
     ],
     'input_email' => [
@@ -35,6 +46,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -61,6 +73,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -87,6 +100,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -107,7 +121,18 @@ return [
         'advanced' => [
             'class',
             'name',
+            'autocomplete',
             'conditional_logics',
+        ],
+        'advancedExtras' => [
+            'autocomplete' => [
+                'template'   => 'select',
+                'label'      => __('Autocomplete', 'fluentform'),
+                'filterable' => false,
+                'creatable'  => false,
+                'help_text'  => __('Applies to every input in this field. Address autofill is off unless you choose "On", which gives each input the autofill value that matches it. Choose "off" to disable browser autofill for the whole field, or "None" to add no attribute at all.', 'fluentform'),
+                'options'    => \FluentForm\App\Services\FormBuilder\AutocompleteTokens::addressEditorOptions(),
+            ],
         ],
     ],
     'select_country' => [
@@ -139,6 +164,7 @@ return [
             'mobile_keyboard_type_number',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -160,10 +186,12 @@ return [
             'advanced_options',
             'randomize_options',
             'enable_select_2',
-            'max_selection',
+            // max_selection is a validation rule now — listing it here too would
+            // draw the control twice.
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'dynamic_default_value',
             'container_class',
             'class',
@@ -219,6 +247,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -238,6 +267,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -258,6 +288,7 @@ return [
             'validation_rules',
         ],
         'advanced' => [
+            'autocomplete',
             'value',
             'container_class',
             'class',
@@ -291,11 +322,16 @@ return [
             'label',
             'btn_text',
             'upload_bttn_ui',
+            'file_location_type',
+            'upload_file_location',
             'label_placement',
             'admin_field_label',
             'validation_rules',
-            'file_location_type',
-            'upload_file_location',
+            'enable_crop',
+            'crop_mode',
+            'crop_ratio',
+            'crop_width',
+            'crop_height',
         ],
         'advanced' => [
             'container_class',
@@ -440,6 +476,8 @@ return [
         'general' => [
             'class',
             'progress_indicator',
+            'progress_layout',
+            'tabs_show_progress_bar',
             'step_animation',
             'step_titles',
             'disable_auto_focus',
@@ -461,6 +499,11 @@ return [
             'admin_field_label',
             'options',
             'show_text',
+            'icon_source',
+            'icon_type',
+            'custom_icon_svg',
+            'inactive_color',
+            'active_color',
             'validation_rules',
         ],
         'advanced' => [

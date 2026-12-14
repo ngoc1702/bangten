@@ -16,6 +16,10 @@ if (!defined('ABSPATH')) {
 
 class TransactionShortcodes
 {
+    // Case-insensitive: the table's default collation matches 'AB...' to a stored 'ab...' row,
+    // so an uppercase legacy hash must be rejected the same as its lowercase form.
+    const LEGACY_HASH_REGEXP = '/^[0-9a-f]{32}$/i';
+
     public function init()
     {
         add_shortcode('fluentform_payments', array($this, 'registerPaymentsShortcode'));
@@ -115,7 +119,37 @@ class TransactionShortcodes
             return '';
         }
 
+        // Pre-6.2.9 hashes were brute-forceable; never trust one for this public, unauthenticated lookup.
+        if (preg_match(self::LEGACY_HASH_REGEXP, $transaction->transaction_hash)) {
+            $currentUserId = get_current_user_id();
+
+            // The authenticated owner gets a working link instead of a dead end: rotate and redirect.
+            if ($echo && $currentUserId && (int) $transaction->user_id === $currentUserId) {
+                $newHash = wp_generate_password(32, false);
+                Transaction::where('id', $transaction->id)->update(['transaction_hash' => $newHash]);
+                wp_safe_redirect(add_query_arg('transaction', $newHash));
+                exit;
+            }
+
+            if ($echo) {
+                status_header(200);
+                echo esc_html__('Sorry no transaction found', 'fluentform');
+                exit(200);
+            }
+            return '';
+        }
+
         $submission = fluentFormApi('submissions')->find($transaction->submission_id);
+
+        // A trashed entry's receipt must not render on the public route.
+        if ($submission && 'trashed' === $submission->status) {
+            if ($echo) {
+                status_header(200);
+                echo esc_html__('Sorry no transaction found', 'fluentform');
+                exit(200);
+            }
+            return '';
+        }
 
         if ($transaction->transaction_type == 'subscription') {
             $transaction->subscription = fluentFormApi('submissions')->getSubscription($transaction->subscription_id);
@@ -231,8 +265,8 @@ class TransactionShortcodes
             $transaction->formatted_amount = PaymentHelper::formatMoney($transaction->payment_total, $transaction->currency);
             $transaction->formatted_date = date_i18n($viewConfig['date_time_format'], strtotime($transaction->created_at));
 
-            if (!$transaction->transaction_hash) {
-                $hash = md5(wp_generate_uuid4() . wp_rand(0, 1000));
+            if (!$transaction->transaction_hash || preg_match(self::LEGACY_HASH_REGEXP, $transaction->transaction_hash)) {
+                $hash = wp_generate_password(32, false);
                 Transaction::where('id', $transaction->id)
                     ->update(['transaction_hash' => $hash]);
                 $transaction->transaction_hash = $hash;
@@ -292,8 +326,8 @@ class TransactionShortcodes
         $viewConfig = $this->getViewConfig();
 
         foreach ($transactions as $transaction) {
-            if (!$transaction->transaction_hash) {
-                $hash = md5(wp_generate_uuid4() . wp_rand(0, 1000));
+            if (!$transaction->transaction_hash || preg_match(self::LEGACY_HASH_REGEXP, $transaction->transaction_hash)) {
+                $hash = wp_generate_password(32, false);
                 Transaction::where('id', $transaction->id)
                     ->update(['transaction_hash' => $hash]);
                 $transaction->transaction_hash = $hash;

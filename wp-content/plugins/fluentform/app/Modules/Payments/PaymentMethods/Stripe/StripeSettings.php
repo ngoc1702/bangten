@@ -2,6 +2,7 @@
 
 namespace FluentForm\App\Modules\Payments\PaymentMethods\Stripe;
 
+use FluentForm\App\Models\Subscription;
 use FluentForm\Framework\Helpers\ArrayHelper;
 use FluentForm\App\Modules\Payments\PaymentHelper;
 
@@ -51,8 +52,37 @@ class StripeSettings
         $settings = wp_parse_args($data, $settings);
 
         $settings = self::encryptKeys($settings);
+        $settings = self::preserveUnreadableKeys($settings);
         update_option('fluentform_payment_settings_stripe', $settings);
         return self::getSettings();
+    }
+
+    /**
+     * A decrypt-failed stored blob is the only recoverable copy of that key
+     * (restoring the old salts revives it), and every writer works from the
+     * decrypted settings where a failed key reads as ''. Keep the stored blob
+     * unless the mode is explicitly torn down (account/publishable cleared too),
+     * so the failure flag and admin notice persist until the key really works.
+     *
+     * @param array $settings encrypted settings about to be persisted
+     * @return array
+     */
+    public static function preserveUnreadableKeys($settings)
+    {
+        if (get_option('fluentform_stripe_key_decrypt_failed') !== 'yes') {
+            return $settings;
+        }
+
+        $stored = get_option('fluentform_payment_settings_stripe', []);
+
+        foreach (['test', 'live'] as $mode) {
+            $modeConfigured = !empty($settings[$mode . '_publishable_key']) || !empty($settings[$mode . '_account_id']);
+            if (empty($settings[$mode . '_secret_key']) && $modeConfigured && !empty($stored[$mode . '_secret_key'])) {
+                $settings[$mode . '_secret_key'] = $stored[$mode . '_secret_key'];
+            }
+        }
+
+        return $settings;
     }
 
     public static function encryptKeys($settings)
@@ -67,12 +97,46 @@ class StripeSettings
     public static function maybeDecryptKeys($settings)
     {
         if (ArrayHelper::get($settings, 'is_encrypted') == 'yes') {
-            if (!empty($settings['live_secret_key'])) {
-                $settings['live_secret_key'] = PaymentHelper::decryptKey($settings['live_secret_key']);
+            $storedLive = ArrayHelper::get($settings, 'live_secret_key');
+            $storedTest = ArrayHelper::get($settings, 'test_secret_key');
+            $failed = false;
+            $legacyFound = false;
+
+            if (!empty($storedLive)) {
+                $decrypted = PaymentHelper::decryptKey($storedLive);
+                if ($decrypted === false) {
+                    $failed = true;
+                    $settings['live_secret_key'] = '';
+                } else {
+                    $settings['live_secret_key'] = $decrypted;
+                    $legacyFound = $legacyFound || strpos($storedLive, 'v2:') !== 0;
+                }
             }
 
-            if (!empty($settings['test_secret_key'])) {
-                $settings['test_secret_key'] = PaymentHelper::decryptKey($settings['test_secret_key']);
+            if (!empty($storedTest)) {
+                $decrypted = PaymentHelper::decryptKey($storedTest);
+                if ($decrypted === false) {
+                    $failed = true;
+                    $settings['test_secret_key'] = '';
+                } else {
+                    $settings['test_secret_key'] = $decrypted;
+                    $legacyFound = $legacyFound || strpos($storedTest, 'v2:') !== 0;
+                }
+            }
+
+            if ($failed) {
+                update_option('fluentform_stripe_key_decrypt_failed', 'yes');
+            } else {
+                if (get_option('fluentform_stripe_key_decrypt_failed')) {
+                    delete_option('fluentform_stripe_key_decrypt_failed');
+                }
+                if ($legacyFound) {
+                    $stored = get_option('fluentform_payment_settings_stripe', []);
+                    $stored['live_secret_key'] = PaymentHelper::encryptKey($settings['live_secret_key']);
+                    $stored['test_secret_key'] = PaymentHelper::encryptKey($settings['test_secret_key']);
+                    $stored['is_encrypted'] = 'yes';
+                    update_option('fluentform_payment_settings_stripe', $stored);
+                }
             }
         } else {
             $encrypted = self::encryptKeys($settings);
@@ -175,14 +239,26 @@ class StripeSettings
 
         $metaDataEvents = [
             'checkout.session.completed',
+            'checkout.session.async_payment_succeeded',
+            'checkout.session.async_payment_failed',
             'charge.refunded',
-            'charge.succeeded'
+            'charge.succeeded',
+            'charge.captured',
+            'charge.failed',
         ];
 
         if (in_array($eventType, $metaDataEvents)) {
             $data = $event->data->object;
             $metaData = (array)$data->metadata;
             return ArrayHelper::get($metaData, 'form_id');
+        }
+
+        // A delayed subscription's first invoice settles the entry, so it needs the form's own key too. Once the entry is
+        // linked, renewals keep the global key: a form moved to its own account still bills older subscriptions on it.
+        $invoice = $event->data->object;
+        if ('invoice.payment_succeeded' === $eventType && isset($invoice->subscription, $invoice->subscription_details->metadata->form_id)
+            && !Subscription::byVendorSubscriptionId($invoice->subscription)->first()) {
+            return $invoice->subscription_details->metadata->form_id;
         }
 
         return false;

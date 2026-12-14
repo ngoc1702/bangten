@@ -220,6 +220,8 @@ class ContactForm7Migrator extends BaseMigrator
         $fileTypeOptions = [];
 
         foreach ($formattedTypes as $format) {
+            // $allFileTypes is lowercase; CF7's filetypes attribute is author-entered.
+            $format = strtolower($format);
             foreach ($allFileTypes as $fileTypes) {
                 if (!empty($format) && strpos($fileTypes, $format) !== false) {
                     if (strpos($fileTypes, '/*|') !== false) {
@@ -535,6 +537,9 @@ class ContactForm7Migrator extends BaseMigrator
     {
         if (class_exists('Flamingo_Inbound_Message')) {
             $post = get_post($formId);
+            if (!$post || 'wpcf7_contact_form' !== $post->post_type) {
+                return [];
+            }
             $formName = $post->post_name;
             $allPosts = \Flamingo_Inbound_Message::find(['channel' => $formName]);
             $entries = [];

@@ -3,6 +3,7 @@
 namespace FluentForm\App\Services\Migrator\Classes;
 
 use FluentForm\App\Modules\Form\FormFieldsParser;
+use FluentForm\App\Services\Manager\FormManagerService;
 use FluentForm\App\Services\Submission\SubmissionService;
 use FluentForm\Framework\Helpers\ArrayHelper;
 
@@ -67,6 +68,11 @@ abstract class BaseMigrator
                 ];
 
                 if ($formId = $this->isAlreadyImported($formItem)) {
+                    // The import map is site-wide, so a form-scoped manager must not overwrite a form outside their scope.
+                    if (!FormManagerService::hasFormPermission($formId)) {
+                        $failed[] = $this->getFormName($formItem);
+                        continue;
+                    }
                     $insertedForms = $this->updateForm($formId, $formFields, $insertedForms);
                 } else {
                     list($insertedForms, $formId) = $this->insertForm($form, $insertedForms, $formItem);
@@ -1502,6 +1508,8 @@ abstract class BaseMigrator
     public function insertForm($form, $insertedForms, $formItem)
     {
         $formId = wpFluent()->table('fluentform_forms')->insertGetId($form);
+        // Same as a form created in the editor: a form-scoped importer keeps access to what they imported.
+        FormManagerService::maybeAddUserAllowedFormIds($formId);
         $insertedForms[$formId] = [
             'title'    => $form['title'],
             'edit_url' => admin_url('admin.php?page=fluent_forms&route=editor&form_id=' . $formId)
@@ -1538,6 +1546,8 @@ abstract class BaseMigrator
         $formattedTypes = explode(', ', ArrayHelper::get($field, $arg, ''));
         $fileTypeOptions = [];
         foreach ($formattedTypes as $format) {
+            // $allFileTypes is lowercase; the source plugin's list is user-entered.
+            $format = strtolower($format);
             foreach ($allFileTypes as $fileTypes) {
                 if (!empty($format) && (strpos($fileTypes, $format) !== false)) {
                     array_push($fileTypeOptions, $fileTypes);
@@ -1606,13 +1616,18 @@ abstract class BaseMigrator
     {
         if (!wpFluent()->table('fluentform_forms')->find($fluentFormId)) {
             wp_send_json_error([
-                'message' => __("Could not find form ,please import again", 'fluentform')
+                'message' => __('Could not find form ,please import again', 'fluentform'),
+            ], 422);
+        }
+        if (!$this->isImportedFrom($fluentFormId, $importFormId)) {
+            wp_send_json_error([
+                'message' => __('Entries can only be imported into the form that was migrated from this source form.', 'fluentform'),
             ], 422);
         }
         $entries = $this->getEntries($importFormId);
         if (!is_array($entries) || empty($entries)) {
             wp_send_json([
-                'message' => "No Entries Found",
+                'message' => 'No Entries Found',
             ], 200);
             return;
         }
@@ -1679,6 +1694,27 @@ abstract class BaseMigrator
 
     }
 
+    /**
+     * Whether the migrator created this form from the given source form, per the import map.
+     *
+     * @param int        $fluentFormId
+     * @param int|string $importFormId
+     * @return bool
+     */
+    private function isImportedFrom($fluentFormId, $importFormId)
+    {
+        $importedFormMap = get_option('__ff_imorted_forms_map');
+        if (!is_array($importedFormMap) || !isset($importedFormMap[$fluentFormId])) {
+            return false;
+        }
+
+        $reference = $importedFormMap[$fluentFormId];
+        $formType = ArrayHelper::get($reference, 'form_type');
+        $sourceFormId = (string) ArrayHelper::get($reference, 'imported_form_id');
+
+        return $formType === $this->key && $sourceFormId === (string) $importFormId;
+    }
+
     private function resetEntries($formId)
     {
         wpFluent()->table('fluentform_submissions')
@@ -1714,7 +1750,11 @@ abstract class BaseMigrator
         }
         $values = [];
         foreach ($urls as $url) {
-            $file_name = 'ff-' . wp_basename($url);
+            $source = $this->resolveMigrationSource($url);
+            if (!$source) {
+                continue;
+            }
+
             $basDir = wp_upload_dir()['basedir'] . '/fluentform/';
             $baseurl = wp_upload_dir()['baseurl'] . '/fluentform/';
 
@@ -1722,15 +1762,72 @@ abstract class BaseMigrator
                 wp_mkdir_p($basDir);
             }
 
+            // Unique name so two sources that sanitise alike do not overwrite.
+            $file_name = wp_unique_filename($basDir, $source['name']);
             $destination = $basDir . $file_name;
             require_once(ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php');
             require_once(ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php');
             $fileSystemDirect = new \WP_Filesystem_Direct(false);
-            if ($fileSystemDirect->copy($url, $destination, true)) {
+            if ($fileSystemDirect->copy($source['path'], $destination, true)) {
                 $values[] = $baseurl . $file_name;
             }
+            @unlink($source['path']);
         }
         return $values;
+    }
+
+    // Entry values come from the source plugin's export. PHP copy() would also read local
+    // server paths, so only an upload-allowed type fetched over http(s) reaches the
+    // web-reachable destination; download_url() refuses internal addresses on its own.
+    protected function resolveMigrationSource($url)
+    {
+        $name = $this->safeMigrationFileName($url);
+        if (!$name) {
+            return null;
+        }
+
+        if (!function_exists('download_url')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        $tmp = download_url((string) $url);
+        if (is_wp_error($tmp)) {
+            return null;
+        }
+
+        return ['path' => $tmp, 'name' => $name];
+    }
+
+    /**
+     * Build the destination name from the URL PATH, not the raw URL: the raw basename
+     * keeps the query string (scan.pdf?/shell.php -> shell.php). Inner dots are collapsed
+     * so exactly one gate-approved extension survives.
+     *
+     * @param  string $url
+     * @return string|null  ff-<name>.<ext>, or null when the type/scheme is not allowed
+     */
+    protected function safeMigrationFileName($url)
+    {
+        $url = (string) $url;
+        if (!preg_match('#^https?://#i', $url)) {
+            return null;
+        }
+
+        $base = wp_basename((string) wp_parse_url($url, PHP_URL_PATH));
+        // The upload list grows with unfiltered_html and upload_mimes; HTML, script and SVG would run on the site's origin.
+        $mimes = array_filter(get_allowed_mime_types(), function ($mime) {
+            return !preg_match('#html|javascript|xml$#i', $mime);
+        });
+        $ext = wp_check_filetype($base, $mimes)['ext'];
+        if (!$ext) {
+            return null;
+        }
+
+        $stem = str_replace('.', '_', sanitize_file_name(pathinfo($base, PATHINFO_FILENAME)));
+        if ('' === $stem) {
+            $stem = 'file';
+        }
+
+        return 'ff-' . $stem . '.' . strtolower($ext);
     }
 
     protected function getResolveOperator($key)

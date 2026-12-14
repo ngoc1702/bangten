@@ -3,7 +3,7 @@
         'name' => 'wpmanageninja/fluent-smtp',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'cd5ba086189ca285b6f53ad6b93de35460b73b87',
+        'reference' => '82b0f4d0d642c50839db227ed69a604086788c45',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'wpmanageninja/fluent-smtp' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'cd5ba086189ca285b6f53ad6b93de35460b73b87',
+            'reference' => '82b0f4d0d642c50839db227ed69a604086788c45',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

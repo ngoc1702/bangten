@@ -45,8 +45,24 @@ class Select extends BaseComponent
             $data['attributes']['class'] .= ' ff_has_multi_select';
         }
 
-        if ($maxSelection = ArrayHelper::get($data, 'settings.max_selection')) {
+        $maxSelection = Helper::resolveMaxSelection($data);
+
+        if ($maxSelection) {
             $data['attributes']['data-max_selected_options'] = $maxSelection;
+
+            // Choices.js blocks the pick and draws its own notice, so that notice
+            // is the only wording a visitor ever sees for this limit. Only a
+            // message the site owner actually wrote overrides it — Choices' own
+            // string is translated and carries the count, so a field left on the
+            // global default is better served by it.
+            $rules = ArrayHelper::get($data, 'settings.validation_rules', []);
+            $customMessage = ArrayHelper::isTrue($rules, 'max_selection.global')
+                ? ''
+                : ArrayHelper::get($rules, 'max_selection.message', '');
+
+            if ($customMessage) {
+                $data['attributes']['data-max_selection_message'] = $customMessage;
+            }
         }
 
         $data['attributes']['data-calc_value'] = 0;
@@ -75,7 +91,7 @@ class Select extends BaseComponent
             $ariaRequired = 'true';
         }
 
-        $ariaLabelledBy = 'label_' . ArrayHelper::get($data, 'attributes.id');
+        $ariaLabelledBy = esc_attr('label_' . ArrayHelper::get($data, 'attributes.id'));
 
         $elMarkup = '<select ' . $atts . ' aria-invalid="false" aria-required="' . $ariaRequired . '" aria-labelledby="' . $ariaLabelledBy .'"'.'>' . $options . '</select>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $atts, $options are escaped before being passed in.
 
@@ -127,6 +143,30 @@ class Select extends BaseComponent
         } elseif (! empty($data['attributes']['placeholder'])) {
             $opts .= '<option value="">' . wp_strip_all_tags($data['attributes']['placeholder']) . '</option>';
         }
+        foreach ($formattedOptions as $option) {
+            if (Helper::isOptionGroup($option)) {
+                $groupLabel = wp_strip_all_tags(ArrayHelper::get($option, 'label', ''));
+                $groupOptions = $this->buildOptionMarkup(
+                    ArrayHelper::get($option, 'options', []),
+                    $defaultValues
+                );
+
+                if ($groupOptions) {
+                    $opts .= '<optgroup label="' . esc_attr($groupLabel) . '">' . $groupOptions . '</optgroup>';
+                }
+                continue;
+            }
+
+            $opts .= $this->buildOptionMarkup([$option], $defaultValues);
+        }
+
+        return $opts;
+    }
+
+    protected function buildOptionMarkup($formattedOptions, $defaultValues)
+    {
+        $opts = '';
+
         foreach ($formattedOptions as $option) {
             if (in_array($option['value'], $defaultValues)) {
                 $selected = 'selected';

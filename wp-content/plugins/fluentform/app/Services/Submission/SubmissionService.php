@@ -2,7 +2,7 @@
 
 namespace FluentForm\App\Services\Submission;
 
-defined('ABSPATH') or die;
+defined('ABSPATH') || die;
 
 use Exception;
 use FluentForm\App\Models\EntryDetails;
@@ -16,10 +16,13 @@ use FluentForm\Framework\Support\Collection;
 use FluentForm\App\Services\Form\FormService;
 use FluentForm\App\Modules\Form\FormDataParser;
 use FluentForm\App\Modules\Form\FormFieldsParser;
+use FluentForm\App\Services\Manager\FormManagerService;
 
 class SubmissionService
 {
     /**
+     * The submission model the service queries.
+     *
      * @var \FluentForm\App\Models\Submission|\FluentForm\Framework\Database\Query\Builder|\FluentForm\Framework\Database\Orm\Builder
      */
     protected $model;
@@ -57,12 +60,14 @@ class SubmissionService
                 define('FLUENTFORM_RENDERING_ENTRY', true);
             }
 
-            $submission = $this->model->with(['form','submissionMeta' => function($q) {
-                $q->where('meta_key', '_entry_uid_hash');
-            }])->findOrFail($submissionId);
+            $submission = $this->model->with([
+                'form',
+                'submissionMeta' => function ($q) {
+                    $q->where('meta_key', '_entry_uid_hash');
+                },
+            ])->findOrFail($submissionId);
 
             $form = $submission->form;
-
 
             $autoRead = apply_filters_deprecated(
                 'fluentform_auto_read',
@@ -82,9 +87,9 @@ class SubmissionService
                 $submission->_entry_uid_hash = Arr::get($meta, '0.value');
                 $this->setEntryUidLink($submission);
             }
-        
+
             $submission = apply_filters('fluentform/submission_before_parse', $submission, $form);
-        
+
             $submission = FormDataParser::parseFormEntry($submission, $form, null, true);
             $this->enrichWithUser($submission);
 
@@ -106,12 +111,10 @@ class SubmissionService
 
 
     /**
-     * @param array{
-     *     formId?: int,         // Optional when using uidHash
-     *     serialNumber?: int,   // Required if using formId without uidHash
-     *     uidHash?: string,     // Can be used with or without formId
-     *     isHtml?: bool
-     * } $params Either (formId + serialNumber) OR uidHash required
+     * Find a submission by form and serial number, or by its uid hash.
+     * Pass either formId + serialNumber, or uidHash (with or without formId).
+     *
+     * @param array{formId?: int, serialNumber?: int, uidHash?: string, isHtml?: bool} $params
      *
      * @return Submission
      * @throws Exception
@@ -190,6 +193,17 @@ class SubmissionService
 
         $formId = Arr::get($attributes, 'form_id');
         $submissionId = Arr::get($attributes, 'entry_id');
+
+        // When an entry is targeted, the authoritative form is the one stored on
+        // that submission — never a separately supplied request form_id, which
+        // could point counts/labels/fields/metadata reads at another form the
+        // caller was not authorized for (authorization resolved from the entry).
+        if ($submissionId) {
+            $submission = $this->model->find($submissionId);
+            if ($submission) {
+                $formId = (int) $submission->form_id;
+            }
+        }
 
         if (Arr::get($attributes, 'counts')) {
             $resources['counts'] = $this->model->countByGroup($formId);
@@ -279,6 +293,18 @@ class SubmissionService
 
         $status = sanitize_text_field(Arr::get($attributes, 'status'));
 
+        $submission = $this->model->find($submissionId);
+
+        if (!$submission) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not output
+            throw new Exception(__('Submission not found', 'fluentform'));
+        }
+
+        if (!isset(Helper::getMutableEntryStatuses($submission->form_id, $submissionId)[$status])) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not output
+            throw new Exception(__('Invalid entry status', 'fluentform'));
+        }
+
         $this->model->amend($submissionId, ['status' => $status]);
 
         do_action('fluentform/after_submission_status_update', $submissionId, $status);
@@ -337,25 +363,45 @@ class SubmissionService
             throw new Exception(__('Please select entries first', 'fluentform'));
         }
 
+        // Re-verify against the form actually mutated; the policy scopes on a request entry_id.
+        if (!FormManagerService::hasFormPermission($formId)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not output
+            throw new Exception(__('You do not have permission to modify this form\'s entries.', 'fluentform'));
+        }
+
         $query = $this->model->where('form_id', $formId)->whereIn('id', $submissionIds);
 
-        $statuses = Helper::getEntryStatuses($formId);
+        $statuses = Helper::getMutableEntryStatuses($formId);
 
         $message = '';
 
         if (isset($statuses[$actionType])) {
+            // Hook only ids this form owns; array_flip keeps the caller's own id values and order.
+            $ownedIds = array_flip(
+                $this->model->where('form_id', $formId)->whereIn('id', $submissionIds)->pluck('id')->all()
+            );
+
             $query->update([
                 'status'     => $actionType,
                 'updated_at' => current_time('mysql'),
             ]);
 
             foreach ($submissionIds as $submissionId) {
-                do_action('fluentform/after_submission_status_update', $submissionId, $actionType);
+                if (isset($ownedIds[$submissionId])) {
+                    do_action('fluentform/after_submission_status_update', $submissionId, $actionType);
+                }
             }
 
             $message = 'Selected entries successfully marked as ' . $statuses[$actionType];
         } elseif ('other.delete_permanently' == $actionType) {
-            $this->deleteEntries($submissionIds, $formId);
+            $ownedIds = $this->model->where('form_id', $formId)
+                ->whereIn('id', $submissionIds)
+                ->pluck('id')
+                ->all();
+
+            if ($ownedIds) {
+                $this->deleteEntries($ownedIds, $formId);
+            }
 
             $message = __('Selected entries successfully deleted', 'fluentform');
         } elseif ('other.make_favorite' == $actionType) {
@@ -377,7 +423,7 @@ class SubmissionService
 
     public function deleteEntries($submissionIds, $formId)
     {
-        $submissionIds = (array)$submissionIds;
+        $submissionIds = (array) $submissionIds;
 
         do_action('fluentform/before_deleting_entries', $submissionIds, $formId);
 
@@ -392,7 +438,7 @@ class SubmissionService
 
         $this->deleteFiles($submissionIds, $formId);
 
-        Submission::remove($submissionIds);
+        Submission::remove($submissionIds, $formId);
 
         do_action('fluentform/after_deleting_submissions', $submissionIds, $formId);
 
@@ -412,7 +458,7 @@ class SubmissionService
             'fluentform_disable_attachment_delete',
             [
                 false,
-                $formId
+                $formId,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/disable_attachment_delete',
@@ -427,9 +473,26 @@ class SubmissionService
 
         if ($shouldDelete) {
             $deletables = $this->getAttachments($submissionIds, $formId);
+            $referenced = Helper::getFilesReferencedByOtherSubmissions(
+                array_map('basename', $deletables), $submissionIds
+            );
 
             foreach ($deletables as $file) {
-                $file = wp_upload_dir()['basedir'] . FLUENTFORM_UPLOAD_DIR . '/' . basename($file);
+                $fileName = basename($file);
+
+                // Plugin uploads are ff-prefixed, so guard files and dot-files can only be crafted.
+                if ('' === $fileName || '.' === $fileName[0]
+                    || in_array(strtolower($fileName), ['index.php', 'web.config'], true)) {
+                    continue;
+                }
+
+                // The response is submitter-controlled and can name another entry's
+                // upload, so only delete a file no other submission still references.
+                if (isset($referenced[$fileName])) {
+                    continue;
+                }
+
+                $file = wp_upload_dir()['basedir'] . FLUENTFORM_UPLOAD_DIR . '/' . $fileName;
 
                 if (is_readable($file) && !is_dir($file)) {
                     wp_delete_file($file);
@@ -439,9 +502,11 @@ class SubmissionService
             if (defined('FLUENTFORMPRO')) {
                 $tempDir = wp_upload_dir()['basedir'] . FLUENTFORM_UPLOAD_DIR . '/temp/';
                 $files = glob($tempDir . '*');
-                if(!empty($files)){
+                if (!empty($files)) {
+                    // Shared across forms/visitors: only aged files, never an in-flight upload.
+                    $cutoff = time() - apply_filters('fluentform/temp_file_delete_time', 172800);
                     foreach ($files as $file) {
-                        if (basename($file) !== 'index.php') {
+                        if (basename($file) !== 'index.php' && is_file($file) && filemtime($file) < $cutoff) {
                             wp_delete_file($file);
                         }
                     }
@@ -453,7 +518,7 @@ class SubmissionService
 
     public function getAttachments($submissionIds, $form)
     {
-        $submissionIds = (array)$submissionIds;
+        $submissionIds = (array) $submissionIds;
 
         if (!$form instanceof Form) {
             $form = Form::find($form);
@@ -482,7 +547,7 @@ class SubmissionService
 
     public function getNotes($submissionId, $attributes)
     {
-        $formId = (int)Arr::get($attributes, 'form_id');
+        $formId = (int) Arr::get($attributes, 'form_id');
         $apiLog = 'yes' === sanitize_text_field(Arr::get($attributes, 'api_log'));
 
         $metaKeys = ['_notes'];
@@ -533,7 +598,7 @@ class SubmissionService
             [
                 $notes,
                 $submissionId,
-                $formId
+                $formId,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/entry_notes',
@@ -547,7 +612,12 @@ class SubmissionService
 
     public function storeNote($submissionId, $attributes = [])
     {
-        $formId = intval(Arr::get($attributes, 'form_id'));
+        // SECURITY (FINDING-20): derive form_id from the route-authorized submission, not the
+        // request body. Authorization is computed from the entry_id, but the note row's form_id
+        // came straight from the body — letting a manager scoped to one form write a note row into
+        // another form's meta namespace (cross-form integrity pollution).
+        $submission = Submission::find($submissionId);
+        $formId = $submission ? intval($submission->form_id) : intval(Arr::get($attributes, 'form_id'));
 
         $content = sanitize_textarea_field($attributes['note']['content']);
         $status = sanitize_text_field($attributes['note']['status']);
@@ -575,7 +645,7 @@ class SubmissionService
 
         $note = apply_filters('fluentform/store_submission_note', $note);
 
-        $submissionMeta = new SubmissionMeta;
+        $submissionMeta = new SubmissionMeta();
 
         $submissionMeta->fill($note)->save();
 
@@ -610,6 +680,12 @@ class SubmissionService
             throw new Exception(__('Invalid Request', 'fluentform'));
         }
 
+        // Code that trusts an entry's owner (SmartCodes, feeds) would otherwise act with that user's rights.
+        if (!current_user_can('edit_user', $user->ID)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not output
+            throw new Exception(__('You do not have permission to assign this entry to that user.', 'fluentform'));
+        }
+
         Submission::where('id', $submission->id)
             ->update([
                 'user_id'    => $userId,
@@ -638,7 +714,7 @@ class SubmissionService
             'fluentform_submission_user_changed',
             [
                 $submission,
-                $user
+                $user,
             ],
             FLUENTFORM_FRAMEWORK_UPGRADE,
             'fluentform/submission_user_changed',
@@ -647,14 +723,19 @@ class SubmissionService
 
         do_action('fluentform/submission_user_changed', $submission, $user);
 
+        // Email is roster PII; gate it on list_users (permalink self-gates). FF-SEC-45.
+        $responseUser = [
+            'name'      => $user->display_name,
+            'ID'        => $user->ID,
+            'permalink' => get_edit_user_link($user->ID),
+        ];
+        if (current_user_can('list_users')) {
+            $responseUser['email'] = $user->user_email;
+        }
+
         return ([
             'message' => __('Selected user has been successfully assigned to this submission', 'fluentform'),
-            'user'    => [
-                'name'      => $user->display_name,
-                'email'     => $user->user_email,
-                'ID'        => $user->ID,
-                'permalink' => get_edit_user_link($user->ID),
-            ],
+            'user'    => $responseUser,
             'user_id' => $userId,
         ]);
     }
@@ -706,13 +787,13 @@ class SubmissionService
 
         $entryItems = [];
         foreach ($formData as $dataKey => $dataValue) {
-            if ($dataValue === '' || $dataValue === null) {
+            if ('' === $dataValue || null === $dataValue) {
                 continue;
             }
 
             if (is_array($dataValue) || is_object($dataValue)) {
                 foreach ($dataValue as $subKey => $subValue) {
-                    if (empty($subValue)) {
+                    if ('' === $subValue || null === $subValue || [] === $subValue || false === $subValue) {
                         continue;
                     }
                     $entryItems[] = [

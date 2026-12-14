@@ -3,6 +3,7 @@
 namespace FluentForm\App\Modules\Payments\PaymentMethods\Stripe;
 
 use FluentForm\App\Helpers\Helper;
+use FluentForm\App\Models\Submission;
 use FluentForm\App\Modules\Payments\PaymentHelper;
 use FluentForm\Framework\Helpers\ArrayHelper;
 use FluentForm\App\Modules\Payments\PaymentMethods\Stripe\API\SCA;
@@ -16,7 +17,7 @@ if (!defined('ABSPATH')) {
 
 class StripeInlineProcessor extends StripeProcessor
 {
-    
+
     public function init()
     {
         /*
@@ -43,7 +44,7 @@ class StripeInlineProcessor extends StripeProcessor
         $this->form = $form;
         $submission = $this->getSubmission();
         $paymentTotal = $this->getAmountTotal();
-        
+
         if (!$paymentTotal && !$hasSubscriptions) {
             return false;
         }
@@ -76,14 +77,17 @@ class StripeInlineProcessor extends StripeProcessor
                 'description'                 => $this->getProductNames(),
                 'statement_descriptor_suffix' => StripeSettings::getPaymentDescriptor($form),
                 'metadata'                    => $this->getIntentMetaData($submission, $form, $transaction, $paymentSettings),
-                'customer'                    => $customer->id
+                'customer'                    => $customer->id,
             ];
 
             $intentArgs = apply_filters('fluentform/stripe_checkout_args_inline', $intentArgs, $submission, $transaction, $form);
 
             // If FluentForm Pro is not installed, apply the fee 1.9% of the total amount
             if (!Helper::hasPro()) {
-                $applicationFeeAmount = (int) ($totalPayable * 0.019);
+                $applicationFeeAmount = $this->calculateApplicationFeeAmount(
+                    $totalPayable,
+                    $transaction->currency
+                );
                 $intentArgs['application_fee_amount'] = $applicationFeeAmount;
             }
             $this->handlePaymentIntent($transaction, $submission, $intentArgs);
@@ -103,8 +107,8 @@ class StripeInlineProcessor extends StripeProcessor
 
         $subscriptionTransactionArgs = Plan::getPriceIdsFromSubscriptionTransaction($subscription, $transaction);
 
-        if(is_wp_error($subscriptionTransactionArgs)) {
-            $this->handlePaymentChargeError($customer->get_error_message(), $submission, $transaction, false, 'customer');
+        if (is_wp_error($subscriptionTransactionArgs)) {
+            $this->handlePaymentChargeError($subscriptionTransactionArgs->get_error_message(), $submission, $transaction, false, 'customer');
         }
 
         $subscriptionArgs = [
@@ -153,7 +157,7 @@ class StripeInlineProcessor extends StripeProcessor
             $subscriptionPayment->latest_invoice,
             $this->form->id,
             [
-                'expand' => ['payment_intent.charges']
+                'expand' => ['payment_intent.charges'],
             ]
         );
         if (is_wp_error($invoice)) {
@@ -173,7 +177,7 @@ class StripeInlineProcessor extends StripeProcessor
 
             $nonceAction = 'fluentform_sca_confirm_' . $submission->id;
             $nonce = wp_create_nonce($nonceAction);
-            
+
             wp_send_json_success([
                 'nextAction'             => 'payment',
                 'actionName'             => 'stripeSetupIntent',
@@ -187,8 +191,8 @@ class StripeInlineProcessor extends StripeProcessor
                 '_ff_stripe_nonce'       => $nonce,
                 'message'                => __('Verifying your card details. Please wait...', 'fluentform'),
                 'result'                 => [
-                    'insert_id' => $submission->id
-                ]
+                    'insert_id' => $submission->id,
+                ],
             ], 200);
         }
 
@@ -201,13 +205,13 @@ class StripeInlineProcessor extends StripeProcessor
         $customerArgs = [
             'payment_method'   => $paymentMethodId,
             'invoice_settings' => [
-                'default_payment_method' => $paymentMethodId
+                'default_payment_method' => $paymentMethodId,
             ],
             'metadata'         => [
                 'submission_id' => $submission->id,
                 'form_id'       => $submission->form_id,
-                'form_name'     => wp_strip_all_tags($this->form->title)
-            ]
+                'form_name'     => wp_strip_all_tags($this->form->title),
+            ],
         ];
 
         $receiptEmail = PaymentHelper::getCustomerEmail($submission, $this->form);
@@ -223,17 +227,17 @@ class StripeInlineProcessor extends StripeProcessor
             $customerArgs['description'] = $receiptName;
         }
 
-		$address = PaymentHelper::getCustomerAddress($submission);
-		if ($address) {
-			$customerArgs['address'] = [
-				'city'        => ArrayHelper::get($address, 'city'),
-				'country'     => ArrayHelper::get($address, 'country'),
-				'line1'       => ArrayHelper::get($address, 'address_line_1'),
-				'line2'       => ArrayHelper::get($address, 'address_line_2'),
-				'postal_code' => ArrayHelper::get($address, 'zip'),
-				'state'       => ArrayHelper::get($address, 'state'),
-			];
-		}
+        $address = PaymentHelper::getCustomerAddress($submission);
+        if ($address) {
+            $customerArgs['address'] = [
+                'city'        => ArrayHelper::get($address, 'city'),
+                'country'     => ArrayHelper::get($address, 'country'),
+                'line1'       => ArrayHelper::get($address, 'address_line_1'),
+                'line2'       => ArrayHelper::get($address, 'address_line_2'),
+                'postal_code' => ArrayHelper::get($address, 'zip'),
+                'state'       => ArrayHelper::get($address, 'state'),
+            ];
+        }
 
         return $customerArgs;
     }
@@ -242,12 +246,14 @@ class StripeInlineProcessor extends StripeProcessor
     {
         if ($invoice->status !== 'paid') {
             wp_send_json([
-                'errors' => __('Stripe Error: Payment Failed! Please try again.', 'fluentform')
+                'errors' => __('Stripe Error: Payment Failed! Please try again.', 'fluentform'),
             ], 423);
         }
 
-        // Submission status as paid
-        $this->changeSubmissionPaymentStatus('paid');
+        // was: an unconditional write; a refund recorded after the guard's read was overwritten with paid
+        if (!$this->changeSubmissionPaymentStatusUnlessReversed('paid')) {
+            $this->refuseIfReversedMeanwhile($submission, null, null);
+        }
 
         $subscriptions = $this->getSubscriptions();
 
@@ -255,8 +261,11 @@ class StripeInlineProcessor extends StripeProcessor
 
         $transaction = $this->getLastTransaction($submission->id);
 
-        $paymentStatus = $this->getIntentSuccessName($invoice->payment_intent);
-        $this->processOnetimeSuccess($invoice, $transaction, $paymentStatus);
+        // was: intent only; a $0 invoice has none, so the invoice decides
+        $paymentStatus = $this->getIntentSuccessName($invoice->payment_intent, $invoice);
+        if (!$this->processOnetimeSuccess($invoice, $transaction, $paymentStatus)) {
+            $this->refuseIfReversedMeanwhile($submission, $transaction, null);
+        }
 
         $this->recalculatePaidTotal();
 
@@ -280,7 +289,7 @@ class StripeInlineProcessor extends StripeProcessor
         $intent = SCA::createPaymentIntent($intentArgs, $this->form->id);
 
         if (is_wp_error($intent)) {
-            $this->handlePaymentChargeError($intent->get_error_message(), $submission, $transaction, false, 'payment_intent');
+            $this->handlePaymentChargeError($intent->get_error_message(), $submission, $transaction, false, 'payment_intent', $intent);
         }
 
         if (
@@ -293,7 +302,7 @@ class StripeInlineProcessor extends StripeProcessor
             // Generate nonce for secure SCA confirmation
             $nonceAction = 'fluentform_sca_confirm_' . $submission->id;
             $nonce = wp_create_nonce($nonceAction);
-            
+
             # Tell the client to handle the action
             wp_send_json_success([
                 'nextAction'    => 'payment',
@@ -303,11 +312,11 @@ class StripeInlineProcessor extends StripeProcessor
                 '_ff_stripe_nonce' => $nonce,
                 'message'       => apply_filters('fluentform/stripe_strong_customer_verify_waiting_message', __('Verifying strong customer authentication. Please wait...', 'fluentform')),
                 'result'        => [
-                    'insert_id' => $submission->id
-                ]
+                    'insert_id' => $submission->id,
+                ],
             ], 200);
 
-        } else if ($intent->status == 'succeeded') {
+        } elseif ('succeeded' == $intent->status) {
             // Payment is succeeded here
             $charge = $intent->charges->data[0];
 
@@ -329,7 +338,7 @@ class StripeInlineProcessor extends StripeProcessor
             'charge_id'      => $charge->payment_intent,
             'payment_method' => 'stripe',
             'payment_mode'   => $this->getPaymentMode(),
-            'payment_note'   => maybe_serialize($charge)
+            'payment_note'   => maybe_serialize($charge),
         ];
 
         $methodDetails = $charge->payment_method_details;
@@ -340,7 +349,10 @@ class StripeInlineProcessor extends StripeProcessor
 
         $this->updateTransaction($transaction->id, $transactionData);
 
-        $this->changeTransactionStatus($transaction->id, 'paid');
+        // was: an unconditional write; a refund recorded after the guard's read was overwritten with paid
+        if (!$this->changeTransactionStatusUnlessReversed($transaction->id, 'paid')) {
+            $this->refuseIfReversedMeanwhile($submission, $transaction, null);
+        }
 
         $logData = [
             'parent_source_id' => $submission->form_id,
@@ -349,15 +361,20 @@ class StripeInlineProcessor extends StripeProcessor
             'component'        => 'Payment',
             'status'           => 'info',
             'title'            => __('Payment Status changed', 'fluentform'),
-            'description'      => __('Payment status changed to paid', 'fluentform')
+            'description'      => __('Payment status changed to paid', 'fluentform'),
         ];
 
         do_action('fluentform/log_data', $logData);
 
         $this->updateSubmission($submission->id, [
-            'payment_status' => 'paid',
             'payment_method' => 'stripe',
         ]);
+
+        // Trigger fluentform/after_payment_status_change (via BaseProcessor),
+        // consistent with hosted Stripe checkout and offline payment flows.
+        if (!$this->changeSubmissionPaymentStatusUnlessReversed('paid')) {
+            $this->refuseIfReversedMeanwhile($submission, $transaction, null);
+        }
 
         $logData = [
             'parent_source_id' => $submission->form_id,
@@ -366,7 +383,7 @@ class StripeInlineProcessor extends StripeProcessor
             'component'        => 'Payment',
             'status'           => 'success',
             'title'            => __('Payment Complete', 'fluentform'),
-            'description'      => __('One time Payment Successfully made via Stripe. Charge ID: ', 'fluentform') . $charge->id
+            'description'      => __('One time Payment Successfully made via Stripe. Charge ID: ', 'fluentform') . $charge->id,
         ];
 
         do_action('fluentform/log_data', $logData);
@@ -416,31 +433,35 @@ class StripeInlineProcessor extends StripeProcessor
             return new \WP_Error('invalid_submission', __('Invalid submission.', 'fluentform'));
         }
 
-
-        if ($submission->payment_status === 'paid') {
+        // was: rejected a submission already 'paid'; that is now the recovery case, a reversed one is what must never be confirmed
+        if (PaymentHelper::isReversedPaymentStatus($submission->payment_status)) {
             return new \WP_Error(
-                'already_paid',
-                __('This payment has already been completed and cannot be modified.', 'fluentform')
+                'payment_reversed',
+                __('This payment has been reversed and cannot be confirmed.', 'fluentform')
             );
         }
 
-        // Transaction must exist and be in 'intended' status (set by processScaBeforeVerification
-        // when the SCA flow starts). A 'pending' transaction means SCA was never initiated,
-        // 'paid'/'failed' means it's already been processed.
         if (!$transaction) {
             return new \WP_Error('no_transaction', __('No transaction found for this submission.', 'fluentform'));
         }
 
-        if ($transaction->status !== 'intended') {
+        // 'intended' is written when the 3DS challenge starts. If the charge.succeeded webhook
+        // lands before the browser returns, this row is already 'paid' (or 'processing') while
+        // the submission and subscription are still unfinished; the browser must complete them.
+        $isAwaitingBrowserConfirmation = 'intended' === $transaction->status;
+        $wasSettledByWebhookBeforeBrowserReturned = in_array($transaction->status, ['processing', 'paid'], true);
+
+        if (!$isAwaitingBrowserConfirmation && !$wasSettledByWebhookBeforeBrowserReturned) {
             return new \WP_Error(
                 'invalid_transaction_status',
-                __('This transaction is not awaiting payment confirmation.', 'fluentform')
+                __('This transaction is not an active payment attempt and cannot be confirmed.', 'fluentform')
             );
         }
 
         // Verify the payment intent ID matches what was stored during SCA initiation.
         // processScaBeforeVerification() stores the intent as charge_id.
-        if ($transaction->charge_id && $transaction->charge_id !== $paymentIntentId) {
+        // was: skipped when charge_id was empty; the intent binding is the identity check, so it is required
+        if (!$transaction->charge_id || $transaction->charge_id !== $paymentIntentId) {
             return new \WP_Error(
                 'payment_intent_mismatch',
                 __('Payment verification failed. Payment intent does not match.', 'fluentform')
@@ -456,20 +477,20 @@ class StripeInlineProcessor extends StripeProcessor
                 'component'        => 'Payment',
                 'status'           => 'warning',
                 'title'            => __('Stripe SCA Security Warning', 'fluentform'),
-                'description'      => implode('; ', $warnings)
+                'description'      => implode('; ', $warnings),
             ];
             do_action('fluentform/log_data', $logData);
         }
 
         return [
             'valid'    => true,
-            'warnings' => $warnings
+            'warnings' => $warnings,
         ];
     }
 
     public function confirmScaPayment()
     {
-        $submissionId = isset($_REQUEST['submission_id']) ? (int)$_REQUEST['submission_id'] : 0;
+        $submissionId = isset($_REQUEST['submission_id']) ? (int) $_REQUEST['submission_id'] : 0;
         $paymentMethod = isset($_REQUEST['payment_method']) ? sanitize_text_field(wp_unslash($_REQUEST['payment_method'])) : '';
         $paymentIntentId = isset($_REQUEST['payment_intent_id']) ? sanitize_text_field(wp_unslash($_REQUEST['payment_intent_id'])) : '';
 
@@ -483,24 +504,67 @@ class StripeInlineProcessor extends StripeProcessor
 
         if (is_wp_error($validation)) {
             wp_send_json([
-                'errors' => $validation->get_error_message()
+                'errors' => $validation->get_error_message(),
             ], 423);
+        }
+
+        // was: re-ran the status writers, so a repeated callback fired the payment-status hooks again
+        if ($this->isPaymentAlreadyCompleted($submission, $transaction)) {
+            $this->sendSuccess($submission);
         }
 
         // Use submission's form_id rather than trusting $_REQUEST
         $formId = $submission->form_id;
 
-        $confirmation = SCA::confirmPayment($paymentIntentId, [
-            'payment_method' => $paymentMethod
-        ], $formId);
+        // was: confirmed blindly; the webhook may already have settled this intent, and a Stripe outage marked the payment failed
+        $confirmation = SCA::retrievePaymentIntent($paymentIntentId, [], $formId);
 
         if (is_wp_error($confirmation)) {
-            $message = 'Payment has been failed. ' . $confirmation->get_error_message();
-            $this->handlePaymentChargeError($message, $submission, $transaction, $confirmation, 'payment_error');
+            $this->sendRetryableVerificationError($submission, $confirmation);
+        }
+
+        // Confirming an intent Stripe has already settled counts against its confirm limit.
+        if ('requires_confirmation' === $confirmation->status) {
+            $confirmation = SCA::confirmPayment($paymentIntentId, [
+                'payment_method' => $paymentMethod,
+            ], $formId);
+
+            if (is_wp_error($confirmation)) {
+                $message = 'Payment has been failed. ' . $confirmation->get_error_message();
+                $this->handlePaymentChargeError($message, $submission, $transaction, $confirmation, 'payment_error');
+            }
         }
 
         if ($confirmation->status == 'succeeded') {
             $charge = $confirmation->charges->data[0];
+
+            // was: settled from the objects read before the Stripe round-trip; a refund recorded meanwhile,
+            // or one Stripe already reports on the charge, was overwritten with paid and fulfilled
+            $this->refuseIfReversedMeanwhile($submission, $transaction, $charge);
+
+            $confirmedCurrency = strtolower((string) $confirmation->currency);
+            $transactionCurrency = strtolower((string) $transaction->currency);
+            if (!$confirmedCurrency || $confirmedCurrency !== $transactionCurrency) {
+                $logData = [
+                    'parent_source_id' => $submission->form_id,
+                    'source_type'      => 'submission_item',
+                    'source_id'        => $submission->id,
+                    'component'        => 'Payment',
+                    'status'           => 'error',
+                    'title'            => __('Stripe Currency Mismatch', 'fluentform'),
+                    'description'      => sprintf(
+                        // translators: %1$s is the expected currency, %2$s is the confirmed currency
+                        __('Expected %1$s but Stripe confirmed %2$s. Payment rejected.', 'fluentform'),
+                        strtoupper($transactionCurrency),
+                        strtoupper($confirmedCurrency)
+                    ),
+                ];
+                do_action('fluentform/log_data', $logData);
+
+                wp_send_json([
+                    'errors' => __('Payment currency verification failed.', 'fluentform'),
+                ], 423);
+            }
 
             // Verify the confirmed amount matches the transaction amount.
             // Normalize for zero-decimal currencies: FluentForm stores amounts x100 internally,
@@ -522,16 +586,21 @@ class StripeInlineProcessor extends StripeProcessor
                         __('Expected %1$d but Stripe confirmed %2$d. Payment rejected.', 'fluentform'),
                         intval($transaction->payment_total),
                         intval($confirmation->amount)
-                    )
+                    ),
                 ];
                 do_action('fluentform/log_data', $logData);
 
                 wp_send_json([
-                    'errors' => __('Payment amount verification failed.', 'fluentform')
+                    'errors' => __('Payment amount verification failed.', 'fluentform'),
                 ], 423);
             }
 
             $this->handlePaymentSuccess($charge, $transaction, $submission);
+        } elseif ('processing' === $confirmation->status) {
+            // was: fell through to failed; Stripe settles a delayed method later by webhook, so nothing is decided yet
+            wp_send_json([
+                'errors' => __('Your payment is still being processed. You will be notified once it completes.', 'fluentform'),
+            ], 423);
         } else {
             $this->handlePaymentChargeError('We could not verify your payment. Please try again', $submission, $transaction, $confirmation, 'payment_error');
         }
@@ -553,8 +622,13 @@ class StripeInlineProcessor extends StripeProcessor
 
         if (is_wp_error($validation)) {
             wp_send_json([
-                'errors' => $validation->get_error_message()
+                'errors' => $validation->get_error_message(),
             ], 423);
+        }
+
+        // was: re-ran the status writers, so a repeated callback fired the payment-status hooks again
+        if ($this->isPaymentAlreadyCompleted($submission, $transaction)) {
+            $this->sendSuccess($submission);
         }
 
         // Use submission's form_id rather than trusting $_REQUEST
@@ -563,17 +637,83 @@ class StripeInlineProcessor extends StripeProcessor
         // Let's retrieve the intent
         $intent = SCA::retrievePaymentIntent($intentId, [
             'expand' => [
-                'invoice.payment_intent'
-            ]
+                'invoice.payment_intent',
+            ],
         ], $formId);
 
+        // was: handlePaymentChargeError(), which marked a possibly paid submission failed on a Stripe outage
         if (is_wp_error($intent)) {
-            $this->handlePaymentChargeError($intent->get_error_message(), $submission, false, false, 'payment_intent');
+            $this->sendRetryableVerificationError($submission, $intent);
         }
 
         $invoice = $intent->invoice;
 
+        // was: settled from the objects read before the Stripe round-trip
+        $this->refuseIfReversedMeanwhile($submission, $transaction, $intent->charges->data[0] ?? null);
+
         $this->handlePaidSubscriptionInvoice($invoice, $submission);
+    }
+
+    // Re-read after the Stripe round-trip: a refund webhook may have run meanwhile, and Stripe's own
+    // charge carries the refund state before that webhook arrives.
+    protected function refuseIfReversedMeanwhile($submission, $transaction, $charge)
+    {
+        $current = Submission::find($submission->id);
+        $currentTransaction = $transaction ? $this->getTransaction($transaction->id) : null;
+
+        // A row deleted mid-request leaves nothing to settle, so it is refused like a reversal
+        $rowVanished = !$current || ($transaction && !$currentTransaction);
+        $reversedLocally = $rowVanished
+            || PaymentHelper::isReversedPaymentStatus($current->payment_status)
+            || ($currentTransaction && PaymentHelper::isReversedPaymentStatus($currentTransaction->status));
+        // was: full refunds only, while the local check already treats partially-refunded as reversed
+        $refundedAtStripe = $charge && (!empty($charge->refunded) || !empty($charge->amount_refunded));
+
+        if (!$reversedLocally && !$refundedAtStripe) {
+            return;
+        }
+
+        do_action('fluentform/log_data', [
+            'parent_source_id' => $submission->form_id,
+            'source_type'      => 'submission_item',
+            'source_id'        => $submission->id,
+            'component'        => 'Payment',
+            'status'           => 'warning',
+            'title'            => __('Stripe confirmation refused', 'fluentform'),
+            'description'      => $reversedLocally
+                ? __('The payment was reversed before the confirmation completed.', 'fluentform')
+                : __('Stripe reports the charge as refunded.', 'fluentform'),
+        ]);
+
+        wp_send_json([
+            'errors' => __('This payment has been refunded and cannot be confirmed.', 'fluentform'),
+        ], 423);
+    }
+
+    // Transaction paid, submission paid and actions fired: nothing is left for a callback to finish.
+    protected function isPaymentAlreadyCompleted($submission, $transaction)
+    {
+        return 'paid' === $transaction->status
+            && 'paid' === $submission->payment_status
+            && 'yes' === $this->getMetaData('is_form_action_fired');
+    }
+
+    // The outcome is unknown, not failed: no failure hooks, no status downgrade.
+    protected function sendRetryableVerificationError($submission, \WP_Error $error)
+    {
+        do_action('fluentform/log_data', [
+            'parent_source_id' => $submission->form_id,
+            'source_type'      => 'submission_item',
+            'source_id'        => $submission->id,
+            'component'        => 'Payment',
+            'status'           => 'warning',
+            'title'            => __('Stripe verification deferred', 'fluentform'),
+            'description'      => $error->get_error_message(),
+        ]);
+
+        wp_send_json([
+            'errors' => __('We could not reach Stripe to verify your payment. Please try again in a moment.', 'fluentform'),
+        ], 423);
     }
 
     protected function sendSuccess($submission)
@@ -581,13 +721,12 @@ class StripeInlineProcessor extends StripeProcessor
         try {
             $returnData = $this->getReturnData();
             wp_send_json_success($returnData, 200);
-    
+
         } catch (\Exception $e) {
             wp_send_json([
-                'errors' => $e->getMessage()
+                'errors' => $e->getMessage(),
             ], 423);
         }
-      
     }
 
     protected function processScaBeforeVerification($formId, $submissionId, $transactionId, $chargeId)
@@ -595,7 +734,7 @@ class StripeInlineProcessor extends StripeProcessor
         if ($transactionId) {
             $this->updateTransaction($transactionId, [
                 'charge_id'    => $chargeId,
-                'payment_mode' => $this->getPaymentMode()
+                'payment_mode' => $this->getPaymentMode(),
             ]);
 
             $this->changeTransactionStatus($transactionId, 'intended');
@@ -608,14 +747,15 @@ class StripeInlineProcessor extends StripeProcessor
             'component'        => 'Payment',
             'status'           => 'info',
             'title'            => __('Stripe SCA Required', 'fluentform'),
-            'description'      => __('SCA is required for this payment. Requested SCA info from customer', 'fluentform')
+            'description'      => __('SCA is required for this payment. Requested SCA info from customer', 'fluentform'),
         ];
 
         do_action('fluentform/log_data', $logData);
     }
-    
+
     /**
      * Products name comma separated
+     *
      * @return string
      */
     public function getProductNames()
@@ -623,11 +763,10 @@ class StripeInlineProcessor extends StripeProcessor
         $orderItems = $this->getOrderItems();
         $itemsHtml = '';
         foreach ($orderItems as $item) {
-            $itemsHtml != "" && $itemsHtml .= ", ";
-            $itemsHtml .=  $item->item_name ;
+            '' != $itemsHtml && $itemsHtml .= ', ';
+            $itemsHtml .=  $item->item_name;
         }
-        
+
         return $itemsHtml;
     }
-    
 }

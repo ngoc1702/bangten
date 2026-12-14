@@ -16,23 +16,43 @@ class Handler extends BaseHandler {
 
     protected $url = 'https://api.smtp2go.com/v3/email/send';
 
+    /*
+     * api.smtp2go.com resolves to SMTP2GO's nodes on every continent, so a sender
+     * in Europe regularly lands on a US or AU node. The regional hosts pin requests
+     * to one region and accept the same API keys.
+     */
+    protected $regionHosts = [
+        'global' => 'api.smtp2go.com',
+        'eu'     => 'eu-api.smtp2go.com',
+        'us'     => 'us-api.smtp2go.com',
+        'au'     => 'au-api.smtp2go.com',
+    ];
+
     public function send() {
         if ($this->preSend()) {
             return $this->postSend();
         }
 
-        return $this->handleResponse(new \WP_Error(422, __('Something went wrong!', 'fluent-smtp'), []));
+        return $this->handleResponse(new \WP_Error(422, __('Something went wrong.', 'fluent-smtp'), []));
     }
 
     public function postSend() {
+        $message = $this->getBody();
+        $useTextBody = $message !== '' && strcasecmp($this->getHeader('content-type', ''), 'text/plain') === 0;
         $body = [
             'sender'    => $this->getFrom(),
             'to'        => $this->getTo(),
             'cc'        => $this->getCarbonCopy(),
             'bcc'       => $this->getBlindCarbonCopy(),
             'subject'   => $this->getSubject(),
-            'html_body' => $this->getBody(),
-            'text_body' => $this->phpMailer->AltBody
+            'html_body' => $useTextBody ? '' : $message,
+            'text_body' => $useTextBody ? $message : $this->phpMailer->AltBody,
+            /*
+             * Without fastaccept SMTP2GO holds the request open until the email is
+             * sent, which can outlast the HTTP timeout: the email is delivered but
+             * logged as failed. With it the email is queued and accepted at once.
+             */
+            'fastaccept' => (bool) apply_filters('fluentsmtp_smtp2go_fastaccept', true)
         ];
 
         if ($replyTo = $this->getReplyTo()) {
@@ -42,19 +62,44 @@ class Handler extends BaseHandler {
             ];
         }
 
+        // SMTP2GO refuses the whole email when a custom header has an empty value.
+        foreach ($this->getCustomHeaderList() as $header) {
+            if (strtolower($header['key']) !== 'reply-to' && '' !== (string) $header['value']) {
+                $body['custom_headers'][] = [
+                    'header' => $header['key'],
+                    'value'  => $header['value']
+                ];
+            }
+        }
 
         if (!empty($this->getParam('attachments'))) {
-            $body['attachments'] = $this->getAttachments();
+            $parts = $this->attachmentParts($body['html_body']);
+
+            if ($parts['attachments']) {
+                $body['attachments'] = $parts['attachments'];
+            }
+
+            if ($parts['inlines']) {
+                $body['inlines'] = $parts['inlines'];
+            }
+
+            $body['html_body'] = $parts['html'];
+        }
+
+        // SMTP2GO needs html_body or text_body. Send no html_body rather than an
+        // empty one, so a plain-text email does not get an empty HTML part.
+        if ($body['html_body'] === '') {
+            unset($body['html_body']);
         }
 
         $params = [
-            'body'    => json_encode($body),
+            'body'    => wp_json_encode($body),
             'headers' => $this->getRequestHeaders()
         ];
 
         $params = array_merge($params, $this->getDefaultParams());
 
-        $response = wp_safe_remote_post($this->url, $params);
+        $response = wp_safe_remote_post($this->getApiUrl(), $params);
 
         if (is_wp_error($response)) {
             $returnResponse = new \WP_Error($response->get_error_code(), $response->get_error_message(), $response->get_error_messages());
@@ -70,7 +115,7 @@ class Handler extends BaseHandler {
                     'succeeded' => Arr::get($responseBody, 'data.succeeded'),
                 ];
             } else {
-                $returnResponse = new \WP_Error($responseCode, Arr::get($responseBody, 'data.error', 'Unknown Error'), $responseBody);
+                $returnResponse = new \WP_Error($responseCode, Arr::get($responseBody, 'data.error', __('Unknown Error', 'fluent-smtp')), $responseBody);
             }
         }
 
@@ -79,11 +124,21 @@ class Handler extends BaseHandler {
         return $this->handleResponse($this->response);
     }
 
+    protected function getApiUrl() {
+        $region = $this->getSetting('region');
+
+        $url = isset($this->regionHosts[$region])
+            ? 'https://' . $this->regionHosts[$region] . '/v3/email/send'
+            : $this->url;
+
+        return apply_filters('fluentsmtp_smtp2go_api_url', $url, $region);
+    }
+
     protected function getFrom() {
         $from = $this->getParam('sender_email');
 
         if ($name = $this->getParam('sender_name')) {
-            $from = $name . ' <' . $from . '>';
+            $from = self::formatAddress($from, $name);
         }
 
         return $from;
@@ -93,14 +148,16 @@ class Handler extends BaseHandler {
         if ($replyTo = $this->getParam('headers.reply-to')) {
             $replyTo = reset($replyTo);
 
-            return $replyTo['email'];
+            return isset($replyTo['name'])
+                ? self::formatQuotedAddress($replyTo['email'], $replyTo['name'])
+                : $replyTo['email'];
         }
     }
 
     protected function getRecipients($recipients) {
         return array_map(function ($recipient) {
             return isset($recipient['name'])
-                ? $recipient['name'] . ' <' . $recipient['email'] . '>'
+                ? self::formatAddress($recipient['email'], $recipient['name'])
                 : $recipient['email'];
         }, $recipients);
     }
@@ -121,35 +178,59 @@ class Handler extends BaseHandler {
         return $this->getParam('message');
     }
 
-    protected function getAttachments() {
-        $data = [];
+    /**
+     * The attachment and inline rows for the request, and the HTML to send with them.
+     *
+     * SMTP2GO uses an inline image's filename as its cid. A cid that ends like a
+     * risky file name (Gmail refuses an image named "abc@example.com") gets a name
+     * like inline-1.png, and the HTML is pointed at it; an image whose cid cannot be
+     * a file name and cannot be renamed goes as a normal attachment under its real name.
+     *
+     * @param string $html The body being sent as html_body.
+     * @return array ['attachments' => array, 'inlines' => array, 'html' => string]
+     */
+    protected function attachmentParts($html) {
+        $parts = ['attachments' => [], 'inlines' => [], 'html' => $html];
 
-        foreach ($this->getParam('attachments') as $attachment) {
-            $file = false;
+        $attachments = $this->getParam('attachments');
+        $contentIds = self::inlineContentIds($attachments);
+        $isHtml = $this->getParam('headers.content-type') !== 'text/plain';
+        $inlineNames = $isHtml ? self::inlineNamesForUnsafeCids($attachments, (string) $html) : [];
+        $sentNames = [];
 
+        foreach ($attachments as $key => $attachment) {
             try {
-                if (is_file($attachment[0]) && is_readable($attachment[0])) {
-                    $fileName = basename($attachment[0]);
-                    $file     = file_get_contents($attachment[0]);
-                    $mimeType = mime_content_type($attachment[0]);
-                    $filetype = str_replace(';', '', trim($mimeType));
-                }
+                $file = self::attachmentContent($attachment);
             } catch (\Exception $e) {
-                $file = false;
-            }
-
-            if ($file === false) {
+                $this->logAttachmentFailure('Smtp2Go', $e);
                 continue;
             }
 
-            $data[] = [
-                'mimetype' => $filetype,
-                'filename' => $fileName,
+            $contentId = $contentIds[$key];
+            $name = self::attachmentName($attachment);
+            $inline = $contentId !== '';
+
+            if (isset($inlineNames[$key])) {
+                $name = $inlineNames[$key]['name'];
+            } elseif ($inline && self::isImageAttachment($attachment, $name) && !self::canNameByCid($contentId, $attachment, $name)) {
+                $inline = false;
+            } elseif ($inline) {
+                $name = $contentId;
+            }
+
+            $sentNames[] = $name;
+            $parts[$inline ? 'inlines' : 'attachments'][] = [
+                'mimetype' => self::attachmentType($attachment),
+                'filename' => $name,
                 'fileblob' => base64_encode($file)
             ];
         }
 
-        return $data;
+        if ($inlineNames) {
+            $parts['html'] = self::pointHtmlAtInlineNames($html, $inlineNames, $sentNames);
+        }
+
+        return $parts;
     }
 
     protected function getCustomEmailHeaders() {
