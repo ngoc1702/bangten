@@ -7,6 +7,7 @@ add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list'
 include('section-order.php');
 include('acf-trangchu.php');
 include('acf-lien-he.php');
+include('fluent-contact-form.php');
 include('acf-ve-chung-toi.php');
 include('acf-tin-tuc.php');
 include('acf-san-pham.php');
@@ -617,3 +618,44 @@ function caia_ornament_url() {
 	$file = get_stylesheet_directory() . '/images/img-heading.png';
 	return add_query_arg( 'v', file_exists( $file ) ? filemtime( $file ) : 1, get_stylesheet_directory_uri() . '/images/img-heading.png' );
 }
+
+// Banner trang chủ dạng slide (nút trước/sau, chấm, tự chuyển).
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_page_template( 'page-trangchu.php' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/assets/js/hero-slider.js';
+	wp_enqueue_script( 'caia-hero-slider', get_stylesheet_directory_uri() . '/assets/js/hero-slider.js', array(), file_exists( $path ) ? filemtime( $path ) : null, true );
+} );
+
+// Slider đối tác trang chủ.
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_page_template( 'page-trangchu.php' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/assets/js/partners-slider.js';
+	wp_enqueue_script( 'caia-partners-slider', get_stylesheet_directory_uri() . '/assets/js/partners-slider.js', array(), file_exists( $path ) ? filemtime( $path ) : null, true );
+} );
+
+// Quy trình trang chủ: đường cong chạy theo cuộn trang.
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_page_template( 'page-trangchu.php' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/assets/js/process-scroll.js';
+	wp_enqueue_script( 'caia-process-scroll', get_stylesheet_directory_uri() . '/assets/js/process-scroll.js', array(), file_exists( $path ) ? filemtime( $path ) : null, true );
+} );
+
+/* Favicon nền trong suốt (PNG trong theme, thay cho ảnh JPG có nền trắng) */
+add_filter( 'site_icon_meta_tags', function () {
+	$u = get_stylesheet_directory_uri() . '/images/';
+	return array(
+		'<link rel="icon" href="' . esc_url( $u . 'favicon-32.png' ) . '" sizes="32x32" type="image/png" />',
+		'<link rel="icon" href="' . esc_url( $u . 'favicon-192.png' ) . '" sizes="192x192" type="image/png" />',
+		'<link rel="apple-touch-icon" href="' . esc_url( $u . 'favicon-180.png' ) . '" />',
+		'<meta name="msapplication-TileImage" content="' . esc_url( $u . 'favicon-512.png' ) . '" />',
+	);
+} );
+add_filter( 'get_site_icon_url', function () {
+	return get_stylesheet_directory_uri() . '/images/favicon-512.png';
+} );

@@ -51,12 +51,19 @@ function caia_section_order_field( $field_key, $name, $sections, $tabs ) {
 
 	// Pre-fill the list with the default order until it has been saved once.
 	add_filter( 'acf/load_value/key=' . $field_key, function ( $value ) use ( $sections, $field_key ) {
-		if ( ! empty( $value ) ) {
-			return $value;
+		// Bỏ các khối đã xóa / trùng, thêm các khối mới để số hàng luôn khớp số khối hiện có.
+		$sub  = $field_key . '_section';
+		$all  = array_keys( $sections );
+		$seen = array();
+		foreach ( (array) $value as $row ) {
+			$key = is_array( $row ) ? ( $row[ $sub ] ?? '' ) : '';
+			if ( in_array( $key, $all, true ) && ! in_array( $key, $seen, true ) ) {
+				$seen[] = $key;
+			}
 		}
 		$rows = array();
-		foreach ( array_keys( $sections ) as $key ) {
-			$rows[] = array( $field_key . '_section' => $key );
+		foreach ( array_merge( $seen, array_diff( $all, $seen ) ) as $key ) {
+			$rows[] = array( $sub => $key );
 		}
 		return $rows;
 	}, 20 );

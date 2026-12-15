@@ -1,11 +1,25 @@
 <?php
 /**
- * CMS fields for the "Về chúng tôi" page template.
- * The text and images in the middle of the page come from the normal page editor.
+ * Trang "Về chúng tôi": CMS + dữ liệu mặc định.
+ * Giới thiệu (tiêu đề, mô tả, ảnh lớn) → nền xám với các hàng Sứ mệnh / Tầm nhìn / Giá trị cốt lõi xen kẽ ảnh.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+/** Hàng mặc định (Sứ mệnh, Tầm nhìn) khi chưa nhập trong CMS. */
+function caia_about_default_rows() {
+	return array(
+		array(
+			'title' => 'Sứ mệnh',
+			'text'  => '<p>Mang đến cho khách hàng những sản phẩm bảng tên, huy hiệu, huy chương và dây đeo thẻ có chất lượng cao, thiết kế tinh tế và giá thành hợp lý. Chúng tôi đồng hành cùng doanh nghiệp, trường học và tổ chức trong việc xây dựng hình ảnh chuyên nghiệp.</p>',
+		),
+		array(
+			'title' => 'Tầm nhìn',
+			'text'  => '<p>Trở thành đơn vị sản xuất và cung cấp các sản phẩm nhận diện thương hiệu hàng đầu, được khách hàng tin cậy nhờ chất lượng ổn định, đổi mới công nghệ và dịch vụ tận tâm.</p>',
+		),
+	);
 }
 
 add_action( 'acf/init', 'caia_register_about_page_fields' );
@@ -14,84 +28,65 @@ function caia_register_about_page_fields() {
 		return;
 	}
 
+	$location = array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-ve-chung-toi.php' ) ) );
+	// Trang có đường dẫn ve-chung-toi tự dùng template này, kể cả khi chưa chọn "Mẫu trang".
+	$about = get_page_by_path( 've-chung-toi' );
+	if ( $about ) {
+		$location[] = array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) $about->ID ) );
+	}
+
 	acf_add_local_field_group(
 		array(
 			'key'      => 'group_caia_about_page',
 			'title'    => 'Nội dung trang Về chúng tôi',
-			'location' => array( array( array( 'param' => 'page_template', 'operator' => '==', 'value' => 'page-ve-chung-toi.php' ) ) ),
+			'location' => $location,
 			'fields'   => array(
-				caia_section_order_field(
-					'field_caia_about_sections_order', 'about_sections_order',
-					array( 'content' => 'Nội dung giới thiệu', 'gallery' => 'Hình ảnh công ty', 'values' => 'Điểm nổi bật', 'clients' => 'Khách hàng' ),
-					array( 'field_caia_about_tab_content' => 'content', 'field_caia_about_tab_values' => 'values', 'field_caia_about_tab_gallery' => 'gallery', 'field_caia_about_tab_clients' => 'clients' )
-				),
-				array( 'key' => 'field_caia_about_tab_content', 'label' => 'Nội dung giới thiệu', 'type' => 'tab', 'placement' => 'top' ),
-				caia_section_toggle_field( 'field_caia_about_tab_content' ),
+				array( 'key' => 'field_caia_about_tab_intro', 'label' => 'Giới thiệu', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_toggle_field( 'field_caia_about_tab_intro' ),
+				array( 'key' => 'field_caia_about_intro_eyebrow', 'name' => 'about_intro_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Về chúng tôi' ),
+				array( 'key' => 'field_caia_about_intro_title', 'name' => 'about_intro_title', 'label' => 'Tên công ty / tiêu đề', 'type' => 'text', 'default_value' => 'Công ty TNHH Đại Thành Victory' ),
 				array(
-					'key' => 'field_caia_about_content_note', 'label' => 'Soạn nội dung', 'type' => 'message', 'new_lines' => 'wpautop', 'esc_html' => 0,
-					'message' => 'Nội dung giữa trang (chữ, ảnh, danh sách, bảng…) được soạn ngay ở khung soạn thảo <strong>Nội dung</strong> của trang, phía trên các tab này. Có thể chèn ảnh bình thường.',
-				),
-				array( 'key' => 'field_caia_about_tab_values', 'label' => 'Điểm nổi bật', 'type' => 'tab', 'placement' => 'top' ),
-				array(
-					'key' => 'field_caia_about_values_enabled', 'name' => 'about_values_enabled', 'label' => 'Hiển thị phần điểm nổi bật',
-					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
+					'key' => 'field_caia_about_intro_text', 'name' => 'about_intro_text', 'label' => 'Mô tả', 'type' => 'textarea', 'rows' => 5,
+					'default_value' => "Công ty TNHH Đại Thành Victory chuyên sản xuất bảng tên, huy hiệu, huy chương, dây đeo thẻ và các sản phẩm nhận diện thương hiệu.\nChất lượng và sự hài lòng của khách hàng là ưu tiên hàng đầu của chúng tôi.",
+					'instructions' => 'Xuống dòng để tách đoạn.',
 				),
 				array(
-					'key' => 'field_caia_about_values_image', 'name' => 'about_values_image', 'label' => 'Ảnh nền',
-					'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium',
-					'instructions' => 'Tùy chọn. Ảnh được phủ lớp xanh chủ đạo để chữ trắng luôn dễ đọc. Để trống để dùng nền xanh chủ đạo.',
+					'key' => 'field_caia_about_intro_image', 'name' => 'about_intro_image', 'label' => 'Ảnh lớn bên dưới',
+					'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp',
+					'instructions' => 'Ảnh ngang hiển thị dưới phần mô tả (khoảng 1000px chiều rộng). Để trống để ẩn.',
 				),
+				array( 'key' => 'field_caia_about_tab_rows', 'label' => 'Sứ mệnh - Tầm nhìn', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_toggle_field( 'field_caia_about_tab_rows' ),
 				array(
-					'key' => 'field_caia_about_values_items', 'name' => 'about_values_items', 'label' => 'Các điểm nổi bật',
-					'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm điểm nổi bật', 'max' => 4,
-					'collapsed' => 'field_caia_about_value_title',
-					'instructions' => 'Kéo thả để đổi thứ tự. Tối đa 4 mục, hiển thị thành các cột đều nhau.',
+					'key' => 'field_caia_about_rows', 'name' => 'about_rows', 'label' => 'Các hàng nội dung',
+					'type' => 'repeater', 'layout' => 'block', 'button_label' => 'Thêm hàng', 'collapsed' => 'field_caia_about_row_title',
+					'instructions' => 'Hiển thị trên nền xám, ảnh và chữ xen kẽ trái - phải theo thứ tự (hàng 1 ảnh bên trái, hàng 2 ảnh bên phải...). Kéo thả để đổi thứ tự.',
 					'sub_fields' => array(
-						array(
-							'key' => 'field_caia_about_value_icon_class', 'name' => 'icon_class', 'label' => 'Icon (Font Awesome)',
-							'type' => 'text', 'default_value' => 'fa-solid fa-award', 'wrapper' => array( 'width' => 50 ),
-							'instructions' => 'Ví dụ: fa-solid fa-award, fa-solid fa-tags, fa-solid fa-headset, fa-solid fa-truck-fast.',
-						),
-						array(
-							'key' => 'field_caia_about_value_icon_image', 'name' => 'icon_image', 'label' => 'Hoặc ảnh icon',
-							'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'mime_types' => 'png,svg,webp', 'wrapper' => array( 'width' => 50 ),
-							'instructions' => 'Nếu chọn ảnh, ảnh sẽ được dùng thay cho icon bên trái.',
-						),
-						array(
-							'key' => 'field_caia_about_value_title', 'name' => 'title', 'label' => 'Tiêu đề',
-							'type' => 'text', 'required' => 1, 'placeholder' => 'Sản phẩm chất lượng',
-						),
-						array(
-							'key' => 'field_caia_about_value_text', 'name' => 'description', 'label' => 'Mô tả',
-							'type' => 'textarea', 'rows' => 4,
-						),
+						array( 'key' => 'field_caia_about_row_title', 'name' => 'title', 'label' => 'Tiêu đề', 'type' => 'text' ),
+						array( 'key' => 'field_caia_about_row_text', 'name' => 'text', 'label' => 'Nội dung', 'type' => 'wysiwyg', 'tabs' => 'visual', 'toolbar' => 'basic', 'media_upload' => 0 ),
+						array( 'key' => 'field_caia_about_row_image', 'name' => 'image', 'label' => 'Ảnh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp' ),
 					),
 				),
-				array( 'key' => 'field_caia_about_tab_gallery', 'label' => 'Hình ảnh công ty', 'type' => 'tab', 'placement' => 'top' ),
+				array( 'key' => 'field_caia_about_tab_values', 'label' => 'Giá trị cốt lõi', 'type' => 'tab', 'placement' => 'top' ),
+				caia_section_toggle_field( 'field_caia_about_tab_values' ),
+				array( 'key' => 'field_caia_about_values_title', 'name' => 'about_values_title', 'label' => 'Tiêu đề', 'type' => 'text', 'default_value' => 'Giá trị cốt lõi' ),
 				array(
-					'key' => 'field_caia_about_gallery_enabled', 'name' => 'about_gallery_enabled', 'label' => 'Hiển thị phần hình ảnh công ty',
-					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
+					'key' => 'field_caia_about_values_intro', 'name' => 'about_values_intro', 'label' => 'Đoạn giới thiệu', 'type' => 'textarea', 'rows' => 4,
+					'default_value' => 'Tại Đại Thành Victory, chúng tôi đặt sự hài lòng của khách hàng làm định hướng trong từng hoạt động. Từ việc lắng nghe nhu cầu, tư vấn chất liệu và mẫu thiết kế đến sản xuất và giao hàng, mỗi bước đều hướng tới trải nghiệm rõ ràng, thuận tiện và chu đáo. Sự tận tâm, tinh thần trách nhiệm và mong muốn không ngừng cải thiện là những giá trị chúng tôi theo đuổi để đồng hành cùng khách hàng.',
+				),
+				array( 'key' => 'field_caia_about_value1_title', 'name' => 'about_value1_title', 'label' => 'Ô 1 (nền trắng): tiêu đề', 'type' => 'text', 'default_value' => 'Tận tâm với khách hàng' ),
+				array(
+					'key' => 'field_caia_about_value1_text', 'name' => 'about_value1_text', 'label' => 'Ô 1: nội dung', 'type' => 'wysiwyg', 'tabs' => 'visual', 'toolbar' => 'basic', 'media_upload' => 0,
+					'default_value' => '<p>Lắng nghe từng mong muốn để tư vấn sản phẩm phù hợp với nhu cầu và ngân sách của khách hàng.</p><p>Chúng tôi hướng tới sự hỗ trợ gần gũi, chủ động và chu đáo trong từng lần trao đổi, giúp khách hàng an tâm lựa chọn và sử dụng sản phẩm.</p>',
+				),
+				array( 'key' => 'field_caia_about_value2_title', 'name' => 'about_value2_title', 'label' => 'Ô 2 (nền xanh): tiêu đề', 'type' => 'text', 'default_value' => 'Chất lượng và uy tín' ),
+				array(
+					'key' => 'field_caia_about_value2_text', 'name' => 'about_value2_text', 'label' => 'Ô 2: nội dung', 'type' => 'wysiwyg', 'tabs' => 'visual', 'toolbar' => 'basic', 'media_upload' => 0,
+					'default_value' => '<p>Thông tin rõ ràng, báo giá minh bạch và cam kết đúng mẫu thiết kế đã duyệt là nền tảng để xây dựng niềm tin lâu dài.</p><p>Chúng tôi chú trọng từng chi tiết trong quá trình sản xuất, từ chọn chất liệu, gia công đến kiểm tra thành phẩm trước khi giao. Mỗi phản hồi của khách hàng là cơ hội để đội ngũ tiếp tục học hỏi và nâng cao chất lượng phục vụ.</p>',
 				),
 				array(
-					'key' => 'field_caia_about_gallery_images', 'name' => 'about_gallery_images', 'label' => 'Thư viện ảnh',
-					'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all',
-					'mime_types' => 'png,jpg,jpeg,webp',
-					'instructions' => 'Tải ảnh lên và kéo thả để đổi thứ tự. Hiển thị lưới 4 cột trên máy tính; bấm vào ảnh để phóng to ở giữa màn hình.',
-				),
-				array( 'key' => 'field_caia_about_tab_clients', 'label' => 'Khách hàng', 'type' => 'tab', 'placement' => 'top' ),
-				array(
-					'key' => 'field_caia_about_clients_enabled', 'name' => 'about_clients_enabled', 'label' => 'Hiển thị phần khách hàng',
-					'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
-				array(
-					'key' => 'field_caia_about_clients_title', 'name' => 'about_clients_title', 'label' => 'Tiêu đề phần',
-					'type' => 'text', 'default_value' => 'Khách hàng của chúng tôi',
-				),
-				array(
-					'key' => 'field_caia_about_clients_logos', 'name' => 'about_clients_logos', 'label' => 'Logo khách hàng',
-					'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium', 'insert' => 'append', 'library' => 'all',
-					'mime_types' => 'png,jpg,jpeg,webp,svg',
-					'instructions' => 'Tải tất cả logo lên và kéo thả để đổi thứ tự. Mỗi trang hiển thị 12 logo (6 cột × 2 hàng trên máy tính, 3 cột trên điện thoại); nhiều hơn 12 logo sẽ có nút và chấm chuyển trang. Nên dùng logo PNG/SVG nền trong suốt, chiều ngang khoảng 300px.',
+					'key' => 'field_caia_about_value_image', 'name' => 'about_value_image', 'label' => 'Ô 3: ảnh', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp',
+					'instructions' => 'Ảnh hiển thị ở ô thứ 3 (bên phải). Để trống thì ô ảnh hiện khối màu giữ chỗ.',
 				),
 			),
 			'position' => 'normal',
@@ -100,3 +95,18 @@ function caia_register_about_page_fields() {
 		)
 	);
 }
+
+// Chưa nhập hàng nào: điền sẵn 3 hàng mẫu để CMS và website hiển thị cùng dữ liệu.
+add_filter( 'acf/load_value/key=field_caia_about_rows', function( $value ) {
+	if ( ! empty( $value ) ) {
+		return $value;
+	}
+	$rows = array();
+	foreach ( caia_about_default_rows() as $row ) {
+		$rows[] = array(
+			'field_caia_about_row_title' => $row['title'],
+			'field_caia_about_row_text'  => $row['text'],
+		);
+	}
+	return $rows;
+} );

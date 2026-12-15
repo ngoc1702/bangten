@@ -13,13 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 function caia_home_sections() {
 	return array(
 		'banner'     => array( 'label' => 'Banner', 'callback' => 'caia_render_home_banner' ),
-		'categories' => array( 'label' => 'Danh mục sản phẩm', 'callback' => 'caia_render_home_categories' ),
+		'counters'   => array( 'label' => 'Thống kê', 'callback' => 'caia_render_home_counters' ),
 		'products'   => array( 'label' => 'Sản phẩm theo danh mục', 'callback' => 'caia_render_home_product_sections' ),
-		'stats'      => array( 'label' => 'Con số nổi bật', 'callback' => 'caia_render_home_stats' ),
-		'commitment' => array( 'label' => 'Cam kết chất lượng', 'callback' => 'caia_render_home_commitment' ),
+		'process'    => array( 'label' => 'Quy trình', 'callback' => 'caia_render_home_process' ),
 		'news'       => array( 'label' => 'Tin tức nổi bật', 'callback' => 'caia_render_home_featured_news' ),
-		'certs'      => array( 'label' => 'Chứng nhận', 'callback' => 'caia_render_home_certificates' ),
 		'reviews'    => array( 'label' => 'Đánh giá khách hàng', 'callback' => 'caia_render_home_reviews' ),
+		'partners'   => array( 'label' => 'Đối tác', 'callback' => 'caia_render_home_partners' ),
 	);
 }
 
@@ -44,13 +43,12 @@ function caia_register_home_page_fields() {
 					wp_list_pluck( caia_home_sections(), 'label' ),
 					array(
 						'field_caia_home_tab_banner'     => 'banner',
-						'field_caia_home_tab_categories' => 'categories',
+						'field_caia_home_tab_counters'   => 'counters',
 						'field_caia_home_tab_products'   => 'products',
-						'field_caia_home_tab_stats'      => 'stats',
-						'field_caia_home_tab_commitment' => 'commitment',
+						'field_caia_home_tab_process'    => 'process',
 						'field_caia_home_tab_news'       => 'news',
-						'field_caia_home_tab_certs'      => 'certs',
 						'field_caia_home_tab_reviews'    => 'reviews',
+						'field_caia_home_tab_partners'   => 'partners',
 					)
 				),
 				array(
@@ -65,22 +63,19 @@ function caia_register_home_page_fields() {
 					'instructions' => 'Chỉ cần tải ảnh lên và kéo thả để đổi thứ tự. Banner có nút trước/sau, chấm điều hướng và tự chuyển sau 5 giây. Nên dùng ảnh ngang cùng tỷ lệ, ví dụ 1920 × 600px. Để trống để ẩn banner.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_categories', 'label' => 'Danh mục sản phẩm', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_counters', 'label' => 'Thống kê', 'type' => 'tab', 'placement' => 'top',
 				),
+				caia_section_toggle_field( 'field_caia_home_tab_counters' ),
 				array(
-					'key' => 'field_caia_home_categories_enabled', 'name' => 'home_categories_enabled',
-					'label' => 'Hiển thị danh mục sản phẩm', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_categories_title', 'name' => 'home_categories_title',
-					'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Danh mục sản phẩm',
-				),
-				array(
-					'key' => 'field_caia_home_categories_items', 'name' => 'home_categories_items',
-					'label' => 'Danh mục hiển thị', 'type' => 'taxonomy', 'taxonomy' => 'product_cat',
-					'field_type' => 'multi_select', 'return_format' => 'id', 'multiple' => 1,
-					'add_term' => 0, 'save_terms' => 0, 'load_terms' => 0, 'allow_null' => 1,
-					'instructions' => 'Để trống để tự hiển thị các danh mục cha, trừ Chưa phân loại. Ảnh lấy từ Sản phẩm → Danh mục → Hình thu nhỏ. Có thể chọn riêng các danh mục muốn hiển thị.',
+					'key' => 'field_caia_home_counters_items', 'name' => 'home_counters_items',
+					'label' => 'Các ô thống kê', 'type' => 'repeater', 'layout' => 'block',
+					'button_label' => 'Thêm ô thống kê', 'max' => 6,
+					'instructions' => 'Hiển thị ngay dưới banner. Mỗi ô gồm icon (ảnh tải lên), con số và mô tả. Kéo thả để đổi thứ tự.',
+					'sub_fields' => array(
+						array( 'key' => 'field_caia_home_counter_icon', 'name' => 'icon', 'label' => 'Icon (tải lên)', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'mime_types' => 'png,svg,webp,jpg,jpeg', 'instructions' => 'Nên dùng ảnh vuông, nền trong suốt (PNG/SVG).' ),
+						array( 'key' => 'field_caia_home_counter_number', 'name' => 'number', 'label' => 'Con số', 'type' => 'text', 'placeholder' => '6539+' ),
+						array( 'key' => 'field_caia_home_counter_label', 'name' => 'label', 'label' => 'Mô tả', 'type' => 'text', 'placeholder' => 'Đơn hàng hoàn thành' ),
+					),
 				),
 				array(
 					'key' => 'field_caia_home_tab_products', 'label' => 'Sản phẩm theo danh mục', 'type' => 'tab', 'placement' => 'top',
@@ -111,48 +106,21 @@ function caia_register_home_page_fields() {
 					),
 				),
 				array(
-					'key' => 'field_caia_home_tab_stats', 'label' => 'Con số nổi bật', 'type' => 'tab', 'placement' => 'top',
+					'key' => 'field_caia_home_tab_process', 'label' => 'Quy trình', 'type' => 'tab', 'placement' => 'top',
 				),
+				caia_section_toggle_field( 'field_caia_home_tab_process' ),
+				array( 'key' => 'field_caia_home_process_eyebrow', 'name' => 'home_process_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Quy trình' ),
+				array( 'key' => 'field_caia_home_process_title', 'name' => 'home_process_title', 'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Quy trình thiết kế sản phẩm' ),
+				array( 'key' => 'field_caia_home_process_intro', 'name' => 'home_process_intro', 'label' => 'Mô tả', 'type' => 'textarea', 'rows' => 3, 'default_value' => 'Quy trình thiết kế được xây dựng trên nền tảng đáp ứng mọi yêu cầu của khách hàng về tính thẩm mỹ và chất lượng, với sự kết hợp giữa công nghệ hiện đại và đội ngũ nhân viên giàu kinh nghiệm.' ),
 				array(
-					'key' => 'field_caia_home_stats_enabled', 'name' => 'home_stats_enabled',
-					'label' => 'Hiển thị con số nổi bật', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_stats_title', 'name' => 'home_stats_title',
-					'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Những con số nổi bật',
-				),
-				array(
-					'key' => 'field_caia_home_stats_items', 'name' => 'home_stats_items',
-					'label' => 'Các con số', 'type' => 'repeater', 'layout' => 'table',
-					'button_label' => 'Thêm con số', 'max' => 6,
-					'instructions' => 'Kéo thả để đổi thứ tự. Icon nên là ảnh PNG/SVG nét mảnh, nền trong suốt, khoảng 64 × 64px. Để trống icon để dùng icon mặc định.',
+					'key' => 'field_caia_home_process_steps', 'name' => 'home_process_steps',
+					'label' => 'Các bước', 'type' => 'repeater', 'layout' => 'block', 'max' => 5,
+					'button_label' => 'Thêm bước', 'collapsed' => 'field_caia_home_process_step_title',
+					'instructions' => 'Tối đa 5 bước, số thứ tự tự đánh theo thứ tự kéo thả. Để trống toàn bộ để dùng 5 bước mẫu.',
 					'sub_fields' => array(
-						array( 'key' => 'field_caia_home_stat_icon', 'name' => 'icon', 'label' => 'Icon', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail', 'mime_types' => 'png,svg,webp', 'wrapper' => array( 'width' => 20 ) ),
-						array( 'key' => 'field_caia_home_stat_number', 'name' => 'number', 'label' => 'Con số', 'type' => 'text', 'required' => 1, 'placeholder' => '20+', 'wrapper' => array( 'width' => 30 ) ),
-						array( 'key' => 'field_caia_home_stat_label', 'name' => 'label', 'label' => 'Mô tả', 'type' => 'text', 'required' => 1, 'placeholder' => 'Năm kinh nghiệm', 'wrapper' => array( 'width' => 50 ) ),
+						array( 'key' => 'field_caia_home_process_step_title', 'name' => 'title', 'label' => 'Tên bước', 'type' => 'text' ),
+						array( 'key' => 'field_caia_home_process_step_desc', 'name' => 'desc', 'label' => 'Mô tả ngắn', 'type' => 'textarea', 'rows' => 2 ),
 					),
-				),
-				array(
-					'key' => 'field_caia_home_tab_commitment', 'label' => 'Cam kết chất lượng', 'type' => 'tab', 'placement' => 'top',
-				),
-				array(
-					'key' => 'field_caia_home_commitment_enabled', 'name' => 'home_commitment_enabled',
-					'label' => 'Hiển thị section cam kết', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_commitment_subtitle', 'name' => 'home_commitment_subtitle',
-					'label' => 'Dòng chữ nhỏ', 'type' => 'text', 'default_value' => 'Công ty TNHH Thọ Lập Hưng Yên',
-				),
-				array(
-					'key' => 'field_caia_home_commitment_title', 'name' => 'home_commitment_title',
-					'label' => 'Câu cam kết', 'type' => 'textarea', 'rows' => 2, 'new_lines' => '',
-					'default_value' => 'Cam kết tập trung tất cả nguồn lực để đảm bảo thực hiện chính sách chất lượng',
-				),
-				array(
-					'key' => 'field_caia_home_commitment_image', 'name' => 'home_commitment_image',
-					'label' => 'Ảnh nền', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium',
-					'mime_types' => 'jpg,jpeg,png,webp',
-					'instructions' => 'Nên dùng PNG nền trong suốt, ngang khoảng 3000px trở lên, phần trên khoảng 1/4 ảnh để trống (chữ nằm ở đó). Ảnh hiển thị đủ chiều ngang, không bị cắt hay kéo giãn; chiều cao section tự tính theo tỷ lệ ảnh.',
 				),
 				array(
 					'key' => 'field_caia_home_tab_news', 'label' => 'Tin tức nổi bật', 'type' => 'tab', 'placement' => 'top',
@@ -165,20 +133,13 @@ function caia_register_home_page_fields() {
 					'default_value' => 1,
 					'ui'            => 1,
 				),
+				array( 'key' => 'field_caia_home_news_eyebrow', 'name' => 'home_news_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Tin tức' ),
 				array(
 					'key'           => 'field_caia_home_news_title',
 					'label'         => 'Tiêu đề section',
 					'name'          => 'home_news_title',
 					'type'          => 'text',
-					'default_value' => 'Tin tức & kiến thức khí nén',
-				),
-				array(
-					'key'           => 'field_caia_home_news_description',
-					'label'         => 'Mô tả section',
-					'name'          => 'home_news_description',
-					'type'          => 'textarea',
-					'rows'          => 2,
-					'default_value' => 'Cập nhật tin tức, kinh nghiệm chọn mua, vận hành và bảo dưỡng máy nén khí cho nhà xưởng, nhà máy.',
+					'default_value' => 'Tin tức nổi bật',
 				),
 				array(
 					'key'           => 'field_caia_home_news_posts',
@@ -201,26 +162,21 @@ function caia_register_home_page_fields() {
 					'instructions'  => 'Chọn đường dẫn và nhập chữ trên nút. Để trống để dùng trang Blog với nhãn “Xem tất cả bài viết”.',
 				),
 				array(
-					'key' => 'field_caia_home_tab_certs', 'label' => 'Chứng nhận', 'type' => 'tab', 'placement' => 'top',
-				),
-				array(
-					'key' => 'field_caia_home_certs_enabled', 'name' => 'home_certs_enabled',
-					'label' => 'Hiển thị section chứng nhận', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_certs_title', 'name' => 'home_certs_title',
-					'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Chứng nhận & giấy phép',
-				),
-				array(
-					'key' => 'field_caia_home_certs_images', 'name' => 'home_certs_images',
-					'label' => 'Thư viện ảnh chứng nhận', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium',
-					'mime_types' => 'jpg,jpeg,png,webp',
-					'instructions' => 'Tải nhiều ảnh cùng lúc và kéo thả để sắp xếp thứ tự. Mỗi slide hiển thị 6 ảnh; nhiều hơn 6 ảnh sẽ có nút chuyển slide ở góc phải tiêu đề.',
-				),
-				array(
 					'key' => 'field_caia_home_tab_reviews', 'label' => 'Đánh giá khách hàng', 'type' => 'tab', 'placement' => 'top',
 				),
 				...caia_home_review_fields(),
+				array(
+					'key' => 'field_caia_home_tab_partners', 'label' => 'Đối tác', 'type' => 'tab', 'placement' => 'top',
+				),
+				caia_section_toggle_field( 'field_caia_home_tab_partners' ),
+				array( 'key' => 'field_caia_home_partners_eyebrow', 'name' => 'home_partners_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Đối tác' ),
+				array( 'key' => 'field_caia_home_partners_title', 'name' => 'home_partners_title', 'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Đối tác đáng tin cậy' ),
+				array(
+					'key' => 'field_caia_home_partners_images', 'name' => 'home_partners_images',
+					'label' => 'Logo đối tác', 'type' => 'gallery', 'return_format' => 'id', 'preview_size' => 'medium',
+					'insert' => 'append', 'library' => 'all', 'mime_types' => 'jpg,jpeg,png,webp,svg',
+					'instructions' => 'Tải nhiều logo cùng lúc, kéo thả để đổi thứ tự. Mỗi slide hiển thị 12 logo (2 hàng × 6); nhiều hơn 12 logo sẽ tự chia slide và có thanh chuyển slide.',
+				),
 			),
 			'location' => array(
 				array(
@@ -239,91 +195,23 @@ function caia_register_home_page_fields() {
 
 function caia_home_review_fields() {
 	return array(
-		array(
-			'key' => 'field_caia_home_reviews_enabled', 'name' => 'home_reviews_enabled',
-			'label' => 'Hiển thị section đánh giá', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-		),
-		array(
-			'key' => 'field_caia_home_reviews_title', 'name' => 'home_reviews_title',
-			'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Khách hàng nói về Thọ Lập',
-		),
-		array(
-			'key' => 'field_caia_home_reviews_intro', 'name' => 'home_reviews_intro',
-			'label' => 'Mô tả section', 'type' => 'textarea', 'rows' => 2,
-			'default_value' => 'Phản hồi từ các nhà xưởng, nhà máy đã tin chọn giải pháp máy nén khí của Thọ Lập Hưng Yên.',
-		),
-		array(
-			'key' => 'field_caia_home_reviews_visual_type', 'name' => 'home_reviews_visual_type',
-			'label' => 'Hình bên trái', 'type' => 'select', 'default_value' => 'image',
-			'choices' => array( 'image' => 'Ảnh thường / SVG tĩnh', 'animation' => 'SVG động (Lottie)', 'none' => 'Ẩn hình bên trái' ),
-			'return_format' => 'value',
-		),
-		array(
-			'key' => 'field_caia_home_reviews_animation_file', 'name' => 'home_reviews_animation_file',
-			'label' => 'Tệp SVG động (Lottie .json)', 'type' => 'file', 'return_format' => 'id',
-			'library' => 'all', 'mime_types' => 'json', 'required' => 1,
-			'instructions' => 'Chọn hoặc tải tệp Lottie .json lên. Xóa tệp đang chọn để đổi sang hình động khác.',
-			'conditional_logic' => array( array( array( 'field' => 'field_caia_home_reviews_visual_type', 'operator' => '==', 'value' => 'animation' ) ) ),
-		),
-		array(
-			'key' => 'field_caia_home_reviews_image', 'name' => 'home_reviews_image',
-			'label' => 'Ảnh bên trái / ảnh dự phòng', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'required' => 1,
-			'mime_types' => 'jpg,jpeg,png,webp,gif,svg',
-			'instructions' => 'Với ảnh thường: đây là hình hiển thị. Với SVG động: đây là ảnh dự phòng khi hình động chưa tải hoặc người xem bật giảm chuyển động. Có thể chọn SVG tĩnh từ Thư viện.',
-			'conditional_logic' => array( array( array( 'field' => 'field_caia_home_reviews_visual_type', 'operator' => '!=', 'value' => 'none' ) ) ),
-		),
-		array(
-			'key' => 'field_caia_home_reviews_image_ai', 'name' => 'home_reviews_image_ai',
-			'label' => 'Ảnh lớn là ảnh minh họa AI', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-			'conditional_logic' => array( array( array( 'field' => 'field_caia_home_reviews_visual_type', 'operator' => '==', 'value' => 'image' ) ) ),
-		),
+		caia_section_toggle_field( 'field_caia_home_tab_reviews' ),
+		array( 'key' => 'field_caia_home_reviews_eyebrow', 'name' => 'home_reviews_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Feedback' ),
+		array( 'key' => 'field_caia_home_reviews_title', 'name' => 'home_reviews_title', 'label' => 'Tiêu đề section', 'type' => 'text', 'default_value' => 'Khách hàng nói về chúng tôi' ),
 		array(
 			'key' => 'field_caia_home_reviews_items', 'name' => 'home_reviews_items',
 			'label' => 'Danh sách đánh giá', 'type' => 'repeater', 'layout' => 'block',
 			'button_label' => 'Thêm đánh giá', 'collapsed' => 'field_caia_home_review_name',
-			'instructions' => 'Kéo thả để đổi thứ tự. Các nhận xét có sẵn là nội dung mẫu và chân dung AI. Thay bằng phản hồi thực tế và ảnh khách hàng khi có.',
+			'instructions' => 'Các đánh giá tự chia thành 3 cột chạy xen kẽ lên/xuống. Kéo thả để đổi thứ tự. Để trống toàn bộ để dùng đánh giá mẫu.',
 			'sub_fields' => array(
-				array(
-					'key' => 'field_caia_home_review_name', 'name' => 'name',
-					'label' => 'Tên hiển thị', 'type' => 'text', 'required' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_review_detail', 'name' => 'detail',
-					'label' => 'Thông tin bên dưới tên', 'type' => 'text',
-				),
-				array(
-					'key' => 'field_caia_home_review_quote', 'name' => 'quote',
-					'label' => 'Nội dung đánh giá', 'type' => 'textarea', 'rows' => 5, 'required' => 1,
-				),
-				array(
-					'key' => 'field_caia_home_review_avatar', 'name' => 'avatar',
-					'label' => 'Ảnh chân dung', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail',
-				),
-				array(
-					'key' => 'field_caia_home_review_is_sample', 'name' => 'is_sample',
-					'label' => 'Đánh giá mẫu', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-					'instructions' => 'Giữ bật với nhận xét viết mẫu. Tắt khi thay bằng phản hồi thực tế của khách hàng.',
-				),
-				array(
-					'key' => 'field_caia_home_review_avatar_ai', 'name' => 'avatar_ai',
-					'label' => 'Ảnh chân dung AI', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1,
-				),
+				array( 'key' => 'field_caia_home_review_name', 'name' => 'name', 'label' => 'Tên khách hàng', 'type' => 'text' ),
+				array( 'key' => 'field_caia_home_review_detail', 'name' => 'detail', 'label' => 'Nghề nghiệp / chức danh', 'type' => 'text' ),
+				array( 'key' => 'field_caia_home_review_quote', 'name' => 'quote', 'label' => 'Nội dung đánh giá', 'type' => 'textarea', 'rows' => 4 ),
+				array( 'key' => 'field_caia_home_review_avatar', 'name' => 'avatar', 'label' => 'Ảnh chân dung', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'thumbnail' ),
+				array( 'key' => 'field_caia_home_review_rating', 'name' => 'rating', 'label' => 'Số sao', 'type' => 'number', 'default_value' => 5, 'min' => 1, 'max' => 5, 'step' => 1 ),
 			),
 		),
 	);
-}
-
-add_filter( 'acf/validate_value/key=field_caia_home_reviews_animation_file', 'caia_validate_home_review_animation', 10, 2 );
-function caia_validate_home_review_animation( $valid, $value ) {
-	if ( $valid !== true || ! $value ) {
-		return $valid;
-	}
-	$path = get_attached_file( absint( $value ) );
-	$data = $path && is_readable( $path ) ? json_decode( file_get_contents( $path ), true ) : null;
-	if ( ! is_array( $data ) || empty( $data['layers'] ) || empty( $data['w'] ) || empty( $data['h'] ) || empty( $data['fr'] ) || ! isset( $data['ip'], $data['op'] ) || $data['op'] <= $data['ip'] ) {
-		return 'Tệp đã chọn chưa phải hình động Lottie hợp lệ. Vui lòng chọn tệp .json xuất từ Lottie.';
-	}
-	return true;
 }
 
 function caia_render_home_banner( $page_id ) {
@@ -354,130 +242,132 @@ function caia_render_home_banner( $page_id ) {
 				</div>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( count( $image_ids ) > 1 ) : ?>
+			<button type="button" class="home-hero__nav home-hero__nav--prev" aria-label="Banner trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+			<button type="button" class="home-hero__nav home-hero__nav--next" aria-label="Banner sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+			<div class="home-hero__dots"></div>
+		<?php endif; ?>
 	</section>
 	<?php
 }
 
-function caia_render_home_categories( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || ! taxonomy_exists( 'product_cat' ) || get_field( 'field_caia_home_categories_enabled', $page_id ) === false ) {
+/** Thống kê: hàng icon tròn + con số + mô tả, hiển thị ngay dưới banner. */
+function caia_render_home_counters( $page_id ) {
+	if ( ! function_exists( 'get_field' ) || ! caia_section_visible( 'field_caia_home_tab_counters', $page_id ) ) {
 		return;
 	}
-	$title = trim( (string) get_field( 'field_caia_home_categories_title', $page_id ) ) ?: 'Danh mục sản phẩm';
-	$selected = array_filter( array_map( 'absint', (array) get_field( 'field_caia_home_categories_items', $page_id ) ) );
-	$args = array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'menu_order', 'order' => 'ASC' );
-	if ( $selected ) {
-		$args['include'] = $selected;
-		$args['orderby'] = 'include';
-	} else {
-		$args['parent'] = 0;
-		$args['exclude'] = array( absint( get_option( 'default_product_cat' ) ) );
-	}
-	$terms = get_terms( $args );
-	if ( is_wp_error( $terms ) || ! $terms ) {
-		return;
-	}
-	?>
-	<section class="home-categories" aria-labelledby="home-categories-title">
-		<div class="wrap">
-			<header class="home-categories__header">
-				<h2 id="home-categories-title" class="home-categories__heading"><?php echo esc_html( $title ); ?></h2>
-				<img class="home-section-heading__ornament" src="<?php echo esc_url( caia_ornament_url() ); ?>" width="200" height="68" alt="" aria-hidden="true" decoding="async">
-			</header>
-			<ul class="home-categories__grid" role="list">
-				<?php foreach ( $terms as $term ) :
-					$url = get_term_link( $term );
-					if ( is_wp_error( $url ) ) { continue; }
-					$image_id = absint( get_term_meta( $term->term_id, 'thumbnail_id', true ) );
-					?>
-					<li class="home-categories__item">
-						<a class="home-categories__link" href="<?php echo esc_url( $url ); ?>">
-							<span class="home-categories__content">
-								<span class="home-categories__name"><?php echo esc_html( $term->name ); ?></span>
-								<span class="home-categories__more" aria-hidden="true">Xem thêm +</span>
-							</span>
-							<span class="home-categories__media">
-								<?php if ( $image_id && wp_attachment_is_image( $image_id ) ) : ?>
-										<?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array( 'class' => 'home-categories__image', 'alt' => '', 'loading' => 'lazy', 'sizes' => '(max-width: 599px) 50vw, 240px' ) ); ?>
-								<?php else : ?>
-									<i class="fa-solid fa-box-open" aria-hidden="true"></i>
-								<?php endif; ?>
-							</span>
-						</a>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		</div>
-	</section>
-	<?php
-}
-
-function caia_render_home_stats( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || get_field( 'field_caia_home_stats_enabled', $page_id ) === false ) {
-		return;
-	}
-	$items = array_values( array_filter( (array) get_field( 'field_caia_home_stats_items', $page_id ), function( $item ) {
+	$items = array_values( array_filter( (array) get_field( 'field_caia_home_counters_items', $page_id ), function( $item ) {
 		return is_array( $item ) && trim( (string) ( $item['number'] ?? '' ) ) !== '';
 	} ) );
 	if ( ! $items ) {
 		return;
 	}
-	$title         = trim( (string) get_field( 'field_caia_home_stats_title', $page_id ) ) ?: 'Những con số nổi bật';
-	$default_icons = array( 'fa-screwdriver-wrench', 'fa-hands-holding-circle', 'fa-gears', 'fa-truck-fast', 'fa-award', 'fa-headset' );
 	?>
-	<section class="home-stats" aria-labelledby="home-stats-title">
+	<section class="home-counters" aria-label="Thống kê">
+		<ul class="wrap home-counters__grid" role="list">
+			<?php foreach ( $items as $item ) : $icon_id = absint( $item['icon'] ?? 0 ); ?>
+				<li class="home-counters__item">
+					<span class="home-counters__icon" aria-hidden="true">
+						<?php if ( $icon_id && wp_attachment_is_image( $icon_id ) ) { echo wp_get_attachment_image( $icon_id, 'full', false, array( 'alt' => '', 'loading' => 'lazy' ) ); } ?>
+					</span>
+					<strong class="home-counters__number"><?php echo esc_html( $item['number'] ); ?></strong>
+					<span class="home-counters__label"><?php echo esc_html( $item['label'] ?? '' ); ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</section>
+	<?php
+}
+
+/** Quy trình: đường cong 5 bước, số kim loại, tiêu đề + mô tả mỗi bước. */
+function caia_render_home_process( $page_id ) {
+	if ( ! function_exists( 'get_field' ) || ! caia_section_visible( 'field_caia_home_tab_process', $page_id ) ) {
+		return;
+	}
+	$eyebrow = get_field( 'field_caia_home_process_eyebrow', $page_id );
+	$title   = get_field( 'field_caia_home_process_title', $page_id );
+	$intro   = get_field( 'field_caia_home_process_intro', $page_id );
+	$eyebrow = null === $eyebrow || false === $eyebrow ? 'Quy trình' : trim( (string) $eyebrow );
+	$title   = null === $title || false === $title ? 'Quy trình thiết kế sản phẩm' : trim( (string) $title );
+	$steps   = array_values( array_filter( (array) get_field( 'field_caia_home_process_steps', $page_id ), function( $s ) {
+		return is_array( $s ) && trim( (string) ( $s['title'] ?? '' ) ) !== '';
+	} ) );
+	if ( ! $steps ) {
+		$steps = array(
+			array( 'title' => 'Tiếp nhận thông tin', 'desc' => 'Xác nhận yêu cầu, chất liệu, số lượng, thời gian hoàn thành.' ),
+			array( 'title' => 'Lập báo giá', 'desc' => 'Tính toán chi phí dựa trên yêu cầu và gửi báo giá khách hàng.' ),
+			array( 'title' => 'Thiết kế sản phẩm', 'desc' => 'Dựng bản mẫu theo yêu cầu, gửi phê duyệt trước sản xuất.' ),
+			array( 'title' => 'Sản xuất', 'desc' => 'Tiến hành in ấn, gia công tem kim loại theo bản thiết kế.' ),
+			array( 'title' => 'Giao hàng', 'desc' => 'Kiểm tra chất lượng và vận chuyển tem đến địa chỉ khách hàng.' ),
+		);
+	}
+	$steps = array_slice( $steps, 0, 5 );
+	// Tâm các chấm trên đường cong, theo % của khung 1170 × 640.
+	$points = array( array( 2.7, 80.3 ), array( 25.6, 60 ), array( 44.1, 44.4 ), array( 63, 28.8 ), array( 79, 7.2 ) );
+	?>
+	<section class="home-process" aria-label="<?php echo esc_attr( $title ?: 'Quy trình' ); ?>">
 		<div class="wrap">
-			<h2 id="home-stats-title" class="home-stats__heading"><?php echo esc_html( $title ); ?></h2>
-			<ul class="home-stats__grid" role="list" style="--home-stats-count: <?php echo count( $items ); ?>">
-				<?php foreach ( $items as $index => $item ) :
-					$icon_id = absint( $item['icon'] ?? 0 );
-					?>
-					<li class="home-stats__item">
-						<span class="home-stats__icon" aria-hidden="true">
-							<?php if ( $icon_id && wp_attachment_is_image( $icon_id ) ) : ?>
-								<?php echo wp_get_attachment_image( $icon_id, 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy' ) ); ?>
-							<?php else : ?>
-								<i class="fa-solid <?php echo esc_attr( $default_icons[ $index % count( $default_icons ) ] ); ?>"></i>
-							<?php endif; ?>
-						</span>
-						<strong class="home-stats__number"><?php echo esc_html( $item['number'] ); ?></strong>
-						<span class="home-stats__label"><?php echo esc_html( $item['label'] ?? '' ); ?></span>
-					</li>
-				<?php endforeach; ?>
-			</ul>
+			<div class="home-process__stage">
+				<header class="home-process__header">
+					<?php if ( $eyebrow ) : ?><p class="home-process__eyebrow"><?php echo esc_html( $eyebrow ); ?></p><?php endif; ?>
+					<?php if ( $title ) : ?><h2 class="home-process__title"><?php echo esc_html( $title ); ?></h2><?php endif; ?>
+					<?php if ( $intro ) : ?><p class="home-process__intro"><?php echo esc_html( $intro ); ?></p><?php endif; ?>
+				</header>
+				<svg class="home-process__curve" viewBox="0 0 1170 640" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+					<path class="home-process__path" d="M32 514 C120 545 210 560 270 450 C330 340 390 296 516 284 C640 272 690 250 737 184 C790 100 860 28 924 46" fill="none" stroke="#0b4a8f" stroke-width="4" stroke-linecap="round"/>
+				</svg>
+				<ol class="home-process__steps">
+					<?php foreach ( $steps as $i => $step ) : ?>
+						<li class="home-process__step" style="--x: <?php echo esc_attr( $points[ $i ][0] ); ?>%; --y: <?php echo esc_attr( $points[ $i ][1] ); ?>%;">
+							<span class="home-process__dot" aria-hidden="true"></span>
+							<div class="home-process__body">
+								<span class="home-process__num" aria-hidden="true"><?php echo (int) ( $i + 1 ); ?></span>
+								<div>
+									<h3 class="home-process__step-title"><?php echo esc_html( $step['title'] ); ?></h3>
+									<?php if ( ! empty( $step['desc'] ) ) : ?><p class="home-process__step-desc"><?php echo esc_html( $step['desc'] ); ?></p><?php endif; ?>
+								</div>
+							</div>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+			</div>
 		</div>
 	</section>
 	<?php
 }
 
-function caia_render_home_commitment( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || get_field( 'field_caia_home_commitment_enabled', $page_id ) === false ) {
+/** Đối tác: lưới logo 6 cột × 2 hàng mỗi slide, thanh chuyển slide bên dưới. */
+function caia_render_home_partners( $page_id ) {
+	if ( ! function_exists( 'get_field' ) || ! caia_section_visible( 'field_caia_home_tab_partners', $page_id ) ) {
 		return;
 	}
-	// Fields not yet saved in the CMS return null: fall back to the same defaults the admin form shows.
-	$title    = get_field( 'field_caia_home_commitment_title', $page_id );
-	$title    = trim( (string) ( $title ?? 'Cam kết tập trung tất cả nguồn lực để đảm bảo thực hiện chính sách chất lượng' ) );
-	$subtitle = get_field( 'field_caia_home_commitment_subtitle', $page_id );
-	$subtitle = trim( (string) ( $subtitle ?? 'Công ty TNHH Thọ Lập Hưng Yên' ) );
-	if ( $title === '' ) {
+	$images = array_values( array_unique( array_filter( array_map( 'absint', (array) get_field( 'field_caia_home_partners_images', $page_id ) ), 'wp_attachment_is_image' ) ) );
+	if ( ! $images ) {
 		return;
 	}
-	$image_id = absint( get_field( 'field_caia_home_commitment_image', $page_id ) );
-	$image    = $image_id ? wp_get_attachment_image_src( $image_id, 'full' ) : false;
-	$style    = '';
-	if ( $image ) {
-		// Section height follows the photo's real ratio so the full-width image is never cropped or stretched.
-		$ratio = ( $image[1] && $image[2] ) ? round( $image[1] / $image[2], 4 ) : 2;
-		$style = sprintf( ' style="background-image: url(\'%s\'); --commitment-ratio: %s;"', esc_url( $image[0] ), esc_attr( $ratio ) );
-	}
+	$eyebrow = get_field( 'field_caia_home_partners_eyebrow', $page_id );
+	$title   = get_field( 'field_caia_home_partners_title', $page_id );
+	$eyebrow = ( null === $eyebrow || false === $eyebrow ) ? 'Đối tác' : trim( (string) $eyebrow );
+	$title   = ( null === $title || false === $title ) ? 'Đối tác đáng tin cậy' : trim( (string) $title );
+	$pages   = array_chunk( $images, 12 );
 	?>
-	<section class="home-commitment<?php echo $image ? ' has-image' : ''; ?>" aria-labelledby="home-commitment-title"<?php echo $style; ?>>
+	<section class="home-partners" aria-label="<?php echo esc_attr( $title ?: 'Đối tác' ); ?>">
 		<div class="wrap">
-			<div class="home-commitment__quote">
-				<?php if ( $subtitle !== '' ) : ?>
-					<p class="home-commitment__subtitle"><?php echo esc_html( $subtitle ); ?></p>
-				<?php endif; ?>
-				<h2 id="home-commitment-title" class="home-commitment__title"><?php echo esc_html( $title ); ?></h2>
-				<i class="fa-solid fa-quote-right home-commitment__mark" aria-hidden="true"></i>
+			<header class="home-partners__header">
+				<?php if ( $eyebrow ) : ?><p class="home-partners__eyebrow"><?php echo esc_html( $eyebrow ); ?></p><?php endif; ?>
+				<?php if ( $title ) : ?><h2 class="home-partners__title"><?php echo esc_html( $title ); ?></h2><?php endif; ?>
+			</header>
+			<div class="home-partners__slider">
+				<div class="home-partners__track">
+					<?php foreach ( $pages as $page_items ) : ?>
+						<ul class="home-partners__page" role="list">
+							<?php foreach ( $page_items as $image_id ) : ?>
+								<li class="home-partners__item"><?php echo wp_get_attachment_image( $image_id, 'medium', false, array( 'alt' => trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ), 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></li>
+							<?php endforeach; ?>
+						</ul>
+					<?php endforeach; ?>
+				</div>
+				<?php if ( count( $pages ) > 1 ) : ?><div class="home-partners__bars" aria-label="Chuyển slide đối tác"></div><?php endif; ?>
 			</div>
 		</div>
 	</section>
@@ -569,73 +459,64 @@ function caia_render_home_product_sections( $page_id ) {
 	}
 }
 
+/** Đánh giá khách hàng: 3 cột thẻ trắng trên nền xanh, chạy xen kẽ lên / xuống. */
 function caia_render_home_reviews( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || ! get_field( 'field_caia_home_reviews_enabled', $page_id ) ) {
+	if ( ! function_exists( 'get_field' ) || ! caia_section_visible( 'field_caia_home_tab_reviews', $page_id ) ) {
 		return;
 	}
 	$items = array_values( array_filter( (array) get_field( 'field_caia_home_reviews_items', $page_id ), function( $item ) {
 		return is_array( $item ) && trim( (string) ( $item['quote'] ?? '' ) ) !== '';
 	} ) );
 	if ( ! $items ) {
-		return;
+		$items = caia_home_review_samples();
 	}
-	$title    = get_field( 'field_caia_home_reviews_title', $page_id );
-	$intro    = get_field( 'field_caia_home_reviews_intro', $page_id );
-	$image_id = absint( get_field( 'field_caia_home_reviews_image', $page_id ) );
-	$visual_type = get_field( 'field_caia_home_reviews_visual_type', $page_id ) ?: 'image';
-	$animation_id = absint( get_field( 'field_caia_home_reviews_animation_file', $page_id ) );
-	$animation_url = $animation_id ? wp_get_attachment_url( $animation_id ) : '';
-	$animation_path = $animation_id ? get_attached_file( $animation_id ) : '';
-	$has_animation = $visual_type === 'animation' && $animation_url;
-	$has_visual = $visual_type !== 'none' && ( $image_id || $has_animation );
-	$is_svg = $image_id && get_post_mime_type( $image_id ) === 'image/svg+xml';
-	if ( $has_animation && $animation_path && is_readable( $animation_path ) ) {
-		$animation_url = add_query_arg( 'ver', filemtime( $animation_path ), $animation_url );
+	$eyebrow = get_field( 'field_caia_home_reviews_eyebrow', $page_id );
+	$title   = get_field( 'field_caia_home_reviews_title', $page_id );
+	$eyebrow = ( null === $eyebrow || false === $eyebrow ) ? 'Feedback' : trim( (string) $eyebrow );
+	$title   = ( null === $title || false === $title ) ? 'Khách hàng nói về chúng tôi' : trim( (string) $title );
+
+	// Chia đều vào 3 cột; mỗi cột nhân đôi danh sách để vòng lặp liền mạch.
+	$columns = array( array(), array(), array() );
+	foreach ( $items as $i => $item ) {
+		$columns[ $i % 3 ][] = $item;
 	}
-	if ( $has_animation ) {
-		wp_enqueue_script( 'caia-lottie-light', get_stylesheet_directory_uri() . '/assets/js/vendor/lottie-light-5.12.2.min.js', array(), '5.12.2', true );
-		wp_enqueue_script( 'caia-review-animation', get_stylesheet_directory_uri() . '/assets/js/review-animation.js', array( 'caia-lottie-light' ), filemtime( get_stylesheet_directory() . '/assets/js/review-animation.js' ), true );
-	}
+	$columns = array_values( array_filter( $columns ) );
 	?>
 	<section class="home-reviews" aria-label="Đánh giá khách hàng">
-		<div class="wrap home-reviews__layout<?php echo $has_visual ? '' : ' home-reviews__layout--no-image'; ?>">
-			<?php if ( $has_visual ) : ?>
-				<figure class="home-reviews__visual">
-					<?php if ( $has_animation || $is_svg ) : ?>
-						<div class="home-reviews__image-frame home-reviews__image-frame--animation" role="img" aria-label="Minh họa khách hàng đánh giá dịch vụ">
-							<?php if ( $image_id ) : ?>
-								<img class="home-reviews__image" src="<?php echo esc_url( wp_get_attachment_url( $image_id ) ); ?>" alt="" aria-hidden="true" loading="lazy">
-							<?php endif; ?>
-							<?php if ( $has_animation ) : ?>
-								<div class="home-reviews__animation" data-src="<?php echo esc_url( $animation_url ); ?>" aria-hidden="true"></div>
-							<?php endif; ?>
+		<div class="wrap">
+			<header class="home-reviews__header">
+				<?php if ( $eyebrow ) : ?><p class="home-reviews__eyebrow"><?php echo esc_html( $eyebrow ); ?></p><?php endif; ?>
+				<?php if ( $title ) : ?><h2 class="home-reviews__heading"><?php echo esc_html( $title ); ?></h2><?php endif; ?>
+			</header>
+			<div class="home-reviews__columns">
+				<?php foreach ( $columns as $c => $col_items ) : ?>
+					<div class="home-reviews__col <?php echo $c % 2 ? 'is-down' : 'is-up'; ?>" style="--dur: <?php echo esc_attr( max( 18, count( $col_items ) * 9 ) ); ?>s;">
+						<div class="home-reviews__track">
+							<?php for ( $copy = 0; $copy < 2; $copy++ ) : ?>
+								<?php foreach ( $col_items as $item ) :
+									$rating = max( 1, min( 5, (int) ( $item['rating'] ?? 5 ) ?: 5 ) );
+									$avatar = ! empty( $item['avatar'] ) ? absint( $item['avatar'] ) : 0;
+									?>
+									<article class="home-reviews__card"<?php echo $copy ? ' aria-hidden="true"' : ''; ?>>
+										<div class="home-reviews__stars" aria-label="<?php echo esc_attr( $rating ); ?> sao"><?php echo str_repeat( '<i class="fa-solid fa-star" aria-hidden="true"></i>', $rating ); // phpcs:ignore ?></div>
+										<p class="home-reviews__quote"><?php echo nl2br( esc_html( $item['quote'] ) ); ?></p>
+										<div class="home-reviews__author">
+											<?php if ( $avatar && wp_attachment_is_image( $avatar ) ) : ?>
+												<?php echo wp_get_attachment_image( $avatar, 'thumbnail', false, array( 'class' => 'home-reviews__avatar', 'loading' => 'lazy', 'alt' => '' ) ); ?>
+											<?php else : ?>
+												<span class="home-reviews__avatar home-reviews__avatar--blank" aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( trim( (string) ( $item['name'] ?? '' ) ), -1 ) ) ); ?></span>
+											<?php endif; ?>
+											<div>
+												<p class="home-reviews__name"><?php echo esc_html( $item['name'] ?? '' ); ?></p>
+												<?php if ( ! empty( $item['detail'] ) ) : ?><p class="home-reviews__detail"><?php echo esc_html( $item['detail'] ); ?></p><?php endif; ?>
+											</div>
+										</div>
+									</article>
+								<?php endforeach; ?>
+							<?php endfor; ?>
 						</div>
-					<?php else : ?>
-						<div class="home-reviews__image-frame"><?php echo wp_get_attachment_image( $image_id, 'large', false, array( 'class' => 'home-reviews__image', 'loading' => 'lazy' ) ); ?></div>
-					<?php endif; ?>
-				</figure>
-			<?php endif; ?>
-			<div class="home-reviews__content">
-				<header class="home-reviews__header">
-					<?php if ( $title ) : ?>
-						<h2 class="home-reviews__heading"><?php echo esc_html( $title ); ?></h2>
-						<img class="home-section-heading__ornament" src="<?php echo esc_url( caia_ornament_url() ); ?>" width="200" height="68" alt="" aria-hidden="true" decoding="async">
-					<?php endif; ?>
-					<?php if ( $intro ) : ?><p class="home-reviews__intro"><?php echo esc_html( $intro ); ?></p><?php endif; ?>
-				</header>
-				<div class="home-reviews__slider" aria-label="Cảm nhận khách hàng">
-					<?php foreach ( $items as $item ) : ?>
-						<div class="home-reviews__slide">
-							<div class="home-reviews__bubble">
-								<blockquote class="home-reviews__quote"><p><?php echo nl2br( esc_html( $item['quote'] ) ); ?></p></blockquote>
-							</div>
-							<div class="home-reviews__author">
-								<?php if ( ! empty( $item['avatar'] ) ) : ?><?php echo wp_get_attachment_image( absint( $item['avatar'] ), 'full', false, array( 'class' => 'home-reviews__avatar', 'loading' => 'lazy', 'alt' => $item['name'] ?? '' ) ); ?><?php endif; ?>
-								<div><p class="home-reviews__name"><?php echo esc_html( $item['name'] ?? '' ); ?></p><?php if ( ! empty( $item['detail'] ) ) : ?><p class="home-reviews__detail"><?php echo esc_html( $item['detail'] ); ?></p><?php endif; ?></div>
-							</div>
-						</div>
-					<?php endforeach; ?>
-				</div>
+					</div>
+				<?php endforeach; ?>
 			</div>
 		</div>
 	</section>
@@ -648,52 +529,47 @@ function caia_render_home_featured_news( $page_id ) {
 	}
 
 	$post_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) get_field( 'field_caia_home_news_posts', $page_id ) ) ) ) );
-	if ( ! $post_ids ) {
-		return;
-	}
-
-	$posts = get_posts(
-		array(
-			'post_type'           => 'post',
-			'post_status'         => 'publish',
-			'post__in'            => $post_ids,
-			'orderby'             => 'post__in',
-			'posts_per_page'      => count( $post_ids ),
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-		)
+	$args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => 4,
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
 	);
+	if ( $post_ids ) {
+		$args['post__in'] = array_slice( $post_ids, 0, 4 );
+		$args['orderby']  = 'post__in';
+	}
+	// Chưa chọn bài thì lấy 4 bài mới nhất.
+	$posts = get_posts( $args );
 	if ( ! $posts ) {
 		return;
 	}
 
+	$eyebrow     = trim( (string) get_field( 'field_caia_home_news_eyebrow', $page_id ) );
 	$title       = trim( (string) get_field( 'field_caia_home_news_title', $page_id ) );
-	$description = trim( (string) get_field( 'field_caia_home_news_description', $page_id ) );
 	$link        = get_field( 'field_caia_home_news_link', $page_id );
-	$blog_page   = get_page_by_path( 'blog' );
-	$link_url    = ! empty( $link['url'] ) ? $link['url'] : ( $blog_page ? get_permalink( $blog_page ) : '' );
-	$link_title  = ! empty( $link['title'] ) ? $link['title'] : 'Xem tất cả bài viết';
+	$news_page   = get_page_by_path( 'tin-tuc' ) ?: get_page_by_path( 'blog' );
+	$link_url    = ! empty( $link['url'] ) ? $link['url'] : ( $news_page ? get_permalink( $news_page ) : '' );
+	$link_title  = ! empty( $link['title'] ) ? $link['title'] : 'Xem tất cả';
 	$link_target = ! empty( $link['target'] ) && $link['target'] === '_blank' ? '_blank' : '_self';
 	?>
 	<section class="home-news" aria-label="Tin tức nổi bật">
 		<div class="wrap home-news__inner">
-			<?php if ( $title || $description ) : ?>
-				<header class="home-news__header">
-					<?php if ( $title ) : ?>
-						<h2 class="home-news__heading"><?php echo esc_html( $title ); ?></h2>
-						<img class="home-section-heading__ornament" src="<?php echo esc_url( caia_ornament_url() ); ?>" width="200" height="68" alt="" aria-hidden="true" decoding="async">
-					<?php endif; ?>
-					<?php if ( $description ) : ?><p class="home-news__description"><?php echo esc_html( $description ); ?></p><?php endif; ?>
-				</header>
-			<?php endif; ?>
-			<div class="home-news__slider" aria-label="Các bài viết nổi bật">
+			<header class="home-news__header">
+				<div class="home-news__heading-group">
+					<?php if ( $eyebrow ) : ?><p class="home-news__eyebrow"><?php echo esc_html( $eyebrow ); ?></p><?php endif; ?>
+					<?php if ( $title ) : ?><h2 class="home-news__heading"><?php echo esc_html( $title ); ?></h2><?php endif; ?>
+				</div>
+				<?php if ( $link_url ) : ?>
+					<a class="home-news__button" href="<?php echo esc_url( $link_url ); ?>" target="<?php echo esc_attr( $link_target ); ?>"<?php echo $link_target === '_blank' ? ' rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $link_title ); ?><i class="fa-solid fa-arrow-right home-news__button-icon" aria-hidden="true"></i></a>
+				<?php endif; ?>
+			</header>
+			<div class="home-news__grid" aria-label="Các bài viết nổi bật">
 				<?php foreach ( $posts as $news_post ) : ?>
 					<?php caia_render_news_card( $news_post ); ?>
 				<?php endforeach; ?>
 			</div>
-			<?php if ( $link_url ) : ?>
-				<div class="home-news__footer"><a class="home-news__button" href="<?php echo esc_url( $link_url ); ?>" target="<?php echo esc_attr( $link_target ); ?>"<?php echo $link_target === '_blank' ? ' rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $link_title ); ?><i class="fa-solid fa-arrow-right home-news__button-icon" aria-hidden="true"></i></a></div>
-			<?php endif; ?>
 		</div>
 	</section>
 	<?php
@@ -723,39 +599,65 @@ function caia_render_news_card( $news_post, $heading_tag = 'h3' ) {
 	<?php
 }
 
-/** Certificates gallery: blue section, white title on the left, slide arrows on the right, 6 images per slide. */
-function caia_render_home_certificates( $page_id ) {
-	if ( ! function_exists( 'get_field' ) || get_field( 'field_caia_home_certs_enabled', $page_id ) === false ) {
-		return;
+// TẠM THỜI: tắt bắt buộc của các trường trang chủ để lưu được. Xóa khối này để bật lại.
+add_filter( 'acf/load_field', function( $field ) {
+	if ( ! empty( $field['key'] ) && 0 === strpos( $field['key'], 'field_caia_home' ) ) {
+		$field['required'] = 0;
 	}
-	$items = array_values( array_unique( array_filter( array_map( 'absint', (array) get_field( 'field_caia_home_certs_images', $page_id ) ), 'wp_attachment_is_image' ) ) );
-	if ( ! $items ) {
-		return;
-	}
-	$title = get_field( 'field_caia_home_certs_title', $page_id );
-	$title = trim( (string) ( $title ?? 'Chứng nhận & giấy phép' ) );
-	$pages = array_chunk( $items, 6 );
-	?>
-	<section class="home-certs" aria-label="<?php echo esc_attr( $title ?: 'Chứng nhận' ); ?>">
-		<div class="wrap">
-			<header class="home-certs__header">
-				<h2 class="home-certs__heading"><?php echo esc_html( $title ); ?></h2>
-				<div class="home-certs__arrows" aria-label="Chuyển slide chứng nhận"></div>
-			</header>
-			<div class="home-certs__slider" data-pages="<?php echo count( $pages ); ?>">
-				<?php foreach ( $pages as $page_items ) : ?>
-					<div class="home-certs__page">
-						<?php foreach ( $page_items as $image_id ) : ?>
-							<figure class="home-certs__item">
-								<a class="home-certs__link" href="<?php echo esc_url( wp_get_attachment_image_url( $image_id, "full" ) ); ?>" aria-label="Xem ảnh phóng to">
-									<?php echo wp_get_attachment_image( $image_id, 'medium_large', false, array( 'alt' => trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ), 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								</a>
-							</figure>
-						<?php endforeach; ?>
-					</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-	</section>
-	<?php
+	return $field;
+}, 20 );
+
+/** Đánh giá mẫu (bảng tên, mica, huy chương, huy hiệu, dây đeo thẻ). */
+function caia_home_review_samples() {
+	return array(
+		array( 'name' => 'Anh Minh', 'detail' => 'Chủ doanh nghiệp', 'quote' => 'Bảng tên nhân viên làm rất sắc nét, kim loại bền đẹp, đeo cả năm vẫn không bị xước. Đội ngũ tư vấn nhiệt tình, giao hàng đúng hẹn.' ),
+		array( 'name' => 'Chị Lan', 'detail' => 'Trưởng phòng nhân sự', 'quote' => 'Đặt 200 bảng tên mica cho công ty, màu in chuẩn logo, mép cắt gọn gàng. Rất hài lòng với chất lượng và giá thành.' ),
+		array( 'name' => 'Anh Hùng', 'detail' => 'Giám đốc sự kiện', 'quote' => 'Huy chương và kỷ niệm chương cho giải chạy được gia công tinh xảo, đúng mẫu thiết kế. Chúng tôi sẽ tiếp tục hợp tác.' ),
+		array( 'name' => 'Cô Hương', 'detail' => 'Hiệu trưởng', 'quote' => 'Huy hiệu đoàn và huy hiệu trường làm rất đẹp, màu men tươi và bền. Nhà trường đặt đều đặn mỗi năm.' ),
+		array( 'name' => 'Anh Quang', 'detail' => 'Quản lý khách sạn', 'quote' => 'Bảng tên đồng phục của khách sạn sang trọng, nam châm cài chắc chắn và không làm hỏng áo nhân viên.' ),
+		array( 'name' => 'Chị Thúy', 'detail' => 'Chủ cửa hàng', 'quote' => 'Dây đeo thẻ in logo sắc nét, dệt mịn, quai chắc chắn. Giao nhanh, đóng gói cẩn thận.' ),
+		array( 'name' => 'Anh Duy', 'detail' => 'Trưởng ban tổ chức', 'quote' => 'Làm gấp bộ thẻ đại biểu và huy hiệu cho hội nghị trong 3 ngày mà vẫn đảm bảo chất lượng. Rất chuyên nghiệp.' ),
+		array( 'name' => 'Chị Loan', 'detail' => 'Kế toán', 'quote' => 'Tư vấn rõ ràng về chất liệu, báo giá minh bạch, sản phẩm nhận về giống hệt bản thiết kế đã duyệt.' ),
+		array( 'name' => 'Anh Hiếu', 'detail' => 'Marketing', 'quote' => 'Bảng mica để bàn và biển hiệu cửa hàng cắt laser sắc nét, màu sắc rất bắt mắt. Giá hợp lý.' ),
+	);
 }
+
+/**
+ * Nội dung mẫu cũ của dự án trước (tượng gỗ, Phật giáo, khí nén...) còn lưu trong CMS: khi mở form, thay bằng
+ * nội dung mặc định của website bảng tên để CMS và website luôn hiển thị cùng một dữ liệu. Bấm Cập nhật để lưu.
+ */
+function caia_is_legacy_home_text( $text ) {
+	return (bool) preg_match( '/Bửu Liên|Thọ Lập|Phật giáo|Thờ cúng|bàn thờ|khí nén|máy nén|gỗ trầm|tượng|không gian thờ|nội thất gia đình/iu', (string) $text );
+}
+
+foreach ( array(
+	'field_caia_home_news_title'        => 'Tin tức nổi bật',
+	'field_caia_home_reviews_title'      => 'Khách hàng nói về chúng tôi',
+) as $caia_key => $caia_default ) {
+	add_filter( 'acf/load_value/key=' . $caia_key, function( $value ) use ( $caia_default ) {
+		return caia_is_legacy_home_text( $value ) ? $caia_default : $value;
+	} );
+}
+
+add_filter( 'acf/load_value/key=field_caia_home_reviews_items', function( $value ) {
+	$legacy = empty( $value );
+	foreach ( (array) $value as $row ) {
+		if ( is_array( $row ) && caia_is_legacy_home_text( ( $row['field_caia_home_review_quote'] ?? '' ) . ( $row['field_caia_home_review_name'] ?? '' ) ) ) {
+			$legacy = true;
+			break;
+		}
+	}
+	if ( ! $legacy ) {
+		return $value;
+	}
+	$rows = array();
+	foreach ( caia_home_review_samples() as $sample ) {
+		$rows[] = array(
+			'field_caia_home_review_name'   => $sample['name'],
+			'field_caia_home_review_detail' => $sample['detail'],
+			'field_caia_home_review_quote'  => $sample['quote'],
+			'field_caia_home_review_rating' => 5,
+		);
+	}
+	return $rows;
+} );

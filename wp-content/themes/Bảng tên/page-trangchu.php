@@ -19,11 +19,14 @@ function caia_render_home_page() {
 	while ( have_posts() ) {
 		the_post();
 		echo '<div class="home-page"><h1 class="home-page__title">' . esc_html( get_the_title() ) . '</h1>';
-		caia_render_home_banner( get_the_ID() );
-		caia_render_home_categories( get_the_ID() );
-		caia_render_home_product_sections( get_the_ID() );
-		caia_render_home_featured_news( get_the_ID() );
-		caia_render_home_reviews( get_the_ID() );
+		// Thứ tự các khối theo kéo thả trong CMS (tab Nội dung trang chủ).
+		$sections = caia_home_sections();
+		foreach ( caia_home_sections_order( get_the_ID() ) as $key ) {
+			if ( empty( $sections[ $key ]['callback'] ) || ! function_exists( $sections[ $key ]['callback'] ) ) {
+				continue;
+			}
+			call_user_func( $sections[ $key ]['callback'], get_the_ID() );
+		}
 		echo '</div>';
 	}
 }
