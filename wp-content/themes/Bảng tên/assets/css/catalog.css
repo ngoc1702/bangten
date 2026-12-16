@@ -1,0 +1,64 @@
+/* Trang sản phẩm: card bộ lọc bên trái, lưới card (.product-grid) bên phải; trang tìm kiếm dùng chung phần kết quả */
+.catalog-page { display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 24px; align-items: start; padding: var(--page-gap, 32px) 0 70px; }
+
+/* Bộ lọc */
+.catalog-sidebar { position: sticky; top: 100px; }
+.catalog-filters { overflow: hidden; border: 1px solid #e8ebf0; border-radius: 10px; background: #fff; }
+.catalog-filters > summary { display: none; padding: 14px 16px; background: var(--site-primary, #1d396b); color: #fff; font-size: 16px; font-weight: 400; list-style: none; cursor: pointer; }
+.catalog-filters > summary::-webkit-details-marker { display: none; }
+.catalog-filters form { padding: 0 20px 20px; }
+.catalog-filters__title { display: flex; align-items: center; gap: 10px; margin: 0 -20px 16px; padding: 14px 20px; background: var(--site-primary, #1d396b); color: #fff; font-size: 18px; font-weight: 400; line-height: 1.4; }
+.catalog-filter-group { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
+.catalog-filter-group legend { margin: 0 0 10px; padding: 0; color: var(--site-title, #222); font-size: 15px; font-weight: 700; }
+.catalog-filter-options { display: flex; flex-direction: column; gap: 4px; }
+.catalog-filter-options--children { margin: 2px 0 4px 26px; padding-left: 10px; border-left: 2px solid #eef0f4; }
+.catalog-filter-option { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; color: var(--site-body, #444); font-size: 16px; line-height: 1.4; cursor: pointer; transition: background .15s; }
+.catalog-filter-option:hover { background: #f3f6fb; }
+.catalog-filter-option input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.catalog-filter-option__box { position: relative; flex: 0 0 18px; width: 18px; height: 18px; border: 1.5px solid #b9c2d0; border-radius: 5px; background: #fff; transition: .15s; }
+.catalog-filter-option input:checked + .catalog-filter-option__box { border-color: var(--site-primary, #1d396b); background: var(--site-primary, #1d396b); }
+.catalog-filter-option input:checked + .catalog-filter-option__box::after { content: ""; position: absolute; left: 5px; top: 1.5px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.catalog-filter-option input:focus-visible + .catalog-filter-option__box { outline: 2px solid #7aa2e0; outline-offset: 2px; }
+.catalog-filter-option__name { flex: 1; min-width: 0; }
+.catalog-filter-option small { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: #eef2f8; color: #5b6778; font-size: 12px; text-align: center; }
+.catalog-filter-option.is-checked { color: var(--site-primary, #1d396b); font-weight: 600; }
+.catalog-filter-option.is-unavailable { opacity: .45; }
+.catalog-filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 16px; border-top: 1px solid #eef0f4; }
+.catalog-filter-actions button { padding: 8px 22px; border: 0; border-radius: 999px; background: var(--site-primary, #1d396b); color: #fff; font: inherit; font-size: 14px; font-weight: 400; cursor: pointer; }
+.catalog-filter-actions button:hover { filter: brightness(1.12); }
+.catalog-filter-actions a { color: #5b6778; font-size: 14px; text-decoration: underline; }
+
+/* Kết quả */
+.catalog-results { min-width: 0; }
+.catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.catalog-toolbar__count { margin: 0; color: #5b6778; font-size: 15px; }
+.catalog-toolbar select { max-width: 100%; padding: 10px 14px; border: 1px solid #e8ebf0; border-radius: 8px; background-color: #f0f2f5; color: var(--site-title, #222); font: inherit; font-size: 14px; cursor: pointer; }
+.catalog-active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; font-size: 14px; }
+.catalog-active__label { color: #5b6778; }
+.catalog-active__chip { padding: 4px 12px; border-radius: 999px; background: #e6eef9; color: var(--site-primary, #1d396b); text-decoration: none; }
+.catalog-active__chip i { margin-left: 4px; font-size: 11px; }
+.catalog-active__clear { color: #e53935; text-decoration: underline; }
+.catalog-empty { padding: 60px 20px; border: 1px dashed #d5dbe5; border-radius: 14px; background: #fff; text-align: center; color: #5b6778; }
+.catalog-empty a { color: var(--site-primary, #1d396b); font-weight: 600; }
+.catalog-pagination { margin-top: 36px; }
+.catalog-pagination .page-numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.catalog-pagination a.page-numbers, .catalog-pagination span.page-numbers { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 14px; border: 1px solid #dfe4ec; border-radius: 999px; background: #fff; color: var(--site-title, #222); font-size: 14px; text-decoration: none; }
+.catalog-pagination .page-numbers.current { border-color: var(--site-primary, #1d396b); background: var(--site-primary, #1d396b); color: #fff; }
+.catalog-pagination a.page-numbers:hover { border-color: var(--site-primary, #1d396b); }
+
+/* Trang tìm kiếm (toàn chiều rộng, lưới 5 cột) */
+.product-search-page { padding: var(--page-gap, 32px) 0 70px; }
+.product-search-page__header { margin: 0 0 24px; padding-bottom: 16px; border-bottom: 1px solid #eef0f4; }
+.product-search-page__header h1 { margin: 0 0 6px; color: var(--site-title, #222); font-size: 32px; font-weight: 600; line-height: 1.25; }
+.product-search-page__header p { margin: 0; color: #5b6778; font-size: 15px; }
+.product-search-page__header strong { color: var(--site-primary, #133f8f); }
+
+@media (max-width: 1100px) { .catalog-page { grid-template-columns: 300px minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .catalog-page { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: var(--page-gap, 20px) 0 50px; }
+  .catalog-sidebar { position: static; }
+  .catalog-filters > summary { display: flex; align-items: center; justify-content: space-between; }
+  .catalog-filters form { padding-top: 16px; }
+  .catalog-filters__title { display: none; }
+}
+@media (max-width: 520px) { .catalog-toolbar { flex-direction: column; align-items: stretch; } }

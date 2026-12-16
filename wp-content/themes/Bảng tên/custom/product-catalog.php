@@ -25,9 +25,16 @@ add_action( 'wp_enqueue_scripts', function() {
 	if ( ! caia_is_product_catalog() ) { return; }
 	$dir = get_stylesheet_directory();
 	$url = get_stylesheet_directory_uri();
-	wp_enqueue_style( 'caia-catalog', $url . '/assets/css/catalog.css', array( 'caia-home' ), filemtime( $dir . '/assets/css/catalog.css' ) );
+	wp_enqueue_style( 'caia-home-products', $url . '/assets/css/home-products.css', array(), filemtime( $dir . '/assets/css/home-products.css' ) );
+	wp_enqueue_style( 'caia-catalog', $url . '/assets/css/catalog.css', array( 'caia-home-products' ), filemtime( $dir . '/assets/css/catalog.css' ) );
 	wp_enqueue_script( 'caia-catalog', $url . '/assets/js/catalog.js', array(), filemtime( $dir . '/assets/js/catalog.js' ), true );
 }, 180 );
+
+/** Chỉ ẩn danh mục mặc định khi nó là "Chưa phân loại" (uncategorized); nếu đã đổi tên thành danh mục thật thì vẫn hiển thị. */
+function caia_catalog_hidden_term_ids() {
+	$default = get_term( absint( get_option( 'default_product_cat' ) ), 'product_cat' );
+	return $default instanceof WP_Term && in_array( $default->slug, array( 'uncategorized', 'chua-phan-loai' ), true ) ? array( $default->term_id ) : array();
+}
 
 function caia_catalog_order_options() {
 	return array(
@@ -238,11 +245,11 @@ function caia_render_catalog_page() {
 	$state = caia_catalog_state();
 	$ordering = WC()->query->get_catalog_ordering_args( $state['orderby'] );
 	$query = new WP_Query( array_merge( array(
-		'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 16,
+		'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 24,
 		'paged' => $state['page'], 'tax_query' => caia_catalog_tax_query( $state ),
 	), $ordering ) );
 	WC()->query->remove_ordering_args();
-	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'exclude' => array( absint( get_option( 'default_product_cat' ) ) ), 'orderby' => 'menu_order' ) );
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'exclude' => caia_catalog_hidden_term_ids(), 'orderby' => 'menu_order' ) );
 	$title = $state['term'] instanceof WP_Term ? $state['term']->name : 'Sản phẩm';
 	?>
 	<div class="catalog-page">
@@ -257,7 +264,7 @@ function caia_render_catalog_page() {
 				</form>
 			</details>
 		</aside>
-		<section class="catalog-results home-products" aria-labelledby="catalog-title">
+		<section class="catalog-results" aria-labelledby="catalog-title">
 			<h1 id="catalog-title" class="screen-reader-text"><?php echo esc_html( $title ); ?></h1>
 			<div class="catalog-toolbar">
 				<p class="catalog-toolbar__count" role="status"><?php echo esc_html( sprintf( '%d sản phẩm', $query->found_posts ) ); ?></p>
@@ -270,8 +277,8 @@ function caia_render_catalog_page() {
 			</div>
 			<?php caia_catalog_active_filters( $state ); ?>
 			<?php if ( $query->have_posts() ) : ?>
-				<div class="catalog-grid">
-					<?php foreach ( $query->posts as $post ) { caia_render_product_card( wc_get_product( $post->ID ), $state['term'], 'h2' ); } ?>
+				<div class="product-grid">
+					<?php foreach ( $query->posts as $post ) { caia_render_home_product_tile( wc_get_product( $post->ID ), null ); } ?>
 				</div>
 				<?php
 				$pagination = paginate_links( array(

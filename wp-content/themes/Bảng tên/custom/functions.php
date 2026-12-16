@@ -105,6 +105,52 @@ function caia_render_page_banner( $title, $image_id = 0 ) {
 	<?php
 }
 
+/** Breadcrumb nhiều cấp: $trail là mảng [ [nhãn, url|''], ... ], mục cuối là trang hiện tại. */
+function caia_render_breadcrumb( $trail ) {
+	?>
+	<nav class="breadcrumb" aria-label="Breadcrumb">
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Trang chủ"><?php echo caia_home_icon_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<?php foreach ( $trail as $i => $crumb ) :
+			$is_last = $i === count( $trail ) - 1; ?>
+			<span class="label" aria-hidden="true">»</span>
+			<?php if ( ! $is_last && ! empty( $crumb[1] ) ) : ?>
+				<a class="breadcrumb-link" href="<?php echo esc_url( $crumb[1] ); ?>"><?php echo esc_html( $crumb[0] ); ?></a>
+			<?php else : ?>
+				<span class="breadcrumb-current"<?php echo $is_last ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $crumb[0] ); ?></span>
+			<?php endif; ?>
+		<?php endforeach; ?>
+	</nav>
+	<?php
+}
+
+/** Trang Tin tức (template page-blog.php) hoặc trang bài viết mặc định. */
+function caia_blog_page_url() {
+	$pages = get_posts( array( 'post_type' => 'page', 'meta_key' => '_wp_page_template', 'meta_value' => 'page-blog.php', 'numberposts' => 1, 'fields' => 'ids' ) );
+	if ( $pages ) {
+		return array( get_the_title( $pages[0] ), get_permalink( $pages[0] ) );
+	}
+	$posts_page = (int) get_option( 'page_for_posts' );
+	return $posts_page ? array( get_the_title( $posts_page ), get_permalink( $posts_page ) ) : array( 'Tin tức', '' );
+}
+
+// Breadcrumb ở chi tiết tin tức và chi tiết sản phẩm: khoảng cách từ header tới nội dung luôn bằng các trang khác.
+add_action( 'genesis_after_header', function() {
+	if ( is_singular( 'product' ) ) {
+		$trail = array();
+		$shop  = function_exists( 'wc_get_page_id' ) ? wc_get_page_id( 'shop' ) : 0;
+		$trail[] = array( 'Sản phẩm', $shop > 0 ? get_permalink( $shop ) : '' );
+		$terms = wc_get_product_terms( get_the_ID(), 'product_cat', array( 'orderby' => 'parent' ) );
+		if ( $terms && ! is_wp_error( $terms ) ) {
+			$link = get_term_link( $terms[0] );
+			$trail[] = array( $terms[0]->name, is_wp_error( $link ) ? '' : $link );
+		}
+		$trail[] = array( get_the_title(), '' );
+		caia_render_breadcrumb( $trail );
+	} elseif ( is_singular( 'post' ) ) {
+		caia_render_breadcrumb( array( caia_blog_page_url(), array( get_the_title(), '' ) ) );
+	}
+}, 5 );
+
 add_action( 'wp_enqueue_scripts', 'caia_enqueue_scroll_reveal_assets', 140 );
 /**
  * Load subtle scroll reveal effects across the public website.
@@ -300,6 +346,7 @@ add_action( 'wp_enqueue_scripts', 'caia_enqueue_header_assets', 160 );
 function caia_enqueue_header_assets() {
 	$path = get_stylesheet_directory() . '/assets/js/header.js';
 	wp_enqueue_script( 'caia-header', get_stylesheet_directory_uri() . '/assets/js/header.js', array(), filemtime( $path ), true );
+	wp_localize_script( 'caia-header', 'caiaHeader', array( 'searchUrl' => home_url( '/' ) ) );
 }
 
 // Measure the real header height as soon as it is parsed, so the first paint does not
@@ -659,3 +706,20 @@ add_filter( 'site_icon_meta_tags', function () {
 add_filter( 'get_site_icon_url', function () {
 	return get_stylesheet_directory_uri() . '/images/favicon-512.png';
 } );
+
+// Card sản phẩm + section "Sản phẩm theo danh mục" trang chủ (CSS dùng chung với danh mục, tìm kiếm, sản phẩm).
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_page_template( 'page-trangchu.php' ) ) {
+		return;
+	}
+	$dir = get_stylesheet_directory();
+	$url = get_stylesheet_directory_uri();
+	wp_enqueue_style( 'caia-home-products', $url . '/assets/css/home-products.css', array(), filemtime( $dir . '/assets/css/home-products.css' ) );
+}, 130 );
+
+// Chi tiết tin tức / sản phẩm đã có breadcrumb riêng ở trên: tránh hiện trùng breadcrumb của Genesis.
+add_action( 'wp', function() {
+	if ( is_singular( array( 'post', 'product' ) ) ) {
+		remove_action( 'genesis_after_header', 'genesis_do_breadcrumbs', 5 );
+	}
+}, 30 );

@@ -1708,10 +1708,10 @@ body.admin-bar.has-header-menusub .breadcrumb {
   height: 20px !important;
   object-fit: contain;
 }
-.header-hotline p {
+/* .header-hotline p {
   color: inherit;
   font: inherit;
-}
+} */
 .header-hotline:focus-visible {
   outline: none;
 }
@@ -2058,7 +2058,7 @@ body.caia-news-page .content {
 .single-side-title {
   padding: 14px 20px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
 }
 .single-cats-list,
@@ -2161,7 +2161,6 @@ body.caia-news-page .content {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
-  text-transform: uppercase;
 }
 .contact-card__title {
   margin: 0 0 28px;
@@ -2169,7 +2168,6 @@ body.caia-news-page .content {
   font-size: 24px;
   font-weight: 600;
   line-height: 1.35;
-  text-transform: uppercase;
 }
 .contact-card__list {
   display: grid;
@@ -2216,14 +2214,20 @@ body.caia-news-page .content {
   margin-bottom: 0;
 }
 .contact-page__map-frame {
+  position: relative;
   width: 100vw;
+  height: 500px;
   margin-left: calc(50% - 50vw);
+  overflow: hidden;
   line-height: 0;
 }
 .contact-page__map-frame iframe {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: 500px;
+  height: 100%;
+  max-width: none;
   border: 0;
 }
 .contact-page__map h2 {
@@ -2580,10 +2584,13 @@ body.caia-news-page .content {
     grid-column: 1 / -1;
   }
   .contact-card__form {
-    padding: 30px 20px 20px;
+    padding: 30px 0px 20px;
   }
 }
 @media (max-width: 767px) {
+  :is(.news-page, .home-news) .home-news__excerpt {
+    font-size: 15px;
+}
   .header-menusub-widget-area,
   .header-menusub-widget-area .wrap {
     height: 78px;
@@ -3486,7 +3493,7 @@ body.caia-news-page .content {
 .home-reviews__eyebrow,
 .home-news__eyebrow {
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   text-transform: none;
 }
 .home-process__title,
@@ -3569,3 +3576,213 @@ body.caia-news-page .content {
 .about-values__media { min-height: 400px; box-shadow: 0 10px 34px rgba(29, 57, 107, 0.16); }
 .about-values__placeholder { min-height: 400px; }
 @media (max-width: 1000px) { .about-values__card, .about-values__media, .about-values__placeholder { min-height: 0; } .about-values__media { min-height: 260px; } }
+
+/* Ảnh Sứ mệnh / Tầm nhìn cao cố định 400px; ảnh Giá trị cốt lõi 460px */
+.about-row__media { height: 350px; }
+.about-row__media img, .about-row__placeholder { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.about-values__card, .about-values__media, .about-values__placeholder { min-height: 460px; }
+.about-values__media { height: 500px; }
+@media (max-width: 1000px) {
+  .about-row__media { height: 400px; }
+  .about-values__card { min-height: 0; }
+  .about-values__media, .about-values__placeholder { min-height: 0; height: 460px; }
+}
+
+/* Decor 1: giới thiệu, sát lề phải màn hình */
+.about-intro { position: relative; }
+.about-intro::before {
+  content: ""; position: absolute; top: 40px; right: calc(50% - 50vw); z-index: 0;
+  width: 160px; height: 452px; pointer-events: none;
+  background: url("images/decor-img1.png") no-repeat right top / contain;
+}
+.about-intro > .wrap { position: relative; z-index: 1; }
+@media (max-width: 1000px) { .about-intro::before { display: none; } }
+
+/* Menu Danh mục sản phẩm: mở khi hover, rộng đúng bằng nút xanh lá, viền nhẹ giữa các mục (mục cuối không viền) */
+.site-header .widget_product_categories .product-categories { width: 100%; min-width: 0; max-width: none; padding: 0; border-top: 0; border-radius: 0 0 8px 8px; box-sizing: border-box; }
+.site-header .product-categories > li { border-bottom: 1px solid #edf0f4; }
+.site-header .product-categories > li:last-child { border-bottom: 0; }
+.site-header .product-categories a { padding: 9px 22px; font-size: 15px; line-height: 1.4; }
+.site-header .product-categories .children { padding-left: 14px; }
+.site-header .product-categories .children li { border-bottom: 0; }
+.site-header .product-categories .children a { font-size: 14px; }
+
+/* Mobile: bỏ thanh menu xanh dưới header; nút toggle mở panel (tìm kiếm + danh mục + menu) */
+.mobile-nav-toggle, .mobile-nav-panel { display: none; }
+@media (max-width: 767px) {
+  .site-header { display: none !important; }
+  :root { --header-bottom-height: 0px; }
+  .header-menusub-widget-area .header-hotline { padding-inline: 10px; font-size: 13px; }
+
+  .mobile-nav-toggle { position: relative; display: flex; flex: 0 0 42px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 42px; height: 42px; margin-left: auto; padding: 0; border: 0; border-radius: 8px; background: var(--site-primary); cursor: pointer; }
+  .mobile-nav-toggle span { display: block; width: 20px; height: 2px; border-radius: 2px; background: #fff; transition: transform .2s, opacity .2s; }
+  .mobile-nav-toggle.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .mobile-nav-toggle.is-open span:nth-child(2) { opacity: 0; }
+  .mobile-nav-toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-nav-panel { position: fixed; top: 78px; right: 0; left: 0; z-index: 9; display: block; max-height: calc(100vh - 78px); overflow-y: auto; padding: 16px; background: #fff; box-shadow: 0 12px 24px rgba(0, 0, 0, .15); }
+  body.admin-bar .mobile-nav-panel { top: 124px; max-height: calc(100vh - 124px); }
+  .mobile-nav-panel[hidden] { display: none; }
+  .mobile-nav-panel__search { display: flex; margin: 0 0 12px; overflow: hidden; border: 1px solid #e8ebf0; border-radius: 8px; background: #f4f4f4; }
+  .mobile-nav-panel__search input[type="search"] { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 15px; box-shadow: none; }
+  .mobile-nav-panel__search button { flex: 0 0 48px; border: 0; background: var(--site-accent); color: #fff; font-size: 16px; cursor: pointer; }
+  .mobile-nav-panel ul { margin: 0; padding: 0; list-style: none; }
+  .mobile-nav-panel li { margin: 0; border-bottom: 1px solid #edf0f4; }
+  .mobile-nav-panel li:last-child { border-bottom: 0; }
+  .mobile-nav-panel a { display: block; padding: 12px 6px; color: var(--site-title); font-size: 16px; line-height: 1.4; text-decoration: none; }
+  .mobile-nav-panel a:hover { color: var(--site-primary); }
+  .mobile-nav-panel ul ul { padding-left: 14px; }
+  .mobile-nav-panel ul ul a { font-size: 15px; }
+  .mobile-nav-panel__cats { margin: 0 0 4px; border-bottom: 1px solid #edf0f4; }
+  .mobile-nav-panel__cats > summary { display: flex; align-items: center; justify-content: space-between; padding: 12px 6px; color: var(--site-accent); font-size: 16px; font-weight: 600; list-style: none; cursor: pointer; }
+  .mobile-nav-panel__cats > summary::-webkit-details-marker { display: none; }
+  .mobile-nav-panel__cats > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+  .mobile-nav-panel__cats[open] > summary::after { transform: rotate(-135deg); }
+  .mobile-nav-panel__cats .mobile-nav-panel__list { padding: 0 0 8px 10px; }
+  .mobile-nav-panel__cats li { border-bottom: 0; }
+  .mobile-nav-panel__menu > li > a { font-weight: 500; }
+}
+
+/* Mobile: panel menu nền xanh chữ trắng, cao hết màn hình; chữ nội dung 15px đồng bộ */
+@media (max-width: 767px) {
+  .mobile-nav-panel { height: calc(100vh - 78px); height: calc(100dvh - 78px); max-height: none; background: var(--site-primary); color: #fff; box-shadow: none; }
+  body.admin-bar .mobile-nav-panel { height: calc(100vh - 124px); height: calc(100dvh - 124px); max-height: none; }
+  .mobile-nav-panel li { border-bottom-color: rgba(255, 255, 255, .18); }
+  .mobile-nav-panel a { color: #fff; font-size: 15px; }
+  .mobile-nav-panel a:hover { color: #fff; opacity: .8; }
+  .mobile-nav-panel__search { border-color: transparent; background: #fff; }
+  .mobile-nav-panel__cats { border-bottom-color: rgba(255, 255, 255, .18); }
+  .mobile-nav-panel__cats > summary { color: #fff; }
+  .mobile-nav-panel__lang { margin: 0 0 12px; }
+  .about-row__title {
+    font-size: 24px;
+}
+  .mobile-nav-panel__lang .widget, .mobile-nav-panel__lang .widget-wrap { position: static; width: auto; height: auto; margin: 0; padding: 0; }
+  .mobile-nav-panel__lang .gt_float_switcher { position: static; display: inline-block; width: auto; box-shadow: none; }
+  .mobile-nav-panel__lang .gt_float_switcher .gt_options { position: static; margin-top: 6px; box-shadow: none; }
+
+  :root { --site-body-size: 15px; }
+  body, p, li, td, th { font-size: 15px; }
+  .about-intro__text p, .about-row__text, .about-row__text p, .about-row__text li, .about-values__intro p, .about-values__card-text, .about-values__card-text p, .about-values__card-text li,
+  .single-blog-content, .single-blog-content :is(p, li), .product-accordion__body, .product-accordion__body :is(p, li),
+  .woocommerce-product-details__short-description, .woocommerce-product-details__short-description li,
+  .product-detail__categories, .product-detail__price, .product-contact__button, .product-support__hours, .product-support__item strong,
+  .catalog-filter-option, .catalog-toolbar__count { font-size: 15px; }
+}
+
+/* Mobile trang chủ: tin tức dạng slide vuốt ngang, bỏ số thứ tự mặc định ở Quy trình */
+.home-process__steps, .home-process__step { list-style: none; }
+.home-process__step::marker { content: none; }
+@media (max-width: 767px) {
+  .home-news__grid { display: flex; gap: 14px; margin-right: -20px; padding-right: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .home-news__grid::-webkit-scrollbar { display: none; }
+  .home-news__grid > * { flex: 0 0 78%; min-width: 0; scroll-snap-align: start; }
+}
+
+/* Mobile: số liệu và logo đối tác gọn hơn */
+@media (max-width: 767px) {
+  .home-counters { padding: 24px 0 16px; }
+  .home-counters__grid { gap: 18px 12px; }
+  .home-counters__icon { width: 58px; height: 58px; margin-bottom: 8px; }
+  .home-counters__icon img { width: 30px; height: 30px; }
+  .home-counters__number { font-size: 22px; }
+  .home-counters__label { margin-top: 2px; font-size: 15px; }
+
+  .home-partners__page { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; }
+  .home-partners__item { height: 64px; }
+  .home-partners__item img { max-height: 70px; }
+  .home-partners__bars { margin-top: 18px; }
+
+}
+
+/* Rà soát mobile: lề 16px đồng nhất, breadcrumb sát header, form liên hệ, bản đồ */
+@media (max-width: 1024px) {
+  .single-blog-wrap, .news-page > .wrap { width: calc(100% - 32px); }
+}
+@media (max-width: 767px) {
+  body .breadcrumb, body.has-header-menusub .breadcrumb, body.admin-bar.has-header-menusub .breadcrumb { margin-top: 0; }
+  .contact-form .ff-t-container { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .contact-form .ff-t-container .ff-t-cell { width: 100% !important; max-width: none !important; flex: none !important; }
+}
+
+/* Bản đồ mobile: khung tràn hai mép, iframe luôn phủ kín khung. */
+@media (max-width: 767px) {
+  .contact-page { padding-bottom: 0; }
+  .contact-page__layout { padding-bottom: 0; margin-bottom: 0; }
+  .contact-page__map { width: 100%; min-width: 0; margin-bottom: 0; }
+  .contact-page__map-frame { height: 420px; }
+}
+
+/* Mobile: chữ trên mọi nút đồng bộ 15px */
+@media (max-width: 767px) {
+  button, input[type="submit"], .button, .readmore, .ff-btn-submit, .header-hotline,
+  [class*="__button"], [class*="__more"], [class*="-button"]:not([class*="button-icon"]), .catalog-filter-actions a { font-size: 15px !important; }
+  [class*="button-icon"], .home-products__more i { font-size: 12px !important; }
+}
+
+/* Trang Về chúng tôi (mobile): lề 2 bên đồng bộ 16px giữa các section, padding section gọn hơn */
+@media (max-width: 1024px) {
+  .about-intro > .wrap, .about-values > .wrap { width: 100%; }
+}
+@media (max-width: 767px) {
+  .about-intro { padding: 8px 0 32px; }
+  .about-intro__header { margin-bottom: 20px; }
+  .about-rows { padding: 32px 0; }
+  .about-row { gap: 16px; margin-bottom: 28px; }
+  .about-values { padding: 32px 0; }
+  .about-values__title { margin-bottom: 14px; }
+  .about-values__intro { margin-bottom: 20px; }
+  .about-values__grid { gap: 16px; }
+  .about-values__card { padding: 22px 18px; }
+}
+
+/* Mobile: rà soát cỡ chữ nội dung về 15px đồng bộ (chân trang, form, bộ lọc, phân trang, menu...) */
+@media (max-width: 767px) {
+  input, label, select, textarea, .fluentform .ff-el-form-control, .fluentform .ff-el-input--label label,
+  .pagination, .pagination a, .news-page__pagination .page-numbers, .catalog-pagination .page-numbers,
+  .news-page .news-page__category, :is(.news-page, .home-news) .home-news__excerpt,
+  .single-cats-list a, .single-related-body h3 a, .contact-card__eyebrow, .contact-card__item, .contact-card__item a,
+  .before_footer, .before_footer :is(p, li, a, span, address), .site-footer, .site-footer :is(p, li, span, a, a:visited, address, strong),
+  .home-process__eyebrow, .home-partners__eyebrow, .home-reviews__eyebrow, .home-news__eyebrow, .about-intro__eyebrow,
+  .home-process__intro, .home-reviews__quote, .home-reviews__name, .home-reviews__detail,
+  .mobile-nav-panel a, .mobile-nav-panel__cats > summary, .mobile-nav-panel__search input,
+  .catalog-filters > summary, .catalog-filter-option, .catalog-filter-option__name, .catalog-filter-group legend,
+  .catalog-toolbar select, .catalog-toolbar__count, .catalog-active,
+  .product-detail__categories, .product-detail__price-label, .product-support__item, .product-support__item strong, .product-support__hours, .product-support__hours-title,
+  .product-section__eyebrow, .product-accordion__body, .product-accordion__body :is(p, li) { font-size: 15px !important; }
+
+  .product-accordion__title, .catalog-filters__title, .single-side-title, .product-support__title { font-size: 16px !important; }
+}
+
+/* Breadcrumb đa cấp (chi tiết tin, chi tiết sản phẩm) + khoảng cách từ breadcrumb tới nội dung luôn 32px (PC) / 20px (mobile) */
+.breadcrumb { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.breadcrumb .label { margin: 0 4px; }
+.breadcrumb a.breadcrumb-link { color: var(--site-body); font-size: 14px; text-decoration: none; }
+.breadcrumb a.breadcrumb-link:hover { color: var(--site-primary); }
+.breadcrumb .breadcrumb-current { color: var(--site-accent); }
+.single-blog-page { padding-top: 32px; }
+@media (max-width: 767px) { .single-blog-page { padding-top: 20px; } }
+
+/* Khoảng cách breadcrumb -> nội dung đồng bộ mọi trang: 32px (PC) / 20px (mobile) */
+:root { --page-gap: 32px; }
+@media (max-width: 767px) { :root { --page-gap: 20px; } }
+.about-intro, .news-page, .contact-page, .product-search-page, .catalog-page { padding-top: var(--page-gap); }
+.single-blog-page, body.single-product .product-overview { padding-top: var(--page-gap); }
+
+/* Trang chủ: bớt khoảng trắng thừa trước chân trang */
+.home .site-inner, body.has-header-menusub.home .site-inner { padding-bottom: 0; }
+.home-news { padding-bottom: 40px; }
+@media (max-width: 767px) { .home-news { padding: 32px 0 40px; }
+.before_footer .footer-company {
+    font-size: 18px !important;
+} }
+
+/* Quy trình (mobile/tablet): cột số cố định bề rộng để chữ các bước thẳng hàng nhau */
+@media (max-width: 900px) {
+  .home-process__body { gap: 14px; }
+  .home-process__num { flex: 0 0 56px; width: 56px; font-size: 64px; text-align: center; }
+  .home-process__body > :last-child { flex: 1; min-width: 0; }
+}
+
+/* Icon mạng xã hội chân trang: Zalo sáng hơn */
+.before_footer .footer-social a[aria-label="Zalo"] img { filter: brightness(1.18) saturate(1.1); }

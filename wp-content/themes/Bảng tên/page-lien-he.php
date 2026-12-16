@@ -119,9 +119,10 @@ function caia_render_contact_page() {
 				<section class="contact-page__map">
 					<?php if ( $map_url ) : ?>
 						<div class="contact-page__map-frame">
-							<iframe src="<?php echo $map_url; ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="<?php echo esc_attr( $map_title ? $map_title : 'Bản đồ' ); ?>"></iframe>
+							<iframe src="<?php echo $map_url; ?>" width="1280" height="500" style="width:100%;height:100%;border:0" loading="eager" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="<?php echo esc_attr( $map_title ? $map_title : 'Bản đồ' ); ?>"></iframe>
 						</div>
 					<?php endif; ?>
+					<script>(function(){var f=document.querySelector('.contact-page__map-frame iframe');if(!f)return;var w=f.offsetWidth,t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){if(Math.abs(f.offsetWidth-w)>40){w=f.offsetWidth;f.src=f.src;}},300);});})();</script>
 				</section>
 				<?php endif; ?>
 				<?php

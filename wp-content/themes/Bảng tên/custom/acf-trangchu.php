@@ -85,7 +85,7 @@ function caia_register_home_page_fields() {
 					'key' => 'field_caia_home_product_sections', 'name' => 'home_product_sections',
 					'label' => 'Các danh mục hiển thị', 'type' => 'repeater', 'layout' => 'block',
 					'button_label' => 'Thêm danh mục', 'collapsed' => 'field_caia_home_product_category',
-					'instructions' => 'Mỗi hàng tạo một section, hiển thị ngay sau Danh mục sản phẩm. Kéo thả để đổi thứ tự. Tab ngoài website tự lấy các danh mục con trực tiếp; nếu không có danh mục con, hiển thị sản phẩm của danh mục đã chọn. Tab và section chưa có sản phẩm sẽ tự ẩn, tự hiện lại khi có sản phẩm.',
+					'instructions' => 'Mỗi hàng tạo một section, hiển thị ngay sau Danh mục sản phẩm. Kéo thả để đổi thứ tự. Tự hiển thị 8 sản phẩm mới nhất của danh mục (4 cột × 2 hàng); nút Xem tất cả dẫn tới trang danh mục. Section chưa có sản phẩm sẽ tự ẩn.',
 					'sub_fields' => array(
 						array(
 							'key' => 'field_caia_home_product_category', 'name' => 'category',
@@ -94,14 +94,9 @@ function caia_register_home_page_fields() {
 							'add_term' => 0, 'save_terms' => 0, 'load_terms' => 0,
 						),
 						array(
-							'key' => 'field_caia_home_product_heading', 'name' => 'heading',
-							'label' => 'Tiêu đề section', 'type' => 'text',
-							'instructions' => 'Để trống để dùng tên danh mục.',
-						),
-						array(
-							'key' => 'field_caia_home_product_count', 'name' => 'count',
-							'label' => 'Số sản phẩm mỗi tab', 'type' => 'number',
-							'default_value' => 4, 'min' => 1, 'max' => 24, 'step' => 1,
+							'key' => 'field_caia_home_product_banner', 'name' => 'banner_image',
+							'label' => 'Ảnh banner bên phải', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium',
+							'instructions' => 'Ảnh dọc, khoảng 640 × 840px. Để trống để dùng ảnh đại diện của danh mục.',
 						),
 					),
 				),
@@ -387,76 +382,89 @@ function caia_render_home_product_sections( $page_id ) {
 		if ( ! $parent instanceof WP_Term ) {
 			continue;
 		}
-		$children = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $parent->term_id, 'hide_empty' => false, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
-		$terms = ! is_wp_error( $children ) && $children ? $children : array( $parent );
-		$limit = max( 1, min( 24, absint( $section['count'] ?? 0 ) ?: 4 ) );
-		$product_args = array( 'status' => 'publish', 'visibility' => 'catalog', 'limit' => $limit, 'orderby' => 'date', 'order' => 'DESC' );
-		if ( get_option( 'woocommerce_hide_out_of_stock_items' ) === 'yes' ) {
-			$product_args['stock_status'] = array( 'instock', 'onbackorder' );
-		}
-		$tabs = array();
-		foreach ( $terms as $term ) {
-			$url = get_term_link( $term );
-			if ( ! is_wp_error( $url ) ) {
-				$products = wc_get_products( array_merge( $product_args, array( 'category' => array( $term->slug ) ) ) );
-				if ( $products ) {
-					$tabs[] = array( 'term' => $term, 'url' => $url, 'products' => $products );
-				}
-			}
-		}
-		$has_child_tabs = ! empty( $tabs ) && $tabs[0]['term']->term_id !== $parent->term_id;
-		// Keep products assigned directly to the parent when its child categories are empty.
-		if ( ! $tabs && ! is_wp_error( $children ) && $children ) {
-			$url = get_term_link( $parent );
-			$products = wc_get_products( array_merge( $product_args, array( 'category' => array( $parent->slug ) ) ) );
-			if ( ! is_wp_error( $url ) && $products ) {
-				$tabs[] = array( 'term' => $parent, 'url' => $url, 'products' => $products );
-			}
-		}
-		if ( ! $tabs ) {
+		$url = get_term_link( $parent );
+		if ( is_wp_error( $url ) ) {
 			continue;
 		}
-		$heading = trim( (string) ( $section['heading'] ?? '' ) ) ?: $parent->name;
-		$prefix = 'home-products-' . absint( $page_id ) . '-' . absint( $index );
+		$limit = 8;
+		$args  = array( 'status' => 'publish', 'visibility' => 'catalog', 'limit' => $limit, 'orderby' => 'date', 'order' => 'DESC', 'category' => array( $parent->slug ) );
+		if ( get_option( 'woocommerce_hide_out_of_stock_items' ) === 'yes' ) {
+			$args['stock_status'] = array( 'instock', 'onbackorder' );
+		}
+		$products = wc_get_products( $args );
+		if ( ! $products ) {
+			continue;
+		}
+		$heading      = $parent->name;
+				$banner_btn   = 'Xem tất cả';
+		$banner_id    = absint( $section['banner_image'] ?? 0 );
+		if ( ! $banner_id ) {
+			$banner_id = absint( get_term_meta( $parent->term_id, 'thumbnail_id', true ) );
+		}
+				$prefix    = 'home-products-' . absint( $page_id ) . '-' . absint( $index );
 		?>
-		<section class="home-products" aria-labelledby="<?php echo esc_attr( $prefix . '-heading' ); ?>">
+		<section class="home-products<?php echo $index % 2 ? ' is-reverse' : ''; ?>" aria-labelledby="<?php echo esc_attr( $prefix . '-heading' ); ?>">
+			<?php $decor = get_stylesheet_directory_uri() . '/images/'; ?>
+			<span class="home-products__decor home-products__decor--1" aria-hidden="true"><img src="<?php echo esc_url( $decor . 'banner-decor1.png' ); ?>" alt="" loading="lazy"></span>
+			<span class="home-products__decor home-products__decor--2" aria-hidden="true"><img src="<?php echo esc_url( $decor . 'hero-decor1.svg' ); ?>" alt="" loading="lazy"></span>
+			<span class="home-products__decor home-products__decor--3" aria-hidden="true"><img src="<?php echo esc_url( $decor . 'banner-decor1.png' ); ?>" alt="" loading="lazy"></span>
+			<span class="home-products__decor home-products__decor--4" aria-hidden="true"><img src="<?php echo esc_url( $decor . 'hero-decor1.svg' ); ?>" alt="" loading="lazy"></span>
 			<div class="wrap">
 				<header class="home-products__header">
 					<h2 class="home-products__heading" id="<?php echo esc_attr( $prefix . '-heading' ); ?>"><?php echo esc_html( $heading ); ?></h2>
-					<a class="home-products__button" href="<?php echo esc_url( $tabs[0]['url'] ); ?>" aria-label="<?php echo esc_attr( 'Xem tất cả sản phẩm trong ' . $tabs[0]['term']->name ); ?>">Xem tất cả<i class="fa-solid fa-arrow-right home-products__button-icon" aria-hidden="true"></i></a>
+					<a class="home-products__more" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $banner_btn ); ?><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
 				</header>
-				<?php if ( $has_child_tabs ) : ?>
-					<div class="home-products__tabs" role="tablist" aria-label="<?php echo esc_attr( 'Danh mục con của ' . $parent->name ); ?>">
-						<?php foreach ( $tabs as $tab_index => $tab ) : ?>
-							<button type="button" class="home-products__tab<?php echo $tab_index === 0 ? ' is-active' : ''; ?>" role="tab" id="<?php echo esc_attr( $prefix . '-tab-' . $tab['term']->term_id ); ?>" aria-controls="<?php echo esc_attr( $prefix . '-panel-' . $tab['term']->term_id ); ?>" aria-selected="<?php echo $tab_index === 0 ? 'true' : 'false'; ?>" tabindex="<?php echo $tab_index === 0 ? '0' : '-1'; ?>" data-category-url="<?php echo esc_url( $tab['url'] ); ?>" data-category-name="<?php echo esc_attr( $tab['term']->name ); ?>"><?php echo esc_html( $tab['term']->name ); ?></button>
-						<?php endforeach; ?>
+				<div class="home-products__layout">
+					<div class="home-products__slider">
+						<div class="product-grid">
+							<?php foreach ( $products as $product ) : ?>
+								<?php caia_render_home_product_tile( $product, $parent ); ?>
+							<?php endforeach; ?>
+							<?php for ( $i = count( $products ); $i < 8; $i++ ) : // Ô trống giữ đủ 2 hàng để banner luôn cao bằng 2 hàng. ?>
+								<div class="home-products__card is-placeholder" aria-hidden="true"><span class="home-products__image-link"></span><div class="home-products__body"><span class="home-products__title">&nbsp;</span><span class="home-products__contact">&nbsp;</span></div></div>
+							<?php endfor; ?>
+						</div>
 					</div>
-				<?php endif; ?>
-				<?php foreach ( $tabs as $tab_index => $tab ) :
-					$term = $tab['term'];
-					$products = $tab['products'];
-					?>
-					<div class="home-products__panel" id="<?php echo esc_attr( $prefix . '-panel-' . $term->term_id ); ?>"<?php if ( $has_child_tabs ) : ?> role="tabpanel" aria-labelledby="<?php echo esc_attr( $prefix . '-tab-' . $term->term_id ); ?>" tabindex="0"<?php endif; ?><?php echo $tab_index === 0 ? '' : ' hidden'; ?>>
-							<?php $is_slider = count( $products ) > 4; ?>
-							<div class="home-products__slider<?php echo $is_slider ? ' is-slider' : ''; ?>">
-								<?php if ( $is_slider ) : ?>
-									<button type="button" class="home-products__arrow home-products__arrow--prev" aria-label="Sản phẩm trước" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-								<?php endif; ?>
-								<div class="home-products__grid">
-									<?php foreach ( $products as $product ) : ?>
-										<?php caia_render_product_card( $product, $term ); ?>
-									<?php endforeach; ?>
-								</div>
-								<?php if ( $is_slider ) : ?>
-									<button type="button" class="home-products__arrow home-products__arrow--next" aria-label="Sản phẩm sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-								<?php endif; ?>
-							</div>
-					</div>
-				<?php endforeach; ?>
+					<a class="home-products__promo" href="<?php echo esc_url( $url ); ?>">
+						<?php if ( $banner_id && wp_attachment_is_image( $banner_id ) ) : ?>
+							<?php echo wp_get_attachment_image( $banner_id, 'large', false, array( 'class' => 'home-products__promo-image', 'loading' => 'lazy', 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php endif; ?>
+						<span class="home-products__promo-body">
+							<span class="home-products__button"><?php echo esc_html( $banner_btn ); ?><i class="fa-solid fa-arrow-right home-products__button-icon" aria-hidden="true"></i></span>
+						</span>
+					</a>
+				</div>
 			</div>
 		</section>
 		<?php
 	}
+}
+
+/** Ô sản phẩm trang chủ: ảnh vuông, nhãn danh mục con, tên sản phẩm. */
+function caia_render_home_product_tile( $product, $parent ) {
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+	$label = '';
+	$terms = $parent instanceof WP_Term ? get_the_terms( $product->get_id(), 'product_cat' ) : false;
+	if ( $terms && ! is_wp_error( $terms ) ) {
+		foreach ( $terms as $t ) {
+			if ( (int) $t->term_id !== (int) $parent->term_id && term_is_ancestor_of( $parent->term_id, $t->term_id, 'product_cat' ) ) {
+				$label = $t->name;
+				break;
+			}
+		}
+	}
+	?>
+	<article class="home-products__card">
+		<a class="home-products__image-link" href="<?php echo esc_url( $product->get_permalink() ); ?>" aria-label="<?php echo esc_attr( $product->get_name() ); ?>"><?php echo $product->get_image( 'medium', array( 'class' => 'home-products__image', 'loading' => 'lazy' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+		<div class="home-products__body">
+			<?php if ( $label !== '' ) : ?><span class="home-products__pill"><?php echo esc_html( $label ); ?></span><?php endif; ?>
+			<h3 class="home-products__title"><a href="<?php echo esc_url( $product->get_permalink() ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
+			<span class="home-products__contact">Liên hệ</span>
+		</div>
+	</article>
+	<?php
 }
 
 /** Đánh giá khách hàng: 3 cột thẻ trắng trên nền xanh, chạy xen kẽ lên / xuống. */
