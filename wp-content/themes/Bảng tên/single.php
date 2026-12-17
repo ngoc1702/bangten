@@ -44,14 +44,24 @@ if (!function_exists('thanh_hung_get_related_posts')) {
     {
         $exclude = array($post_id);
         $related = array();
+        $excluded_categories = array();
+        $policy_category = get_category_by_slug('chinh-sach');
+        if ($policy_category) {
+            $excluded_categories[] = (int) $policy_category->term_id;
+            $policy_children = get_term_children($policy_category->term_id, 'category');
+            if (!is_wp_error($policy_children)) {
+                $excluded_categories = array_merge($excluded_categories, array_map('intval', $policy_children));
+            }
+        }
 
-        $category_ids = wp_get_post_categories($post_id);
+        $category_ids = array_diff(wp_get_post_categories($post_id), $excluded_categories);
         if ($category_ids) {
             $same = get_posts(array(
                 'post_type' => 'post',
                 'post_status' => 'publish',
                 'posts_per_page' => $limit,
                 'category__in' => $category_ids,
+                'category__not_in' => $excluded_categories,
                 'post__not_in' => $exclude,
                 'ignore_sticky_posts' => true,
                 'no_found_rows' => true,
@@ -67,6 +77,7 @@ if (!function_exists('thanh_hung_get_related_posts')) {
                 'post_type' => 'post',
                 'post_status' => 'publish',
                 'posts_per_page' => $limit - count($related),
+                'category__not_in' => $excluded_categories,
                 'post__not_in' => $exclude,
                 'ignore_sticky_posts' => true,
                 'no_found_rows' => true,

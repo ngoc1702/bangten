@@ -3771,7 +3771,7 @@ body.caia-news-page .content {
 
 /* Trang chủ: bớt khoảng trắng thừa trước chân trang */
 .home .site-inner, body.has-header-menusub.home .site-inner { padding-bottom: 0; }
-.home-news { padding-bottom: 40px; }
+.home-news { padding-bottom: 60px; }
 @media (max-width: 767px) { .home-news { padding: 32px 0 40px; }
 .before_footer .footer-company {
     font-size: 18px !important;
