@@ -4,13 +4,14 @@
 add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption' ) );
 
 // Thêm ACF Trang chủ Configuration
+include('performance.php');
 include('section-order.php');
 include('acf-trangchu.php');
 include('acf-lien-he.php');
 include('fluent-contact-form.php');
 include('acf-ve-chung-toi.php');
 include('acf-tin-tuc.php');
-include('acf-san-pham.php');
+if ( file_exists( __DIR__ . '/acf-san-pham.php' ) ) { include __DIR__ . '/acf-san-pham.php'; }
 include('product-page.php');
 include('product-category-page.php');
 include('product-catalog.php');
@@ -31,7 +32,9 @@ function caia_enqueue_site_scripts() {
 		$deps[] = 'caia-slick';
 	}
 
-	wp_enqueue_script( 'caia-site', $url . '/assets/js/site.js', $deps, filemtime( $dir . '/assets/js/site.js' ), true );
+	if ( file_exists( $dir . '/assets/js/site.js' ) ) {
+		wp_enqueue_script( 'caia-site', $url . '/assets/js/site.js', $deps, filemtime( $dir . '/assets/js/site.js' ), true );
+	}
 }
 
 /** Re-register the child stylesheet with a file-time version so edits bust the cache. */
@@ -79,6 +82,9 @@ function caia_enqueue_home_page_style() {
 		return;
 	}
 	$path = get_stylesheet_directory() . '/assets/css/home.css';
+	if ( ! file_exists( $path ) ) {
+		return;
+	}
 	wp_enqueue_style( 'caia-home', get_stylesheet_directory_uri() . '/assets/css/home.css', array( 'caia' ), filemtime( $path ) );
 }
 
@@ -86,6 +92,9 @@ function caia_enqueue_home_page_style() {
 add_action( 'wp_enqueue_scripts', 'caia_enqueue_mobile_styles', 200 );
 function caia_enqueue_mobile_styles() {
 	$path = get_stylesheet_directory() . '/assets/css/mobile.css';
+	if ( ! file_exists( $path ) ) {
+		return;
+	}
 	wp_enqueue_style( 'caia-mobile', get_stylesheet_directory_uri() . '/assets/css/mobile.css', array( 'caia' ), filemtime( $path ) );
 }
 
@@ -218,8 +227,8 @@ add_filter( 'intermediate_image_sizes', function( $sizes ){
 });
 
 // Đặt kích thước mặc định cho website
-update_option( 'thumbnail_size_w', 750 );
-update_option( 'thumbnail_size_h', 395 );
+if ( 750 !== (int) get_option( 'thumbnail_size_w' ) ) { update_option( 'thumbnail_size_w', 750 ); }
+if ( 395 !== (int) get_option( 'thumbnail_size_h' ) ) { update_option( 'thumbnail_size_h', 395 ); }
 
 // Thêm kích thước ảnh sản phẩm
 add_image_size('product-image',640,640,true);
@@ -723,3 +732,12 @@ add_action( 'wp', function() {
 		remove_action( 'genesis_after_header', 'genesis_do_breadcrumbs', 5 );
 	}
 }, 30 );
+
+// Sản phẩm theo danh mục trang chủ: slider 2 hàng trên mobile.
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_page_template( 'page-trangchu.php' ) ) {
+		return;
+	}
+	$path = get_stylesheet_directory() . '/assets/js/home-products-slider.js';
+	wp_enqueue_script( 'caia-home-products-slider', get_stylesheet_directory_uri() . '/assets/js/home-products-slider.js', array(), file_exists( $path ) ? filemtime( $path ) : null, true );
+} );

@@ -46,9 +46,8 @@ function caia_register_about_page_fields() {
 				array( 'key' => 'field_caia_about_intro_eyebrow', 'name' => 'about_intro_eyebrow', 'label' => 'Chữ nhỏ phía trên', 'type' => 'text', 'default_value' => 'Về chúng tôi' ),
 				array( 'key' => 'field_caia_about_intro_title', 'name' => 'about_intro_title', 'label' => 'Tên công ty / tiêu đề', 'type' => 'text', 'default_value' => 'Công ty TNHH Đại Thành Victory' ),
 				array(
-					'key' => 'field_caia_about_intro_text', 'name' => 'about_intro_text', 'label' => 'Mô tả', 'type' => 'textarea', 'rows' => 5,
+					'key' => 'field_caia_about_intro_text', 'name' => 'about_intro_text', 'label' => 'Mô tả', 'type' => 'wysiwyg', 'tabs' => 'visual', 'toolbar' => 'basic', 'media_upload' => 0,
 					'default_value' => "Công ty TNHH Đại Thành Victory chuyên sản xuất bảng tên, huy hiệu, huy chương, dây đeo thẻ và các sản phẩm nhận diện thương hiệu.\nChất lượng và sự hài lòng của khách hàng là ưu tiên hàng đầu của chúng tôi.",
-					'instructions' => 'Xuống dòng để tách đoạn.',
 				),
 				array(
 					'key' => 'field_caia_about_intro_image', 'name' => 'about_intro_image', 'label' => 'Ảnh lớn bên dưới',
@@ -71,7 +70,7 @@ function caia_register_about_page_fields() {
 				caia_section_toggle_field( 'field_caia_about_tab_values' ),
 				array( 'key' => 'field_caia_about_values_title', 'name' => 'about_values_title', 'label' => 'Tiêu đề', 'type' => 'text', 'default_value' => 'Giá trị cốt lõi' ),
 				array(
-					'key' => 'field_caia_about_values_intro', 'name' => 'about_values_intro', 'label' => 'Đoạn giới thiệu', 'type' => 'textarea', 'rows' => 4,
+					'key' => 'field_caia_about_values_intro', 'name' => 'about_values_intro', 'label' => 'Đoạn giới thiệu', 'type' => 'wysiwyg', 'tabs' => 'visual', 'toolbar' => 'basic', 'media_upload' => 0,
 					'default_value' => 'Tại Đại Thành Victory, chúng tôi đặt sự hài lòng của khách hàng làm định hướng trong từng hoạt động. Từ việc lắng nghe nhu cầu, tư vấn chất liệu và mẫu thiết kế đến sản xuất và giao hàng, mỗi bước đều hướng tới trải nghiệm rõ ràng, thuận tiện và chu đáo. Sự tận tâm, tinh thần trách nhiệm và mong muốn không ngừng cải thiện là những giá trị chúng tôi theo đuổi để đồng hành cùng khách hàng.',
 				),
 				array( 'key' => 'field_caia_about_value1_title', 'name' => 'about_value1_title', 'label' => 'Ô 1 (nền trắng): tiêu đề', 'type' => 'text', 'default_value' => 'Tận tâm với khách hàng' ),

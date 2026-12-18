@@ -122,7 +122,7 @@ if (!function_exists('thanh_hung_render_single_blog_post')) {
                 'taxonomy'   => 'product_cat',
                 'parent'     => 0,
                 'hide_empty' => false,
-                'exclude'    => array((int) get_option('default_product_cat')),
+                'exclude'    => function_exists('caia_catalog_hidden_term_ids') ? caia_catalog_hidden_term_ids() : array(),
                 'orderby'    => 'menu_order',
                 'order'      => 'ASC',
             )) : array();

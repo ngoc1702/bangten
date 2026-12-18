@@ -3786,3 +3786,10 @@ body.caia-news-page .content {
 
 /* Icon mạng xã hội chân trang: Zalo sáng hơn */
 .before_footer .footer-social a[aria-label="Zalo"] img { filter: brightness(1.18) saturate(1.1); }
+
+/* Mobile: chỉ logo và tên công ty (cột đầu chân trang) nằm giữa */
+@media (max-width: 599px) {
+  .before_footer .textwidget:has(.footer-company) > p:first-child { text-align: center; }
+  .before_footer .textwidget:has(.footer-company) > p:first-child img { display: block; margin: 0 auto !important; }
+  .before_footer .footer-company { text-align: center; }
+}

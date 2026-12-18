@@ -41,7 +41,7 @@ function caia_render_about_page() {
 					<header class="about-intro__header">
 						<?php if ( $eyebrow ) : ?><p class="about-intro__eyebrow"><?php echo esc_html( $eyebrow ); ?></p><?php endif; ?>
 						<?php if ( $title ) : ?><h1 class="about-intro__title"><?php echo esc_html( $title ); ?></h1><?php endif; ?>
-						<?php if ( $text ) : ?><div class="about-intro__text"><?php echo wp_kses_post( wpautop( esc_html( $text ) ) ); ?></div><?php endif; ?>
+						<?php if ( $text ) : ?><div class="about-intro__text"><?php echo wp_kses_post( wpautop( $text ) ); ?></div><?php endif; ?>
 					</header>
 					<?php if ( $image_id && wp_attachment_is_image( $image_id ) ) : ?>
 						<figure class="about-intro__media"><?php echo wp_get_attachment_image( $image_id, 'full', false, array( 'loading' => 'eager', 'alt' => $title ) ); ?></figure>
@@ -96,7 +96,7 @@ function caia_render_about_page() {
 			<section class="about-values">
 				<div class="wrap">
 					<?php if ( $v_title ) : ?><h2 class="about-values__title"><?php echo esc_html( $v_title ); ?></h2><?php endif; ?>
-					<?php if ( $v_intro ) : ?><div class="about-values__intro"><?php echo wp_kses_post( wpautop( esc_html( $v_intro ) ) ); ?></div><?php endif; ?>
+					<?php if ( $v_intro ) : ?><div class="about-values__intro"><?php echo wp_kses_post( wpautop( $v_intro ) ); ?></div><?php endif; ?>
 					<div class="about-values__grid">
 						<?php foreach ( $cards as $card ) : if ( '' === $card['title'] && '' === trim( wp_strip_all_tags( $card['text'] ) ) ) { continue; } ?>
 							<article class="about-values__card <?php echo esc_attr( $card['class'] ); ?>">

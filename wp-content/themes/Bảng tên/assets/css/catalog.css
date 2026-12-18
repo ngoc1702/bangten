@@ -62,3 +62,12 @@
   .catalog-filters__title { display: none; }
 }
 @media (max-width: 520px) { .catalog-toolbar { flex-direction: column; align-items: stretch; } }
+
+/* Sticky filter: overflow:hidden on .site-container makes it the scroll container and breaks position:sticky, so clip instead. */
+body.caia-product-catalog .site-container, body.caia-product-catalog .site-inner { overflow-x: clip !important; overflow-y: visible !important; }
+@media (min-width: 901px) { .catalog-sidebar { align-self: start; } }
+/* Same gap under breadcrumb (normal) and under header (sticky): header ≈109px + gap. */
+@media (min-width: 901px) {
+  body.caia-product-catalog .catalog-page { padding-top: 0; }
+  body.caia-product-catalog .catalog-sidebar { top: 142px; }
+}

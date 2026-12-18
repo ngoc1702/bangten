@@ -9,7 +9,7 @@
 /* Card */
 .home-products__card { display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 14px; border: 1px solid #e8ebf0; border-radius: 10px; background: #fff; text-align: center; }
 .home-products__card.is-placeholder { visibility: hidden; }
-.home-products__image-link { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: #f2f4f7; }
+.home-products__image-link { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 8px; background: #fff; }
 .home-products__image { display: block; width: 100%; height: 100% !important; object-fit: cover; object-position: center; }
 .home-products__body { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 0; }
 .home-products__pill { display: inline-block; max-width: 100%; padding: 2px 12px; overflow: hidden; border-radius: 999px; background: #e6eef9; color: var(--site-primary, #1d396b); font-size: 12px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
@@ -57,4 +57,16 @@
   .home-products__decor--2 { top: 50px; right: 0; width: 70px; }
   .home-products__decor--3 { bottom: 10px; left: 90px; width: 64px; }
   .home-products__decor--4 { bottom: -6px; left: 0; width: 70px; }
+}
+
+/* Mobile: 2 hàng cuộn ngang theo từng trang 2x2, có chấm điều hướng */
+.home-products__dots { display: none; }
+@media (max-width: 640px) {
+  .home-products__slider .product-grid.is-paged::-webkit-scrollbar { display: none; }
+  .home-products__slider .product-grid.is-paged { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .home-products__page { flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-items: stretch; gap: 16px 8px; scroll-snap-align: start; }
+  .home-products__dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .home-products__dots[hidden] { display: none; }
+  .home-products__dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: #cfd6e4; cursor: pointer; transition: background .2s, width .2s; }
+  .home-products__dot.is-active { width: 22px; border-radius: 999px; background: var(--site-primary, #1d396b); }
 }

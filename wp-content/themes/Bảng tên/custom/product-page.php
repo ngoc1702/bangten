@@ -305,14 +305,14 @@ function caia_product_related() {
 		return;
 	}
 	$current_id = $product->get_id();
-	$items = array_filter( array_map( 'wc_get_product', wc_get_related_products( $current_id, 6 ) ), function( $item ) use ( $current_id ) {
+	$items = array_filter( array_map( 'wc_get_product', wc_get_related_products( $current_id, 5 ) ), function( $item ) use ( $current_id ) {
 		return $item instanceof WC_Product && $item->get_id() !== $current_id && $item->get_status() === 'publish' && $item->is_visible();
 	} );
-	$items = array_slice( $items, 0, 6 );
-	// Top up with the newest products from the same categories when WooCommerce finds fewer than 4.
-	if ( count( $items ) < 6 ) {
+	$items = array_slice( $items, 0, 5 );
+	// Top up with the newest products from the same categories when WooCommerce finds fewer than 5.
+	if ( count( $items ) < 5 ) {
 		$have  = array_merge( array( $current_id ), array_map( function( $i ) { return $i->get_id(); }, $items ) );
-		$extra = wc_get_products( array( 'status' => 'publish', 'visibility' => 'catalog', 'limit' => 6 - count( $items ), 'exclude' => $have, 'category' => wp_list_pluck( wc_get_product_terms( $current_id, 'product_cat' ), 'slug' ), 'orderby' => 'date', 'order' => 'DESC' ) );
+		$extra = wc_get_products( array( 'status' => 'publish', 'visibility' => 'catalog', 'limit' => 5 - count( $items ), 'exclude' => $have, 'category' => wp_list_pluck( wc_get_product_terms( $current_id, 'product_cat' ), 'slug' ), 'orderby' => 'date', 'order' => 'DESC' ) );
 		$items = array_merge( array_values( $items ), $extra );
 	}
 	if ( ! $items ) {
